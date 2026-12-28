@@ -140,7 +140,6 @@ Connector	Stikforbinder
 Contact image	Kontaktspejl
 Contact voltage UB (V)	Berøringsspænding UB (V)
 Contactor	Kontaktor
-Contacts	Kontakter
 Contacts bounce when they close	Kontakterne preller, når de slutter
 Content	Indhold
 Control	Styring
@@ -154,6 +153,7 @@ Cores	Ledere
 Corner	Hjørne
 Cost of running closer than the segregation distance	Omkostning ved at løbe tættere end adskillelsesafstanden
 Count	Antal
+Counterpart	Modstykke
 Cover sheet	Forside
 Created by	Oprettet af
 Cross reference text	Krydsreferencetekst
@@ -629,8 +629,8 @@ Picture	Billede
 Pieces	Stk.
 Pin	Ben
 Pin layout: {}	Benplacering: {}
-Pin side	Benside
 Place	Plads
+Placed	Placeret
 Placement	Placering
 Placement scheme	Placeringsskema
 Plate on stand-offs	Plade på afstandsbolte
@@ -834,7 +834,6 @@ Site plan	Situationsplan
 Size	Størrelse
 Slot	Slot
 Smallest illuminance	Mindste belysningsstyrke
-Socket side	Bøsningsside
 Solenoid not linked	Magnetspole ikke tilknyttet
 Sort by	Sortér efter
 Source	Kilde
@@ -1026,10 +1025,12 @@ Zs max (Ω)	Zs maks. (Ω)
 access denied	adgang nægtet
 approved	godkendt
 bonded	tilsluttet
+female	hun
 file or folder not found	filen eller mappen blev ikke fundet
 git {} failed: {}	git {} mislykkedes: {}
 landscape	liggende
 left	venstre
+male	han
 missing	mangler
 mm	mm
 none	ingen

@@ -2222,7 +2222,6 @@ Place in the site plan	In de situatietekening plaatsen
 Place text	Tekst plaatsen
 Place the georeferenced point everything is measured from	Het gegeorefereerde punt plaatsen van waaruit alles wordt gemeten
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	Het gegeorefereerde punt van de installatie in de situatietekening plaatsen; de coördinaten komen in het venster Gebouwen, elk punt wordt ervandaan gemeten
-Placed	Geplaatst
 Placed by hand	Handmatig geplaatst
 Placed by hand; choosing a side places them anew.	Handmatig geplaatst; een kant kiezen plaatst ze opnieuw.
 Placed here: {}	Hier geplaatst: {}
@@ -3675,7 +3674,6 @@ e.g. light blue	bijv. lichtblauw
 e.g. round(POWER_KW * 2, 1)	bijv. round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	bijv. draad te kort, klem ontbreekt
 empty	leeg
-female	bus
 from the definition point on page {}	van het definitiepunt op pagina {}
 from the parts	uit de artikelen
 from the wire	van de draad
@@ -3692,7 +3690,6 @@ kW	kW
 known	bekend
 low side at the rear	lage kant achter
 macOS does not let OpenECraft replace {}: allow OpenECraft in System Settings › Privacy & Security › App Management, or install the downloaded version by hand	macOS laat OpenECraft {} niet vervangen: sta OpenECraft toe in Systeeminstellingen › Privacy en beveiliging › Appbeheer of installeer de gedownloade versie handmatig
-male	pen
 manual	handmatig
 max. {} °C	max. {} °C
 may overlap	mogen overlappen

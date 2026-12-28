@@ -141,7 +141,6 @@ Connector	Csatlakozó
 Contact image	Érintkezőtükör
 Contact voltage UB (V)	Érintési feszültség UB (V)
 Contactor	Mágneskapcsoló
-Contacts	Érintkezők
 Contacts bounce when they close	Az érintkezők záráskor peregnek
 Content	Tartalom
 Control	Vezérlés
@@ -155,6 +154,7 @@ Cores	Erek
 Corner	Sarok
 Cost of running closer than the segregation distance	Az elkülönítési távolságnál közelebbi vezetés költsége
 Count	Darabszám
+Counterpart	Ellendarab
 Cover sheet	Fedlap
 Created by	Létrehozta
 Cross reference text	Kereszthivatkozás szövege
@@ -631,8 +631,8 @@ Picture	Kép
 Pieces	Darab
 Pin	Érintkezőtű
 Pin layout: {}	Lábelrendezés: {}
-Pin side	Tűoldal
 Place	Hely
+Placed	Elhelyezve
 Placement	Elhelyezés
 Placement scheme	Elhelyezési séma
 Plate on stand-offs	Lap távtartókon
@@ -837,7 +837,6 @@ Site plan	Helyszínrajz
 Size	Méret
 Slot	Hasíték
 Smallest illuminance	Legkisebb megvilágítás
-Socket side	Hüvelyoldal
 Solenoid not linked	A mágnestekercs nincs kapcsolva
 Sort by	Rendezés
 Source	Forrás
@@ -1030,10 +1029,12 @@ Zs max (Ω)	Zs max. (Ω)
 access denied	hozzáférés megtagadva
 approved	jóváhagyva
 bonded	bekötve
+female	hüvely
 file or folder not found	a fájl vagy mappa nem található
 git {} failed: {}	A git {} sikertelen: {}
 landscape	fekvő
 left	balra
+male	tű
 missing	hiányzik
 mm	mm
 none	nincs

@@ -156,7 +156,6 @@ Connector	Liitin
 Contact image	Kosketinkuvio
 Contact voltage UB (V)	Kosketusjännite UB (V)
 Contactor	Kontaktori
-Contacts	Koskettimet
 Contacts bounce when they close	Koskettimet värähtelevät sulkeutuessaan
 Content	Sisältö
 Control	Ohjaus
@@ -171,6 +170,7 @@ Corner	Kulma
 Cost of running closer than the segregation distance	Kustannus kulkemisesta erotteluetäisyyttä lähempänä
 Count	Lukumäärä
 Count once for the whole device or terminal strip	Laske kerran koko laitteelle tai riviliitinrimoille
+Counterpart	Vastaliitin
 Cover sheet	Kansilehti
 Created by	Luonut
 Cross reference text	Ristiviittauksen teksti
@@ -699,8 +699,8 @@ Picture	Kuva
 Pieces	Kappaleet
 Pin	Nasta
 Pin layout: {}	Nastajärjestys: {}
-Pin side	Nastapuoli
 Place	Paikka
+Placed	Sijoitettu
 Placed wire labels	Sijoitetut johdinmerkinnät
 Placement	Sijoittelu
 Placement scheme	Sijoitteluskeema
@@ -914,7 +914,6 @@ Site plan	Asemapiirros
 Size	Koko
 Slot	Ura
 Smallest illuminance	Pienin valaistusvoimakkuus
-Socket side	Holkkipuoli
 Solenoid not linked	Magneettikelaa ei linkitetty
 Sort by	Lajitteluperuste
 Source	Lähde
@@ -1129,11 +1128,13 @@ Zs max (Ω)	Zs maks. (Ω)
 access denied	pääsy estetty
 approved	hyväksytty
 bonded	liitetty
+female	naaras
 file or folder not found	tiedostoa tai kansiota ei löytynyt
 git {} failed: {}	git {} epäonnistui: {}
 k / c / d / x	k / c / d / x
 landscape	vaaka
 left	vasemmalle
+male	uros
 missing	puuttuu
 mm	mm
 none	ei mitään

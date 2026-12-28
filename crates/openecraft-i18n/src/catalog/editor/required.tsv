@@ -1063,7 +1063,6 @@ Could not save the sign-in preference on this device.	Anmeldeeinstellung konnte 
 Counted as 0 kg, no part: {}	Mit 0 kg gezählt, ohne Artikel: {}	Comptés pour 0 kg, sans article : {}	Contados como 0 kg, sin artículo: {}
 Counted as 0 kg, no weight: {}	Mit 0 kg gezählt, ohne Gewicht: {}	Comptées pour 0 kg, sans poids : {}	Contadas como 0 kg, sin peso: {}
 Counter-clockwise, e.g. 90 for texts running upwards	Gegen den Uhrzeigersinn, z. B. 90 für nach oben laufende Texte	Dans le sens antihoraire, p. ex. 90 pour des textes montants	En sentido antihorario, p. ej. 90 para textos que suben
-Counterpart	Gegenstecker	Contre-connecteur	Conector complementario
 Counting the findings of the safety checks	Meldungen der Sicherheitsprüfungen werden gezählt	Comptage des messages des vérifications de sécurité	Recuento de los mensajes de las comprobaciones de seguridad
 Country	Land	Pays	País
 Cover sheet, overview, graphics, report, mounting layout or a page template	Deckblatt, Übersicht, Grafik, Bericht, Montageaufbau oder eine Seitenvorlage	Page de garde, vue d'ensemble, graphique, rapport, implantation ou modèle de page	Portada, vista general, gráficos, informe, montaje o una plantilla de página
@@ -3186,7 +3185,6 @@ Place text	Text platzieren	Placer un texte	Colocar texto
 Place the georeferenced point everything is measured from	Den georeferenzierten Punkt setzen, von dem aus alles gemessen wird	Placer le point géoréférencé à partir duquel tout est mesuré	Colocar el punto georreferenciado desde el que se mide todo
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	Den georeferenzierten Punkt der Anlage im Lageplan setzen; seine Koordinaten kommen in den Bereich Gebäude, jeder Punkt wird dann von ihm aus gemessen	Placer le point géoréférencé de l'installation sur le plan de masse ; ses coordonnées se saisissent dans le volet Bâtiments, chaque point est alors mesuré depuis lui	Colocar el punto georreferenciado de la instalación en el plano de situación; sus coordenadas se introducen en el panel Edificios y cada punto se mide desde él
 Place the part	Artikel platzieren	Placer l'article	Colocar el artículo
-Placed	Platziert	Placé	Colocado
 Placed by hand	Von Hand platziert	Placé à la main	Colocado a mano
 Placed by hand; choosing a side places them anew.	Von Hand platziert; die Wahl einer Lage platziert sie neu.	Placés manuellement ; choisir un côté les replace.	Colocados a mano; elegir un lado los vuelve a colocar.
 Placed here: {}	Hier platziert: {}	Placé ici : {}	Colocado aquí: {}
@@ -5340,7 +5338,6 @@ e.g. wire too short, terminal missing	z. B. Draht zu kurz, Klemme fehlt	p. ex. f
 e.g. {}	z. B. {}	p. ex. {}	p. ej. {}
 empty	leer	vide	vacía
 failed	fehlgeschlagen	échoué	fallida
-female	Buchse	femelle	hembra
 follow	folgen	suivre	seguir
 for	für	pendant	durante
 found on the search path	im Suchpfad gefunden	trouvé dans le chemin de recherche	encontrado en la ruta de búsqueda
@@ -5367,7 +5364,6 @@ laid by hand beside {}	von Hand verlegt neben {}	posé à la main à côté de {
 laid by hand, control points: {}	von Hand verlegt, Stützpunkte: {}	posé à la main, points de passage : {}	tendido a mano, puntos de paso: {}
 low side at the rear	niedrige Seite hinten	côté bas à l'arrière	lado bajo detrás
 macOS does not let OpenECraft replace {}: allow OpenECraft in System Settings › Privacy & Security › App Management, or install the downloaded version by hand	macOS lässt OpenECraft {} nicht ersetzen: OpenECraft unter Systemeinstellungen › Datenschutz & Sicherheit › App-Verwaltung erlauben oder die heruntergeladene Version von Hand installieren	macOS ne permet pas à OpenECraft de remplacer {} : autorisez OpenECraft dans Réglages Système › Confidentialité et sécurité › Gestion des apps, ou installez la version téléchargée à la main	macOS no permite a OpenECraft sustituir {}: permita OpenECraft en Ajustes del Sistema › Privacidad y seguridad › Gestión de apps, o instale la versión descargada a mano
-male	Stift	mâle	macho
 manual	manuell	manuel	manual
 max. {} °C	max. {} °C	max. {} °C	máx. {} °C
 may overlap	dürfen überlappen	chevauchement admis	pueden solaparse

@@ -136,7 +136,6 @@ Connector	コネクター
 Contact image	接点イメージ
 Contact voltage UB (V)	接触電圧 UB (V)
 Contactor	電磁接触器
-Contacts	接点
 Contacts bounce when they close	接点は閉じるときにバウンスする
 Content	内容
 Control	制御
@@ -622,8 +621,8 @@ Picture	画像
 Pieces	個数
 Pin	ピン
 Pin layout: {}	ピン配置: {}
-Pin side	ピン側
 Place	位置
+Placed	配置済み
 Placement	配置
 Placement scheme	配置スキーム
 Plate on stand-offs	スペーサー上の板
@@ -825,7 +824,6 @@ Site plan	敷地図
 Size	サイズ
 Slot	長穴
 Smallest illuminance	最小照度
-Socket side	ソケット側
 Solenoid not linked	ソレノイド未リンク
 Sort by	並べ替え
 Source	ソース
@@ -1013,9 +1011,11 @@ Zs max (Ω)	Zs 最大 (Ω)
 access denied	アクセスが拒否されました
 approved	承認済み
 bonded	ボンディング済み
+female	メス
 file or folder not found	ファイルまたはフォルダーが見つかりません
 landscape	横
 left	左
+male	オス
 missing	なし
 mm	mm
 not bonded	未ボンディング

@@ -2221,7 +2221,6 @@ Place in the site plan	Разместить на генплане
 Place text	Разместить текст
 Place the georeferenced point everything is measured from	Разместить геопривязанную точку, от которой всё измеряется
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	Разместить геопривязанную точку установки на генплане; её координаты вводятся на панели Здания, каждая точка измеряется от неё
-Placed	Размещено
 Placed by hand	Размещено вручную
 Placed by hand; choosing a side places them anew.	Размещены вручную; выбор стороны размещает их заново.
 Placed here: {}	Размещено здесь: {}
@@ -3674,7 +3673,6 @@ e.g. light blue	например голубой
 e.g. round(POWER_KW * 2, 1)	например round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	например, провод слишком короткий, нет клеммы
 empty	пусто
-female	гнездо
 from the definition point on page {}	из точки определения на странице {}
 from the parts	из изделий
 from the wire	из провода
@@ -3691,7 +3689,6 @@ kW	kW
 known	известна
 low side at the rear	низкая сторона сзади
 macOS does not let OpenECraft replace {}: allow OpenECraft in System Settings › Privacy & Security › App Management, or install the downloaded version by hand	macOS не позволяет OpenECraft заменить {}: разрешите OpenECraft в Системных настройках › Конфиденциальность и безопасность › Управление приложениями или установите загруженную версию вручную
-male	штырь
 manual	вручную
 max. {} °C	макс. {} °C
 may overlap	могут перекрываться

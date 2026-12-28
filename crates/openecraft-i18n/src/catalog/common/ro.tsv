@@ -140,7 +140,6 @@ Connector	Conector
 Contact image	Imaginea contactelor
 Contact voltage UB (V)	Tensiune de atingere UB (V)
 Contactor	Contactor
-Contacts	Contacte
 Contacts bounce when they close	Contactele vibrează la închidere
 Content	Conținut
 Control	Comandă
@@ -154,6 +153,7 @@ Cores	Fire
 Corner	Colț
 Cost of running closer than the segregation distance	Costul trecerii mai aproape decât distanța de separare
 Count	Număr
+Counterpart	Contrapiesă
 Cover sheet	Pagină de copertă
 Created by	Creat de
 Cross reference text	Textul referinței încrucișate
@@ -629,8 +629,8 @@ Picture	Imagine
 Pieces	Bucăți
 Pin	Pin
 Pin layout: {}	Dispunerea pinilor: {}
-Pin side	Partea pinului
 Place	Loc
+Placed	Plasat
 Placement	Plasare
 Placement scheme	Schemă de plasare
 Plate on stand-offs	Placă pe distanțiere
@@ -834,7 +834,6 @@ Site plan	Plan de situație
 Size	Dimensiune
 Slot	Fantă
 Smallest illuminance	Cea mai mică iluminare
-Socket side	Partea mufei
 Solenoid not linked	Bobină nelegată
 Sort by	Sortare după
 Source	Sursă
@@ -1027,10 +1026,12 @@ Zs max (Ω)	Zs max (Ω)
 access denied	acces refuzat
 approved	avizat
 bonded	legat
+female	mamă
 file or folder not found	fișierul sau folderul nu a fost găsit
 git {} failed: {}	git {} a eșuat: {}
 landscape	vedere
 left	spre stânga
+male	tată
 missing	lipsește
 mm	mm
 none	niciuna

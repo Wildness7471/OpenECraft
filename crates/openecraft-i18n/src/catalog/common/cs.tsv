@@ -140,7 +140,6 @@ Connector	Konektor
 Contact image	Zrcadlo kontaktů
 Contact voltage UB (V)	Dotykové napětí UB (V)
 Contactor	Stykač
-Contacts	Kontakty
 Contacts bounce when they close	Kontakty při sepnutí zakmitávají
 Content	Obsah
 Control	Řízení
@@ -154,6 +153,7 @@ Cores	Žíly
 Corner	Roh
 Cost of running closer than the segregation distance	Cena za vedení blíže, než je vzdálenost oddělení
 Count	Počet
+Counterpart	Protikus
 Cover sheet	Titulní list
 Created by	Vytvořil
 Cross reference text	Text křížového odkazu
@@ -629,8 +629,8 @@ Picture	Obrázek
 Pieces	Kusy
 Pin	Kolík
 Pin layout: {}	Rozložení pinů: {}
-Pin side	Strana kolíků
 Place	Místo
+Placed	Umístěno
 Placement	Umístění
 Placement scheme	Schéma umístění
 Plate on stand-offs	Deska na distančních sloupcích
@@ -834,7 +834,6 @@ Site plan	Situační plán
 Size	Velikost
 Slot	Drážka
 Smallest illuminance	Nejmenší osvětlenost
-Socket side	Strana zdířek
 Solenoid not linked	Cívka není propojena
 Sort by	Seřadit podle
 Source	Zdroj
@@ -1027,10 +1026,12 @@ Zs max (Ω)	Zs max (Ω)
 access denied	přístup odepřen
 approved	schváleno
 bonded	pospojeno
+female	zdířka
 file or folder not found	soubor nebo složka nenalezeny
 git {} failed: {}	git {} selhal: {}
 landscape	na šířku
 left	doleva
+male	kolík
 missing	chybí
 mm	mm
 none	žádná

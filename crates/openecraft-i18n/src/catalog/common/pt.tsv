@@ -140,7 +140,6 @@ Connector	Conector
 Contact image	Espelho de contatos
 Contact voltage UB (V)	Tensão de contato UB (V)
 Contactor	Contator
-Contacts	Contatos
 Contacts bounce when they close	Os contatos repicam ao fechar
 Content	Conteúdo
 Control	Comando
@@ -154,6 +153,7 @@ Cores	Veias
 Corner	Canto
 Cost of running closer than the segregation distance	Custo de passar mais perto que a distância de segregação
 Count	Quantidade
+Counterpart	Contraparte
 Cover sheet	Folha de rosto
 Created by	Criado por
 Cross reference text	Texto da referência cruzada
@@ -629,8 +629,8 @@ Picture	Imagem
 Pieces	Unidades
 Pin	Pino
 Pin layout: {}	Disposição dos pinos: {}
-Pin side	Lado do pino
 Place	Posição
+Placed	Posicionado
 Placement	Posicionamento
 Placement scheme	Esquema de posicionamento
 Plate on stand-offs	Placa sobre espaçadores
@@ -834,7 +834,6 @@ Site plan	Planta de situação
 Size	Tamanho
 Slot	Ranhura
 Smallest illuminance	Menor iluminância
-Socket side	Lado do soquete
 Solenoid not linked	Solenoide não vinculado
 Sort by	Classificar por
 Source	Origem
@@ -1027,10 +1026,12 @@ Zs max (Ω)	Zs máx (Ω)
 access denied	acesso negado
 approved	aprovado
 bonded	equipotencializado
+female	fêmea
 file or folder not found	arquivo ou pasta não encontrado
 git {} failed: {}	git {} falhou: {}
 landscape	paisagem
 left	para a esquerda
+male	macho
 missing	ausente
 mm	mm
 none	nenhum

@@ -140,7 +140,6 @@ Connector	Złącze
 Contact image	Obraz styków
 Contact voltage UB (V)	Napięcie dotykowe UB (V)
 Contactor	Stycznik
-Contacts	Styki
 Contacts bounce when they close	Styki drgają przy zamykaniu
 Content	Zawartość
 Control	Sterowanie
@@ -155,6 +154,7 @@ Corner	Narożnik
 Cost of running closer than the segregation distance	Koszt prowadzenia bliżej niż odległość separacji
 Count	Liczba
 Count once for the whole device or terminal strip	Licz raz dla całego aparatu lub listwy zaciskowej
+Counterpart	Odpowiednik
 Cover sheet	Strona tytułowa
 Created by	Utworzone przez
 Cross reference text	Tekst odsyłacza
@@ -633,8 +633,8 @@ Picture	Obraz
 Pieces	Sztuki
 Pin	Pin
 Pin layout: {}	Układ pinów: {}
-Pin side	Strona pinu
 Place	Miejsce
+Placed	Umieszczone
 Placement	Umieszczenie
 Placement scheme	Schemat rozmieszczenia
 Plate on stand-offs	Płyta na kołkach dystansowych
@@ -838,7 +838,6 @@ Site plan	Plan sytuacyjny
 Size	Rozmiar
 Slot	Szczelina
 Smallest illuminance	Najmniejsze natężenie oświetlenia
-Socket side	Strona gniazda
 Solenoid not linked	Cewka niepowiązana
 Sort by	Sortuj według
 Source	Źródło
@@ -1031,10 +1030,12 @@ Zs max (Ω)	Zs maks. (Ω)
 access denied	odmowa dostępu
 approved	zatwierdzona
 bonded	przyłączone
+female	żeński
 file or folder not found	nie znaleziono pliku ani folderu
 git {} failed: {}	git {} nie powiódł się: {}
 landscape	poziomo
 left	w lewo
+male	męski
 missing	brak
 mm	mm
 none	brak

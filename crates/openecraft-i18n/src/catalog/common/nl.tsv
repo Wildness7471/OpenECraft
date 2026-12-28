@@ -140,7 +140,6 @@ Connector	Connector
 Contact image	Contactspiegel
 Contact voltage UB (V)	Aanraakspanning UB (V)
 Contactor	Magneetschakelaar
-Contacts	Contacten
 Contacts bounce when they close	Contacten denderen bij het sluiten
 Content	Inhoud
 Control	Besturing
@@ -154,6 +153,7 @@ Cores	Aders
 Corner	Hoek
 Cost of running closer than the segregation distance	Kosten van een verloop dichter dan de scheidingsafstand
 Count	Aantal
+Counterpart	Tegenstuk
 Cover sheet	Voorblad
 Created by	Gemaakt door
 Cross reference text	Kruisverwijzingstekst
@@ -629,8 +629,8 @@ Picture	Afbeelding
 Pieces	Stuks
 Pin	Pen
 Pin layout: {}	Pinindeling: {}
-Pin side	Penzijde
 Place	Plaats
+Placed	Geplaatst
 Placement	Plaatsing
 Placement scheme	Plaatsingsschema
 Plate on stand-offs	Plaat op afstandsbouten
@@ -834,7 +834,6 @@ Site plan	Situatietekening
 Size	Grootte
 Slot	Sleuf
 Smallest illuminance	Kleinste verlichtingssterkte
-Socket side	Buszijde
 Solenoid not linked	Magneetspoel niet gekoppeld
 Sort by	Sorteren op
 Source	Bron
@@ -1026,10 +1025,12 @@ Zs max (Ω)	Zs max (Ω)
 access denied	toegang geweigerd
 approved	goedgekeurd
 bonded	aangesloten
+female	bus
 file or folder not found	bestand of map niet gevonden
 git {} failed: {}	git {} mislukt: {}
 landscape	liggend
 left	naar links
+male	pen
 missing	ontbreekt
 mm	mm
 none	geen

@@ -140,7 +140,6 @@ Connector	Konnektör
 Contact image	Kontak görüntüsü
 Contact voltage UB (V)	Dokunma gerilimi UB (V)
 Contactor	Kontaktör
-Contacts	Kontaklar
 Contacts bounce when they close	Kontaklar kapanırken sıçrar
 Content	İçerik
 Control	Kumanda
@@ -154,6 +153,7 @@ Cores	Damarlar
 Corner	Köşe
 Cost of running closer than the segregation distance	Ayırma mesafesinden daha yakın geçmenin maliyeti
 Count	Adet
+Counterpart	Karşı parça
 Cover sheet	Kapak sayfası
 Created by	Oluşturan
 Cross reference text	Çapraz referans metni
@@ -629,8 +629,8 @@ Picture	Resim
 Pieces	Adet
 Pin	Pin
 Pin layout: {}	Pin düzeni: {}
-Pin side	Pin tarafı
 Place	Yer
+Placed	Yerleştirildi
 Placement	Yerleştirme
 Placement scheme	Yerleştirme şeması
 Plate on stand-offs	Mesafe parçalı plaka
@@ -834,7 +834,6 @@ Site plan	Vaziyet planı
 Size	Boyut
 Slot	Yuva
 Smallest illuminance	En küçük aydınlık şiddeti
-Socket side	Soket tarafı
 Solenoid not linked	Solenoid ilişkilendirilmemiş
 Sort by	Sıralama ölçütü
 Source	Kaynak
@@ -1027,10 +1026,12 @@ Zs max (Ω)	Zs maks. (Ω)
 access denied	erişim reddedildi
 approved	onaylandı
 bonded	kuşaklandı
+female	dişi
 file or folder not found	dosya veya klasör bulunamadı
 git {} failed: {}	git {} başarısız oldu: {}
 landscape	yatay
 left	sola
+male	erkek
 missing	eksik
 mm	mm
 none	yok

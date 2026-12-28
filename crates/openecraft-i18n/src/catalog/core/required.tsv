@@ -635,6 +635,7 @@ Contactor coil KM (GOST)	Schützspule KM (GOST)	Bobine de contacteur KM (GOST)	B
 Contactor main contacts KM (GB)	Hauptkontakte Schütz KM (GB)	Contacts principaux de contacteur KM (GB)	Contactos principales de contactor KM (GB)
 Contactor main contacts KM (GOST)	Hauptkontakte Schütz KM (GOST)	Contacts principaux de contacteur KM (GOST)	Contactos principales de contactor KM (GOST)
 Contactor main contacts MC (JIS)	Hauptkontakte Schütz MC (JIS)	Contacts principaux de contacteur MC (JIS)	Contactos principales de contactor MC (JIS)
+Contacts	Kontakte	Contacts	Contactos
 Contacts of relays, contactors and timers	Kontakte von Relais, Schützen und Zeitrelais	Contacts de relais, contacteurs et relais temporisés	Contactos de relés, contactores y temporizadores
 Contents	Inhalt	Contenu	Contenido
 Continued on the next page	Fortsetzung auf der nächsten Seite	Suite à la page suivante	Continúa en la página siguiente
@@ -1041,6 +1042,7 @@ Filled area	Gefüllte Fläche	Zone remplie	Área rellena
 Filling the cable ducts	Kabelkanäle werden befüllt	Remplissage des goulottes	Llenando las canaletas
 Fills	Flächen	Remplissages	Rellenos
 Filter fan with outlet filter	Filterlüfter mit Austrittsfilter	Ventilateur à filtre avec filtre de sortie	Ventilador con filtro y filtro de salida
+Filter pins…	Stifte filtern…	Filtrer les broches…	Filtrar pines…
 Filter rating	Filterfeinheit	Finesse de filtration	Finura de filtración
 Finish or abort what is under way first, then change the branch	Schließen Sie zuerst das Laufende ab oder brechen Sie es ab, dann wechseln Sie den Zweig	Terminez ou abandonnez d'abord ce qui est en cours, puis changez de branche	Termine o cancele primero lo que está en curso y después cambie de rama
 Finish or abort what is under way first, then pull	Schließen Sie zuerst das Laufende ab oder brechen Sie es ab, dann machen Sie den Pull	Terminez ou abandonnez d'abord ce qui est en cours, puis faites le pull	Termine o cancele primero lo que está en curso y después haga pull
@@ -1300,6 +1302,7 @@ Hour meter	Betriebsstundenzähler	Compteur horaire	Contador de horas
 House connection box	Hausanschlusskasten	Coffret de branchement	Caja general de protección
 Housing colour	Gehäusefarbe	Couleur du boîtier	Color de la carcasa
 Housing material	Gehäusematerial	Matériau du boîtier	Material de la carcasa
+Housing part	Gehäuseartikel	Article du boîtier	Artículo de la carcasa
 Hybrid inverter (PV, battery, AC)	Hybrid-Wechselrichter (PV, Batterie, AC)	Onduleur hybride (PV, batterie, CA)	Inversor híbrido (FV, batería, CA)
 Hydraulic motor	Hydromotor	Moteur hydraulique	Motor hidráulico
 Hydraulic oil	Hydrauliköl	Huile hydraulique	Aceite hidráulico
@@ -2250,8 +2253,10 @@ Pilot lamp PL (JIS)	Meldeleuchte PL (JIS)	Voyant PL (JIS)	Piloto luminoso PL (JI
 Pilot light (NFPA)	Meldeleuchte (NFPA)	Voyant (NFPA)	Piloto luminoso (NFPA)
 Pilot line	Steuerleitung	Conduite de pilotage	Línea de pilotaje
 Pin connection diagram	Steckeranschlussplan	Plan de raccordement des broches	Esquema de conexión de pines
+Pin side	Stiftseite	Côté broche	Lado macho
 Pin side (male)	Stiftseite (männlich)	Côté broches (mâle)	Lado de pines (macho)
 Pin terminal	Stiftkabelschuh	Cosse à broche	Terminal de pin
+Pin {} of plug {} has only the other side	Pin {} des Steckers {} hat nur die andere Seite	La broche {} du connecteur {} n'a que l'autre côté	El pin {} del conector {} solo tiene el otro lado
 Pipe	Rohrleitung	Tuyauterie	Tubería
 Pipe connection (in / out)	Rohranschluss (Zu- / Ablauf)	Raccordement de tuyauterie (entrée / sortie)	Conexión de tubería (entrada / salida)
 Pipe runs go on the walls, the ceiling or the floor inside the room	Rohrtrassen liegen an Wänden, Decke oder Boden im Raum	Les chemins de tuyauterie se posent sur les murs, le plafond ou le sol à l'intérieur de la pièce	Los recorridos de tubería van en las paredes, el techo o el suelo dentro de la sala
@@ -2281,6 +2286,7 @@ Plug male pin	Steckerstift	Broche mâle de connecteur	Pin macho de conector
 Plug pin and socket	Steckerstift und Buchse	Broche et douille de connecteur	Pin y hembra de conector
 Plug pin {}	Steckerstift {}	Broche de connecteur {}	Pin de conector {}
 Plug pins	Steckerstifte	Broches de connecteur	Pines de conector
+Plug sides	Steckerseiten	Côtés des connecteurs	Lados de los conectores
 Plug tag, e.g. -X10 (default: all plugs)	Steckerkennzeichen, z. B. -X10 (Standard: alle Stecker)	Repère du connecteur, p. ex. -X10 (par défaut : tous les connecteurs)	Identificador del conector, p. ej. -X10 (por defecto: todos los conectores)
 Plug {} already has a pin {}	Stecker {} hat schon einen Pin {}	Le connecteur {} a déjà une broche {}	El conector {} ya tiene un pin {}
 Plug {} cannot be its own counterpart	Stecker {} kann nicht sein eigener Gegenstecker sein	Le connecteur {} ne peut pas être son propre contre-connecteur	El conector {} no puede ser su propio conector complementario
@@ -2825,6 +2831,7 @@ Socket outlets and power	Steckdosen und Kraft	Prises de courant et force	Tomas d
 Socket outlets office	Steckdosen Büro	Prises de courant bureau	Tomas de corriente oficina
 Socket outlets workshop	Steckdosen Werkstatt	Prises de courant atelier	Tomas de corriente taller
 Socket outlets {}	Steckdosen {}	Prises de courant {}	Tomas de corriente {}
+Socket side	Buchsenseite	Côté douille	Lado hembra
 Socket side (female)	Buchsenseite (weiblich)	Côté douilles (femelle)	Lado de casquillos (hembra)
 Sockets {}	Steckdosen {}	Prises {}	Enchufes {}
 Soft starter	Sanftanlasser	Démarreur progressif	Arrancador suave

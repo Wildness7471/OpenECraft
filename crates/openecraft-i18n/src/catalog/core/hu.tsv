@@ -390,6 +390,7 @@ Contactor coil KM (GOST)	Mágneskapcsoló tekercse KM (GOST)
 Contactor main contacts KM (GB)	Mágneskapcsoló főérintkezői KM (GB)
 Contactor main contacts KM (GOST)	Mágneskapcsoló főérintkezői KM (GOST)
 Contactor main contacts MC (JIS)	Mágneskapcsoló főérintkezői MC (JIS)
+Contacts	Érintkezők
 Contacts of relays, contactors and timers	Relék, mágneskapcsolók és időrelék érintkezői
 Contents	Tartalom
 Continued on the next page	Folytatás a következő oldalon
@@ -729,6 +730,7 @@ File name written into the file header	A fájlfejlécbe írt fájlnév
 Fill level (%)	Töltöttség (%)
 Filled area	Kitöltött terület
 Filter fan with outlet filter	Szűrős ventilátor kilépő szűrővel
+Filter pins…	Érintkezőtűk szűrése…
 Filter rating	Szűrési finomság
 Fire barriers and protection against thermal effects	Tűzgátak és védelem a hőhatások ellen
 Firmware version	Firmware-verzió
@@ -925,6 +927,7 @@ Hour meter	Üzemóra-számláló
 House connection box	Csatlakozószekrény
 Housing colour	Ház színe
 Housing material	Ház anyaga
+Housing part	Ház alkatrésze
 Hydraulic motor	Hidromotor
 Hydraulic oil	Hidraulikaolaj
 Hydraulic power unit	Hidraulikus tápegység
@@ -1618,8 +1621,10 @@ Pilot lamp PL (JIS)	Jelzőlámpa PL (JIS)
 Pilot light (NFPA)	Jelzőlámpa (NFPA)
 Pilot line	Vezérlővezeték
 Pin connection diagram	Csatlakozódugó-bekötési terv
+Pin side	Tűoldal
 Pin side (male)	Tüske oldal (apa)
 Pin terminal	Csapos saru
+Pin {} of plug {} has only the other side	A(z) {} érintkezőtűnek a(z) {} csatlakozódugón csak a másik oldala van meg
 Pipe	Csővezeték
 Piston diameter	Dugattyúátmérő
 Piston rod diameter	Dugattyúrúd-átmérő
@@ -1640,6 +1645,7 @@ Plug male pin	Csatlakozódugó-tű
 Plug pin and socket	Csatlakozódugó tűvel és hüvellyel
 Plug pin {}	{}. csatlakozódugó-érintkező
 Plug pins	Csatlakozódugó-érintkezők
+Plug sides	Csatlakozódugók oldalai
 Plug tag, e.g. -X10 (default: all plugs)	Csatlakozó jelölése, pl. -X10 (alapértelmezés: minden csatlakozó)
 Plug, socket outlet	Csatlakozódugó, dugaszolóaljzat
 Plug-in jumper	Dugaszolható áthidaló
@@ -2083,6 +2089,7 @@ Socket outlet	Csatlakozóaljzat
 Socket outlet three-phase	Háromfázisú csatlakozóaljzat
 Socket outlet, 1 to 4 outlets	Dugaszolóaljzat, 1–4 aljzat
 Socket outlets and power	Dugaszolóaljzatok és erősáram
+Socket side	Hüvelyoldal
 Socket side (female)	Hüvely oldal (anya)
 Soft starter	Lágyindító
 Solar charge controller	Napelemes töltésszabályozó

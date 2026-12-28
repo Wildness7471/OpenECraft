@@ -140,7 +140,6 @@ Connector	Kontaktdon
 Contact image	Kontaktavbildning
 Contact voltage UB (V)	Beröringsspänning UB (V)
 Contactor	Kontaktor
-Contacts	Kontakter
 Contacts bounce when they close	Kontakterna studsar när de sluter
 Content	Innehåll
 Control	Styrning
@@ -154,6 +153,7 @@ Cores	Ledare
 Corner	Hörn
 Cost of running closer than the segregation distance	Kostnad för att gå närmare än separationsavståndet
 Count	Antal
+Counterpart	Motstycke
 Cover sheet	Försättsblad
 Created by	Skapad av
 Cross reference text	Korsreferenstext
@@ -629,8 +629,8 @@ Picture	Bild
 Pieces	Antal
 Pin	Stift
 Pin layout: {}	Stiftlayout: {}
-Pin side	Stiftsida
 Place	Plats
+Placed	Placerad
 Placement	Placering
 Placement scheme	Placeringsschema
 Plate on stand-offs	Plåt på distanser
@@ -834,7 +834,6 @@ Site plan	Situationsplan
 Size	Storlek
 Slot	Kortplats
 Smallest illuminance	Minsta belysningsstyrka
-Socket side	Hylssida
 Solenoid not linked	Magnetspole inte länkad
 Sort by	Sortera efter
 Source	Källa
@@ -1027,10 +1026,12 @@ Zs max (Ω)	Zs max (Ω)
 access denied	åtkomst nekad
 approved	godkänd
 bonded	ansluten
+female	hona
 file or folder not found	filen eller mappen hittades inte
 git {} failed: {}	git {} misslyckades: {}
 landscape	liggande
 left	vänster
+male	hane
 missing	saknas
 mm	mm
 none	inget

@@ -140,7 +140,6 @@ Connector	Роз’єм
 Contact image	Відображення контактів
 Contact voltage UB (V)	Напруга дотику UB (В)
 Contactor	Контактор
-Contacts	Контакти
 Contacts bounce when they close	Контакти брязкотять під час замикання
 Content	Вміст
 Control	Керування
@@ -154,6 +153,7 @@ Cores	Жили
 Corner	Кут
 Cost of running closer than the segregation distance	Вартість проходження ближче за відстань розділення
 Count	Кількість
+Counterpart	Відповідна частина
 Cover sheet	Титульний аркуш
 Created by	Створено
 Cross reference text	Текст перехресного посилання
@@ -629,8 +629,8 @@ Picture	Зображення
 Pieces	Штук
 Pin	Штир
 Pin layout: {}	Розташування контактів: {}
-Pin side	Сторона штирів
 Place	Місце
+Placed	Розміщено
 Placement	Розміщення
 Placement scheme	Схема розміщення
 Plate on stand-offs	Панель на стійках
@@ -834,7 +834,6 @@ Site plan	Генплан
 Size	Розмір
 Slot	Паз
 Smallest illuminance	Найменша освітленість
-Socket side	Сторона гнізд
 Solenoid not linked	Котушку не пов’язано
 Sort by	Сортувати за
 Source	Джерело
@@ -1027,10 +1026,12 @@ Zs max (Ω)	Zs макс. (Ом)
 access denied	доступ заборонено
 approved	погоджено
 bonded	підключено
+female	гніздо
 file or folder not found	файл або папку не знайдено
 git {} failed: {}	git {} завершився з помилкою: {}
 landscape	альбомна
 left	ліворуч
+male	штир
 missing	відсутній
 mm	мм
 none	немає

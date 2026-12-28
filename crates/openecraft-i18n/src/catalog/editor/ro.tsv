@@ -2222,7 +2222,6 @@ Place in the site plan	Plasați în planul de situație
 Place text	Plasare text
 Place the georeferenced point everything is measured from	Plasați punctul georeferențiat de la care se măsoară totul
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	Plasați punctul georeferențiat al instalației în planul de situație; coordonatele lui se introduc în panoul Clădiri, fiecare punct se măsoară de la el
-Placed	Plasat
 Placed by hand	Plasat manual
 Placed by hand; choosing a side places them anew.	Plasate manual; alegerea unei laturi le plasează din nou.
 Placed here: {}	Plasat aici: {}
@@ -3674,7 +3673,6 @@ e.g. light blue	de ex. albastru deschis
 e.g. round(POWER_KW * 2, 1)	de ex. round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	de ex. conductor prea scurt, bornă lipsă
 empty	goală
-female	mamă
 from the definition point on page {}	de la punctul de definire de pe pagina {}
 from the parts	din articole
 from the wire	de la conductor
@@ -3691,7 +3689,6 @@ kW	kW
 known	cunoscută
 low side at the rear	latura joasă în spate
 macOS does not let OpenECraft replace {}: allow OpenECraft in System Settings › Privacy & Security › App Management, or install the downloaded version by hand	macOS nu permite OpenECraft să înlocuiască {}: permiteți OpenECraft în Configurări sistem › Confidențialitate și securitate › Gestionare aplicații sau instalați manual versiunea descărcată
-male	tată
 manual	manual
 max. {} °C	max. {} °C
 may overlap	se pot suprapune

@@ -135,7 +135,6 @@ Connector	커넥터
 Contact image	접점 이미지
 Contact voltage UB (V)	접촉 전압 UB (V)
 Contactor	접촉기
-Contacts	접점
 Contacts bounce when they close	접점을 닫을 때 바운스함
 Content	내용
 Control	제어
@@ -621,8 +620,8 @@ Picture	이미지
 Pieces	개수
 Pin	핀
 Pin layout: {}	핀 배치: {}
-Pin side	핀 측
 Place	자리
+Placed	배치됨
 Placement	배치
 Placement scheme	배치 스키마
 Plate on stand-offs	스페이서 위의 판
@@ -824,7 +823,6 @@ Site plan	부지 계획
 Size	크기
 Slot	슬롯
 Smallest illuminance	최소 조도
-Socket side	소켓 측
 Solenoid not linked	솔레노이드 연결되지 않음
 Sort by	정렬 기준
 Source	원본
@@ -1013,9 +1011,11 @@ Zs max (Ω)	Zs 최대 (Ω)
 access denied	액세스가 거부되었습니다
 approved	승인됨
 bonded	본딩됨
+female	암
 file or folder not found	파일 또는 폴더를 찾을 수 없습니다
 landscape	가로
 left	왼쪽
+male	수
 missing	누락됨
 mm	mm
 not bonded	본딩 안 됨

@@ -392,6 +392,7 @@ Contactor coil KM (GOST)	Bobina de contator KM (GOST)
 Contactor main contacts KM (GB)	Contatos principais do contator KM (GB)
 Contactor main contacts KM (GOST)	Contatos principais do contator KM (GOST)
 Contactor main contacts MC (JIS)	Contatos principais do contator MC (JIS)
+Contacts	Contatos
 Contacts of relays, contactors and timers	Contatos de relés, contatores e temporizadores
 Contents	Conteúdo
 Continued on the next page	Continua na próxima página
@@ -731,6 +732,7 @@ File name written into the file header	Nome do arquivo gravado no cabeçalho do 
 Fill level (%)	Grau de ocupação (%)
 Filled area	Área preenchida
 Filter fan with outlet filter	Ventilador com filtro e filtro de saída
+Filter pins…	Filtrar pinos…
 Filter rating	Grau de filtragem
 Fire barriers and protection against thermal effects	Barreiras corta-fogo e proteção contra efeitos térmicos
 Firmware version	Versão de firmware
@@ -927,6 +929,7 @@ Hour meter	Horímetro
 House connection box	Caixa de entrada de energia
 Housing colour	Cor do invólucro
 Housing material	Material do invólucro
+Housing part	Peça do invólucro
 Hydraulic motor	Motor hidráulico
 Hydraulic oil	Óleo hidráulico
 Hydraulic power unit	Unidade hidráulica
@@ -1623,8 +1626,10 @@ Pilot lamp PL (JIS)	Lâmpada piloto PL (JIS)
 Pilot light (NFPA)	Lâmpada piloto (NFPA)
 Pilot line	Linha de pilotagem
 Pin connection diagram	Diagrama de conexões de pinos
+Pin side	Lado do pino
 Pin side (male)	Lado dos pinos (macho)
 Pin terminal	Terminal pino
+Pin {} of plug {} has only the other side	O pino {} do plugue {} só tem o outro lado
 Pipe	Tubulação
 Piston diameter	Diâmetro do pistão
 Piston rod diameter	Diâmetro da haste do pistão
@@ -1645,6 +1650,7 @@ Plug male pin	Pino macho de plugue
 Plug pin and socket	Pino e soquete de plugue
 Plug pin {}	Pino de plugue {}
 Plug pins	Pinos de plugue
+Plug sides	Lados dos plugues
 Plug tag, e.g. -X10 (default: all plugs)	Identificação do conector, p. ex. -X10 (padrão: todos os conectores)
 Plug, socket outlet	Plugue, tomada
 Plug-in jumper	Ponte de encaixe
@@ -2088,6 +2094,7 @@ Socket outlet	Tomada
 Socket outlet three-phase	Tomada trifásica
 Socket outlet, 1 to 4 outlets	Tomada, 1 a 4 tomadas
 Socket outlets and power	Tomadas e força
+Socket side	Lado do soquete
 Socket side (female)	Lado dos soquetes (fêmea)
 Soft starter	Soft-starter
 Solar charge controller	Controlador de carga solar
