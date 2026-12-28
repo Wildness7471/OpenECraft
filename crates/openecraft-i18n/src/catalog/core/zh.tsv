@@ -1368,7 +1368,6 @@ Only revisions that are not released can be submitted	只能提交尚未发布�
 Only symbols of the symbol library can be scaled	只能缩放符号库中的符号
 Only {}	仅 {}
 Only {} of {} items were sent: {} cannot be written ({})	仅发送了 {} 个条目，共 {} 个：无法写入 {} ({})
-Open	待完成
 Open area	开放区域
 Open connection point {} ({})	开放的连接点 {}（{}）
 OpenDocument file	OpenDocument 文件

@@ -1454,7 +1454,6 @@ Only revisions that are not released can be submitted	Předložit lze jen revize
 Only symbols of the symbol library can be scaled	Měnit měřítko lze jen u symbolů z knihovny symbolů
 Only {}	Jen {}
 Only {} of {} items were sent: {} cannot be written ({})	Odesláno bylo jen {} z {} položek: nelze zapsat {} ({})
-Open	Otevřené
 Open area	Protipanická oblast
 Open connection point {} ({})	Otevřený přípojný bod {} ({})
 Open connection points of terminals on a jumper	Otevřené přípojné body svorek na propojce

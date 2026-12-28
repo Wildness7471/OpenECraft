@@ -1376,7 +1376,6 @@ Only revisions that are not released can be submitted	릴리스되지 않은 개
 Only symbols of the symbol library can be scaled	기호 라이브러리의 기호만 배율을 바꿀 수 있습니다
 Only {}	{}만
 Only {} of {} items were sent: {} cannot be written ({})	{1}개 항목 중 {0}개만 전송되었습니다: {2}을(를) 쓸 수 없음 ({3})
-Open	미완료
 Open area	개방 영역
 Open connection point {} ({})	열린 연결 지점 {}({})
 OpenDocument file	OpenDocument 파일

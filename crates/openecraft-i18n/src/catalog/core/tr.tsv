@@ -1457,7 +1457,6 @@ Only revisions that are not released can be submitted	Yalnızca yayımlanmamış
 Only symbols of the symbol library can be scaled	Yalnızca sembol kitaplığındaki semboller ölçeklenebilir
 Only {}	Yalnızca {}
 Only {} of {} items were sent: {} cannot be written ({})	{1} öğeden yalnızca {0} tanesi gönderildi: {2} yazılamıyor ({3})
-Open	Açık
 Open area	Panik önleme alanı
 Open connection point {} ({})	Açık bağlantı noktası {} ({})
 Open connection points of terminals on a jumper	Köprülü klemenslerin açık bağlantı noktaları

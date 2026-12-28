@@ -1452,7 +1452,6 @@ Only revisions that are not released can be submitted	Csak a ki nem adott revíz
 Only symbols of the symbol library can be scaled	Csak a szimbólumtár szimbólumai méretezhetők
 Only {}	Csak {}
 Only {} of {} items were sent: {} cannot be written ({})	Csak {} elem lett elküldve ennyiből: {}; {} nem írható ({})
-Open	Nyitott
 Open area	Nyílt terület
 Open connection point {} ({})	Nyitott csatlakozási pont: {} ({})
 Open connection points of terminals on a jumper	Áthidalt sorkapcsok nyitott csatlakozási pontjai

@@ -1390,7 +1390,6 @@ Only revisions that are not released can be submitted	提出できるのはリ�
 Only symbols of the symbol library can be scaled	シンボルライブラリのシンボルだけを拡大縮小できます
 Only {}	{} のみ
 Only {} of {} items were sent: {} cannot be written ({})	{1} 件中 {0} 件の項目のみ送信されました: {2} に書き込めません ({3})
-Open	未完了
 Open area	開放領域
 Open connection point {} ({})	未接続の接続ポイント {} ({})
 OpenDocument file	OpenDocument ファイル
