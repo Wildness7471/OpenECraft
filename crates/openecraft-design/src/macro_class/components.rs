@@ -235,7 +235,7 @@ fn whole(m: &Macro) -> Result<(), String> {
     if m.kind == MacroKind::Page || !drawn {
         Ok(())
     } else {
-        Err(tr_fmt!("The macro {} is a part of a page: components are page macros, or macros without a drawing that only contain others", m.name))
+        Err(tr_fmt!("The macro {} is a part of a page: components are macros of a whole page, or macros without a drawing that only contain others", m.name))
     }
 }
 

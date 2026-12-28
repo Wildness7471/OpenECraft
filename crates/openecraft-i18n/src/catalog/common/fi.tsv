@@ -202,7 +202,7 @@ Deny	Estä
 Depth	Syvyys
 Descending	Laskeva
 Description	Kuvaus
-Description (page macros: default the page description)	Kuvaus (sivumakrot: oletuksena sivun kuvaus)
+Description (for a whole page: default the page description)	Kuvaus (koko sivulle: oletuksena sivun kuvaus)
 Designation	Nimitys
 Device	Laite
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Laite (aurinkosähkögeneraattori), johon moduulit kuuluvat; sen osat laskevat ne silloin osaluetteloon
@@ -386,7 +386,7 @@ Invalid segment name: {}	Virheellinen segmentin nimi: {}
 Inverter	Invertteri
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	Se ei ole näiden nimien omistajien yhteistyökumppani, hyväksymä eikä sponsoroima.
 Italic	Kursivointi
-Item ids (default: the whole page as a page macro)	Kohteiden tunnisteet (oletus: koko sivu sivumakrona)
+Item ids (default: the whole page)	Kohteiden tunnisteet (oletus: koko sivu)
 Items	Kohteet
 Its MPP tracker (input), from 1	Sen MPP-seurain (tulo), alkaen 1
 Job	Työ
@@ -1118,9 +1118,9 @@ Wiring	Johdotus
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Siellä tehdään työtä, joka on vaarallista pimeässä: alue pitää kymmenyksen valaistusvoimakkuudestaan, vähintään 15 lx, hätäkäytössä
 Working plane	Työtaso
 X (mm)	X (mm)
-X position in mm (window macros)	X-sijainti millimetreinä (ikkunamakrot)
+X position in mm (not for a whole page)	X-sijainti millimetreinä (ei koko sivulle)
 Y (mm)	Y (mm)
-Y position in mm, downwards (window macros)	Y-sijainti millimetreinä, alaspäin (ikkunamakrot)
+Y position in mm, downwards (not for a whole page)	Y-sijainti millimetreinä, alaspäin (ei koko sivulle)
 Yes	Kyllä
 Yes / no	Kyllä / ei
 Zoom in	Lähennä

@@ -147,7 +147,7 @@ impl FileKind for Purpose {
             Purpose::PlotStyles => (tr("Plot style table (CTB, STB)"), &["ctb", "stb"]),
             Purpose::Parts => (tr("Parts (CSV, JSON, BMEcat, EPLAN XML, EDZ, ZIP)"), &["csv", "json", "xml", "txt", "edz", "zip"]),
             Purpose::Model(kind) => kind.filter(),
-            Purpose::Macros => (tr("Window macros (JSON, EMA, EDZ)"), &["json", "ema", "ems", "edz"]),
+            Purpose::Macros => (tr("Macros (JSON, EMA, EDZ)"), &["json", "ema", "ems", "edz"]),
             Purpose::PlcTable => ("PLC symbol table (CSV)", &["csv", "txt"]),
             Purpose::Symbols => (tr("Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)"), &["json", "ema", "ems", "edz", "kicad_sym", "esl", "epj", "dxf", "dwg"]),
             Purpose::Forms => (tr("Title blocks and report schemes (JSON, DXF, DWG)"), &["json", "dxf", "dwg"]),

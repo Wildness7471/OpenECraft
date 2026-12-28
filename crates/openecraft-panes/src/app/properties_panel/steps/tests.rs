@@ -632,3 +632,29 @@ fn the_value_of_a_symbol_input_is_one_step_of_the_command() {
     step(&mut session, Step::SymbolInput { symbol: sid, name: "usb".into(), value: None }).unwrap();
     assert_eq!(find_symbol(&session, page, sid).sym, "user:inputs");
 }
+
+/// A terminal keeps the number the insertion gave it: the values of the macro say another one, so it is named.
+#[test]
+fn what_does_not_follow_the_values_of_a_macro_is_named() {
+    let mut prj = openecraft_core::sample::demo_project();
+    let mut m: openecraft_core::macros::Macro = serde_json::from_value(serde_json::json!({
+        "name": "Strip",
+        "clip": {"symbols": [{"id": 1, "sym": "term", "tag": "-X90", "label": "1", "pos": {"x": 10, "y": 10}, "pins": ["1", "2"]}]},
+        "parameters": [{"name": "first", "kind": "number", "default": "1"}],
+        "bindings": [{"child": "x90_1", "property": "terminal.number", "value": "first"}]
+    }))
+    .unwrap();
+    openecraft_core::macro_class::MacroClassExt::name_children(&mut m);
+    m.bindings[0].child = m.children.keys().next().unwrap().clone();
+    let place = |prj: &mut Project, x| openecraft_core::macro_boxes::place(prj, 1, &m, &Default::default(), openecraft_core::geom::p(x, 250.0)).unwrap();
+    place(&mut prj, 40.0);
+    place(&mut prj, 90.0);
+    let kept = prj.pages[1].symbols.last().unwrap().clone();
+    assert_ne!(kept.label, "1");
+    let id = prj.pages[1].macro_boxes.last().unwrap().id;
+    let mut session = Session::new(prj, None);
+    let values = [("first".to_string(), Some("10".to_string()))].into();
+    let note = step(&mut session, Step::MacroValues { macro_box: id, values }).unwrap().expect("a notice");
+    assert_eq!(session.prj.pages[1].symbols.last().unwrap().label, kept.label);
+    assert!(note.contains(&format!("{}:{}", kept.tag, kept.label)), "{note}");
+}

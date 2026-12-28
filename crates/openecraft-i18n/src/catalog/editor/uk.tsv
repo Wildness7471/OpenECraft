@@ -118,7 +118,7 @@ A row for	Рядок для
 A row per element of	Рядок на елемент множини
 A scenario operates devices, lets time pass and says what is expected; the project check plays every scenario.	Сценарій приводить пристрої в дію, вичікує час і задає, що очікується; перевірка проєкту відтворює кожен сценарій.
 A schematic page 3.1, 3.2, … after the current page, kept as sub-page when renumbering	Сторінка схеми 3.1, 3.2, … після поточної сторінки, що залишається підсторінкою під час перенумерування
-A schematic page per planned device with a page macro that is not in the schematic yet (selected segment, otherwise all)	Сторінка схеми для кожного запланованого пристрою з макросом сторінки, якого ще немає на схемі (вибраний сегмент, інакше всі)
+A schematic page per planned device with a macro that is not in the schematic yet (selected segment, otherwise all)	Сторінка схеми для кожного запланованого пристрою з макросом, якого ще немає на схемі (вибраний сегмент, інакше всі)
 A set of each object, such as connection_points or device_parts; empty: a row per object	Множина кожного об'єкта, наприклад connection_points або device_parts; порожньо: рядок на об'єкт
 A sheet that divides the cabinet: click a wall, the roof or the bottom in the 3D view (or the face shown) to put it parallel to it, then drag its grips to move it	Лист, що розділяє шафу: клацніть у 3D-вигляді по стінці, даху або дну (або по показаній поверхні), щоб розмістити його паралельно їй, потім перетягніть маркери, щоб перемістити
 A split project (.oecp) is a folder with one small file per page, device, part and embedded file, for version control such as git: File › Save as split project.	Розділений проєкт (.oecp) — це папка з одним невеликим файлом на кожну сторінку, пристрій, виріб і вбудований файл, для систем керування версіями, як-от git: Файл › Зберегти як розділений проєкт.
@@ -1222,7 +1222,7 @@ Gap between devices	Проміжок між пристроями
 Gather windows	Зібрати вікна
 Generate all	Згенерувати всі
 Generate pages	Генерувати сторінки
-Generate pages from page macros by options and rules	Створювати сторінки з макросів сторінок за параметрами та правилами
+Generate pages from macros by options and rules	Створювати сторінки з макросів за параметрами та правилами
 Generate report pages per strip, plug, cable or device	Генерувати сторінки звітів для кожної колодки, штекера, кабелю або пристрою
 Generate schematic from this page	Генерувати схему з цієї сторінки
 Generate single-line diagram	Генерувати однолінійну схему
@@ -1623,8 +1623,11 @@ Luminous flux this luminaire gives in emergency operation with an emergency unit
 Macro boxes	Рамки макросів
 Macro boxes ({})	Рамки макросів ({})
 Macro saved to the library	Макрос збережено в бібліотеці
+Macro {} inserted as page {}	Макрос {} вставлено як сторінку {}
 Macro {} saved	Макрос {} збережено
 Macros ({})	Макроси ({})
+Macros inserted from now on are recorded as macro boxes.	Макроси, вставлені відтепер, записуються як рамки макросів.
+Macros placed on the pages (not printed)	Макроси, розміщені на сторінках (не друкуються)
 Macro…	Макрос…
 Main earthing busbar	Головна заземлювальна шина
 Main part of the device	Основний виріб пристрою
@@ -2127,9 +2130,6 @@ Page graphics	Графіка сторінки
 Page heading	Заголовок сторінки
 Page in new window	Сторінка в новому вікні
 Page list, devices, parts, panel layout and settings	Список сторінок, пристрої, вироби, компонування шафи та параметри
-Page macro	Макрос сторінки
-Page macro {} inserted as page {}	Макрос сторінки {} вставлено як сторінку {}
-Page macro: {}	Макрос сторінки: {}
 Page name / number	Назва / номер сторінки
 Page numbers count	Нумерація сторінок
 Page of the target	Сторінка цілі
@@ -2614,7 +2614,7 @@ Rule libraries	Бібліотеки правил
 Rule set {}	Набір правил {}
 Rule sets and verification	Набори правил і перевірка
 Rules	Правила
-Rules insert page macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	Правила вставляють макроси сторінок, коли їхня умова виконується. Генерування замінює згенеровані сторінки, правило яких тепер дає інший результат; значення параметрів заповнюють заповнювачі {OPTION}.
+Rules insert macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	Правила вставляють макроси, коли їхня умова виконується. Генерування замінює згенеровані сторінки, правило яких тепер дає інший результат; значення параметрів заповнюють заповнювачі {OPTION}.
 Run	Виконати
 Run every change of the assistant without asking	Виконувати кожну зміну помічника без запиту
 Run the simulation first	Спочатку запустіть симуляцію
@@ -2748,6 +2748,7 @@ Select on this page	Вибрати на цій сторінці
 Select wire	Вибрати провід
 Select wires on this page	Вибрати проводи на цій сторінці
 Selection ({})	Виділення ({})
+Selection: {}	Вибір: {}
 Selective up to (kA)	Селективний до (kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	Селективність і резервний захист пар пристроїв, перевірені виробником, за номером виробу. Вони замінюють оцінку за час-струмовими характеристиками.
 Semicircle	Півколо
@@ -3181,8 +3182,9 @@ The lock was refused	Блокування відхилено
 The logo is fitted into this area keeping its aspect ratio	Логотип вписується в цю область зі збереженням пропорцій
 The logo of the project properties, e.g. the customer's	Логотип із властивостей проєкту, наприклад логотип замовника
 The logos of the manufacturers' catalogs on the parts server, beside the details of a part	Логотипи каталогів виробників на сервері виробів, поруч із відомостями про виріб
-The macro library has no page macros (Macros › Save page as macro…).	Бібліотека макросів не містить макросів сторінок (Макроси › Зберегти сторінку як макрос…).
-The macro {} is not a page macro	Макрос {} — не макрос сторінки
+The macro library has no macro of a whole page (Macros › Save page as macro…).	Бібліотека макросів не містить макросу всієї сторінки (Макроси › Зберегти сторінку як макрос…).
+The macro wrote over values changed by hand: {}	Макрос перезаписав значення, змінені вручну: {}
+The macro {} does not hold a whole page	Макрос {} не містить усієї сторінки
 The main project is closed: nothing can be copied into it.	Основний проєкт закрито: до нього нічого не можна скопіювати.
 The messages are those of an earlier state: check the project again before exporting them	Повідомлення стосуються попереднього стану: перед експортом перевірте проєкт знову
 The messages of the project check go along with the request	Повідомлення перевірки проєкту додаються до запиту
@@ -3563,6 +3565,8 @@ Who deleted an object is shown once the changes are saved	Хто видалив 
 Whole accessory list: {}	Увесь список приладдя: {}
 Whole building	Уся будівля
 Whole line-up	Увесь ряд
+Whole page	Уся сторінка
+Whole page: {}	Уся сторінка: {}
 Whole words	Цілі слова
 Width / going	Ширина / проступ
 Width / height (mm)	Ширина / висота (мм)
@@ -3573,9 +3577,6 @@ Width × depth	Ширина × глибина
 Width × height	Ширина × висота
 Width × height (mm)	Ширина × висота (мм)
 Width × height × depth	Ширина × висота × глибина
-Window macro: {}	Макрос вікна: {}
-Window macros inserted from now on are recorded as macro boxes.	Віконні макроси, вставлені відтепер, записуються як рамки макросів.
-Window macros placed on the pages (not printed)	Віконні макроси, розміщені на сторінках (не друкуються)
 Window {}	Вікно {}
 Windows	Вікна
 Windows of the room	Вікна приміщення
@@ -3963,7 +3964,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} pages copied to {}, with 1 definition it lacked	Сторінки ({}) скопійовано до {} разом з 1 визначенням, якого там не було
 {} pages copied to {}, with {} definitions it lacked	Сторінки ({}) скопійовано до {} разом з визначеннями, яких там не було ({})
 {} pages generated	Згенеровано сторінок: {}
-{} pages generated; page macros not found: {}	Згенеровано сторінок: {}; не знайдено макросів сторінок: {}
+{} pages generated; macros not found: {}	Згенеровано сторінок: {}; не знайдено макросів: {}
 {} pages get a new name	Сторінок, що отримають нову назву: {}
 {} pages removed, {} pages generated	Вилучено сторінок: {}, згенеровано сторінок: {}
 {} pages renamed	Перейменовано сторінок: {}

@@ -117,7 +117,7 @@ A row for	次のための行
 A row per element of	次の要素ごとに 1 行
 A scenario operates devices, lets time pass and says what is expected; the project check plays every scenario.	シナリオはデバイスを操作し、時間を進め、期待する結果を指定します。プロジェクトチェックはすべてのシナリオを実行します。
 A schematic page 3.1, 3.2, … after the current page, kept as sub-page when renumbering	現在のページの後に作成される回路図ページ 3.1、3.2、…。再番号付け時もサブページとして維持されます
-A schematic page per planned device with a page macro that is not in the schematic yet (selected segment, otherwise all)	ページマクロを持ち、まだ回路図にない計画済みデバイスごとの回路図ページ (選択したセグメント、選択がない場合はすべて)
+A schematic page per planned device with a macro that is not in the schematic yet (selected segment, otherwise all)	マクロを持ち、まだ回路図にない計画済みデバイスごとの回路図ページ (選択したセグメント、選択がない場合はすべて)
 A set of each object, such as connection_points or device_parts; empty: a row per object	各オブジェクトの集合（connection_points や device_parts など）。空: オブジェクトごとに 1 行
 A sheet that divides the cabinet: click a wall, the roof or the bottom in the 3D view (or the face shown) to put it parallel to it, then drag its grips to move it	キャビネットを仕切る板: 3D ビューで壁、天板または底板（または表示中の面）をクリックして平行に配置し、グリップをドラッグして移動します
 A split project (.oecp) is a folder with one small file per page, device, part and embedded file, for version control such as git: File › Save as split project.	分割プロジェクト（.oecp）は、ページ、機器、部品、埋め込みファイルごとに小さなファイルを持つフォルダーで、git などのバージョン管理用です: ファイル › 分割プロジェクトとして保存。
@@ -1190,7 +1190,7 @@ Gap between devices	デバイス間の間隔
 Gather windows	ウィンドウを集める
 Generate all	すべて生成
 Generate pages	ページを生成
-Generate pages from page macros by options and rules	オプションとルールに基づいてページマクロからページを生成
+Generate pages from macros by options and rules	オプションとルールに基づいてマクロからページを生成
 Generate report pages per strip, plug, cable or device	端子台、プラグ、ケーブル、またはデバイスごとにレポートページを生成
 Generate schematic from this page	このページから回路図を生成
 Generate single-line diagram	単線結線図を生成
@@ -1578,8 +1578,11 @@ Luminous flux this luminaire gives in emergency operation with an emergency unit
 Macro boxes	マクロボックス
 Macro boxes ({})	マクロボックス ({})
 Macro saved to the library	マクロをライブラリに保存しました
+Macro {} inserted as page {}	マクロ {} をページ {} として挿入しました
 Macro {} saved	マクロ {} を保存しました
 Macros ({})	マクロ ({})
+Macros inserted from now on are recorded as macro boxes.	今後挿入するマクロはマクロボックスとして記録されます。
+Macros placed on the pages (not printed)	ページに配置されたマクロ (印刷されません)
 Macro…	マクロ…
 Main earthing busbar	主接地ブスバー
 Main part of the device	機器の主部品
@@ -2066,9 +2069,6 @@ Page graphics	ページのグラフィック
 Page heading	ページ見出し
 Page in new window	新しいウィンドウでページ
 Page list, devices, parts, panel layout and settings	ページリスト、デバイス、部品、盤レイアウト、設定
-Page macro	ページマクロ
-Page macro {} inserted as page {}	ページマクロ {} をページ {} として挿入しました
-Page macro: {}	ページマクロ: {}
 Page name / number	ページ名 / 番号
 Page numbers count	ページ番号の付け方
 Page properties…	ページプロパティ…
@@ -2533,7 +2533,7 @@ Rule libraries	ルールライブラリ
 Rule set {}	ルールセット {}
 Rule sets and verification	ルールセットと検証
 Rules	ルール
-Rules insert page macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	ルールは条件が満たされたときにページマクロを挿入します。生成すると、ルールの結果が変わった生成ページが置き換えられます。オプションの値は {OPTION} プレースホルダーに入ります。
+Rules insert macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	ルールは条件が満たされたときにマクロを挿入します。生成すると、ルールの結果が変わった生成ページが置き換えられます。オプションの値は {OPTION} プレースホルダーに入ります。
 Run	実行
 Run every change of the assistant without asking	アシスタントのすべての変更を確認なしで実行
 Run the simulation first	先にシミュレーションを開始してください
@@ -2662,6 +2662,7 @@ Select on this page	このページで選択
 Select wire	電線を選択
 Select wires on this page	このページの電線を選択
 Selection ({})	選択 ({})
+Selection: {}	選択: {}
 Selective up to (kA)	選択遮断の上限 (kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	メーカーが試験したデバイスペアの選択遮断とバックアップ保護 (部品番号ごと)。時間-電流特性曲線からの推定に代わって使用されます。
 Semicircle	半円
@@ -3081,8 +3082,9 @@ The lock was refused	ロックが拒否されました
 The logo is fitted into this area keeping its aspect ratio	ロゴは縦横比を保ってこの領域に収まります
 The logo of the project properties, e.g. the customer's	プロジェクトのプロパティのロゴ（例: 顧客のロゴ）
 The logos of the manufacturers' catalogs on the parts server, beside the details of a part	部品サーバーにあるメーカーのカタログのロゴを、部品の詳細の横に表示します
-The macro library has no page macros (Macros › Save page as macro…).	マクロライブラリにページマクロがありません (マクロ › ページをマクロとして保存…)。
-The macro {} is not a page macro	マクロ {} はページマクロではありません
+The macro library has no macro of a whole page (Macros › Save page as macro…).	マクロライブラリにページ全体のマクロがありません (マクロ › ページをマクロとして保存…)。
+The macro wrote over values changed by hand: {}	手動で変更した値がマクロによって上書きされました: {}
+The macro {} does not hold a whole page	マクロ {} はページ全体を含みません
 The main project is closed: nothing can be copied into it.	メインプロジェクトは閉じています。ここには何もコピーできません。
 The messages are those of an earlier state: check the project again before exporting them	メッセージは以前の状態のものです。エクスポートする前にプロジェクトを再チェックしてください
 The messages of the project check go along with the request	プロジェクトチェックのメッセージがリクエストに添付されます
@@ -3452,6 +3454,8 @@ Who created the project on the project server and when; not the drawing author b
 Who deleted an object is shown once the changes are saved	オブジェクトを削除した人は、変更を保存すると表示されます
 Whole building	建物全体
 Whole line-up	列全体
+Whole page	ページ全体
+Whole page: {}	ページ全体: {}
 Whole words	単語単位
 Width / going	幅 / 踏面
 Width / height (mm)	幅 / 高さ (mm)
@@ -3462,9 +3466,6 @@ Width × depth	幅 × 奥行
 Width × height	幅 × 高さ
 Width × height (mm)	幅 × 高さ (mm)
 Width × height × depth	幅 × 高さ × 奥行き
-Window macro: {}	ウィンドウマクロ: {}
-Window macros inserted from now on are recorded as macro boxes.	今後挿入するウィンドウマクロはマクロボックスとして記録されます。
-Window macros placed on the pages (not printed)	ページに配置されたウィンドウマクロ (印刷されません)
 Window {}	ウィンドウ {}
 Windows	ウィンドウ
 Windows of the room	部屋の窓
@@ -3835,7 +3836,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} pages copied to {}, with 1 definition it lacked	{} ページを {} にコピーし、不足していた定義を 1 個追加しました
 {} pages copied to {}, with {} definitions it lacked	{} ページを {} にコピーし、不足していた定義を {} 個追加しました
 {} pages generated	{} ページを生成しました
-{} pages generated; page macros not found: {}	{} ページを生成しました。見つからなかったページマクロ: {}
+{} pages generated; macros not found: {}	{} ページを生成しました。見つからなかったマクロ: {}
 {} pages get a new name	{} ページに新しい名前が付きます
 {} pages removed, {} pages generated	{} ページを削除、{} ページを生成しました
 {} pages renamed	{} ページの名前を変更しました

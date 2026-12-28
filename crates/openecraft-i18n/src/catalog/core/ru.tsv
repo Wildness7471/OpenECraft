@@ -1938,9 +1938,9 @@ Rule checks	Проверки правил
 Rule set verification	Проверка по наборам правил
 Rule sets	Наборы правил
 Rule {}: no macro {}	Правило {}: нет макроса {}
+Rule {}: the macro {} does not hold a whole page	Правило {}: макрос {} не содержит весь лист
 Rule {}: {}	Правило {}: {}
 Rule {}: {} has no variant {}	Правило {}: у {} нет варианта {}
-Rule {}: {} is no page macro	Правило {}: {} не является макросом листа
 Run-up time	Время разгона
 SELV, PELV, Electrical separation or none	БСНН, ЗСНН, Электрическое разделение или нет
 SVG image (one page)	Изображение SVG (один лист)

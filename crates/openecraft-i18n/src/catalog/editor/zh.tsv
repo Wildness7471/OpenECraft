@@ -117,7 +117,7 @@ A row for	一行对应
 A row per element of	每个元素一行，元素来自
 A scenario operates devices, lets time pass and says what is expected; the project check plays every scenario.	场景会操作设备、等待时间经过并说明预期结果；项目检查会运行每个场景。
 A schematic page 3.1, 3.2, … after the current page, kept as sub-page when renumbering	当前页之后的原理图页 3.1、3.2 …，重新编号时保持为子页
-A schematic page per planned device with a page macro that is not in the schematic yet (selected segment, otherwise all)	为每个具有页宏且尚未在原理图中的已规划设备生成一个原理图页（所选规划段，否则全部）
+A schematic page per planned device with a macro that is not in the schematic yet (selected segment, otherwise all)	为每个具有宏且尚未在原理图中的已规划设备生成一个原理图页（所选规划段，否则全部）
 A set of each object, such as connection_points or device_parts; empty: a row per object	每个对象的集合，如 connection_points 或 device_parts；留空：每个对象一行
 A sheet that divides the cabinet: click a wall, the roof or the bottom in the 3D view (or the face shown) to put it parallel to it, then drag its grips to move it	分隔机柜的板：在 3D 视图中单击侧壁、顶板或底板（或当前显示的面），将其平行放置，然后拖动夹点移动
 A split project (.oecp) is a folder with one small file per page, device, part and embedded file, for version control such as git: File › Save as split project.	拆分项目（.oecp）是一个文件夹，每个页面、设备、部件和嵌入文件各有一个小文件，用于 git 等版本控制：文件 › 另存为拆分项目。
@@ -1187,7 +1187,7 @@ Gap between devices	设备间距
 Gather windows	集中窗口
 Generate all	全部生成
 Generate pages	生成页
-Generate pages from page macros by options and rules	按选项和规则从页宏生成页
+Generate pages from macros by options and rules	按选项和规则从宏生成页
 Generate report pages per strip, plug, cable or device	按端子排、插头、电缆或设备生成报表页
 Generate schematic from this page	从此页生成原理图
 Generate single-line diagram	生成单线图
@@ -1575,8 +1575,11 @@ Luminous flux this luminaire gives in emergency operation with an emergency unit
 Macro boxes	宏边框
 Macro boxes ({})	宏边框 ({})
 Macro saved to the library	宏已保存到库
+Macro {} inserted as page {}	已将宏 {} 插入为页 {}
 Macro {} saved	已保存宏 {}
 Macros ({})	宏 ({})
+Macros inserted from now on are recorded as macro boxes.	此后插入的宏将被记录为宏边框。
+Macros placed on the pages (not printed)	页上放置的宏（不打印）
 Macro…	宏…
 Main earthing busbar	总接地母线
 Main part of the device	设备的主部件
@@ -2061,9 +2064,6 @@ Page graphics	页图形
 Page heading	页标题
 Page in new window	在新窗口中显示页面
 Page list, devices, parts, panel layout and settings	页列表、设备、部件、安装板布局和设置
-Page macro	页宏
-Page macro {} inserted as page {}	已将页宏 {} 插入为页 {}
-Page macro: {}	页宏：{}
 Page name / number	页名 / 页码
 Page numbers count	页码计数
 Page properties…	页属性…
@@ -2528,7 +2528,7 @@ Rule libraries	规则库
 Rule set {}	规则集 {}
 Rule sets and verification	规则集和验证
 Rules	规则
-Rules insert page macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	规则在条件成立时插入页宏。生成操作会替换规则结果已改变的生成页；选项值填充 {OPTION} 占位符。
+Rules insert macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	规则在条件成立时插入宏。生成操作会替换规则结果已改变的生成页；选项值填充 {OPTION} 占位符。
 Run	运行
 Run every change of the assistant without asking	不经询问执行助手的每项更改
 Run the simulation first	请先运行仿真
@@ -2656,6 +2656,7 @@ Select on this page	在此页上选择
 Select wire	选择导线
 Select wires on this page	选择此页上的导线
 Selection ({})	选择（{}）
+Selection: {}	选择：{}
 Selective up to (kA)	选择性至 (kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	经制造商测试的设备对选择性和后备保护，按部件编号。它们将替代根据时间-电流曲线所作的估算。
 Semicircle	半圆
@@ -3075,8 +3076,9 @@ The lock was refused	锁定被拒绝
 The logo is fitted into this area keeping its aspect ratio	标志按原比例缩放到此区域中
 The logo of the project properties, e.g. the customer's	项目属性中的标志，例如客户的标志
 The logos of the manufacturers' catalogs on the parts server, beside the details of a part	部件服务器上制造商目录的标志，显示在部件详细信息旁边
-The macro library has no page macros (Macros › Save page as macro…).	宏库没有页宏（宏 › 将页另存为宏…）。
-The macro {} is not a page macro	宏 {} 不是页宏
+The macro library has no macro of a whole page (Macros › Save page as macro…).	宏库没有整页的宏（宏 › 将页另存为宏…）。
+The macro wrote over values changed by hand: {}	宏覆盖了手动更改的值：{}
+The macro {} does not hold a whole page	宏 {} 不包含整页
 The main project is closed: nothing can be copied into it.	主项目已关闭：无法向其中复制任何内容。
 The messages are those of an earlier state: check the project again before exporting them	这些消息属于较早的状态：导出前请重新检查项目
 The messages of the project check go along with the request	项目检查的消息随请求一起发送
@@ -3445,6 +3447,8 @@ Who created the project on the project server and when; not the drawing author b
 Who deleted an object is shown once the changes are saved	保存更改后会显示是谁删除了对象
 Whole building	整个建筑
 Whole line-up	整排
+Whole page	整页
+Whole page: {}	整页：{}
 Whole words	全字匹配
 Width / going	宽度 / 踏步
 Width / height (mm)	宽度 / 高度 (mm)
@@ -3455,9 +3459,6 @@ Width × depth	宽度 × 深度
 Width × height	宽 × 高
 Width × height (mm)	宽 × 高 (mm)
 Width × height × depth	宽 × 高 × 深
-Window macro: {}	窗口宏：{}
-Window macros inserted from now on are recorded as macro boxes.	此后插入的窗口宏将被记录为宏边框。
-Window macros placed on the pages (not printed)	页上放置的窗口宏（不打印）
 Window {}	窗口 {}
 Windows	窗口
 Windows of the room	房间的窗
@@ -3828,7 +3829,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} pages copied to {}, with 1 definition it lacked	已将 {} 页复制到 {}，并添加了 1 个缺少的定义
 {} pages copied to {}, with {} definitions it lacked	已将 {} 页复制到 {}，并添加了 {} 个缺少的定义
 {} pages generated	已生成 {} 页
-{} pages generated; page macros not found: {}	已生成 {} 页；未找到页宏：{}
+{} pages generated; macros not found: {}	已生成 {} 页；未找到宏：{}
 {} pages get a new name	{} 页将获得新名称
 {} pages removed, {} pages generated	已移除 {} 页，已生成 {} 页
 {} pages renamed	已重命名 {} 页

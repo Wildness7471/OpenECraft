@@ -131,7 +131,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "insert_macro",
-        help: tr_const!("Inserts a native macro with its symbol definitions: a window macro on a page as a macro box, a page macro as a new page after it"),
+        help: tr_const!("Inserts a native macro with its symbol definitions: on a page as a macro box, or as a new page after it if it holds a whole page"),
         params: &[
             optional("page", Kind::Str, tr_const!("Page name as shown by list_pages (a mounting layout takes the panel layout of the macro)")),
             optional("segment", Kind::Str, tr_const!("Pre-planning segment path that takes the planned devices of the macro instead of a page, e.g. Plant/Area 1")),
@@ -140,8 +140,8 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("variant", Kind::Str, tr_const!("Variant of the macro (default: its first)")),
             optional("values", Kind::Object, tr_const!("Values of the macro's parameters and placeholders by name")),
             optional("preset", Kind::Str, tr_const!("Value set of the macro; values given too come first")),
-            optional("x", Kind::Num, tr_const!("X position in mm (window macros)")),
-            optional("y", Kind::Num, tr_const!("Y position in mm, downwards (window macros)")),
+            optional("x", Kind::Num, tr_const!("X position in mm (not for a whole page)")),
+            optional("y", Kind::Num, tr_const!("Y position in mm, downwards (not for a whole page)")),
         ],
         run: |c, a| c.edit(|p| insert_macro(p, a)),
     },
@@ -166,13 +166,13 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "make_macro",
-        help: tr_const!("Returns a native macro made of items of a page (window macro) or of the whole page (page macro), with the symbol definitions, devices, cables and parts it uses"),
+        help: tr_const!("Returns a native macro made of items of a page or of the whole page, with the symbol definitions, devices, cables and parts it uses"),
         params: &[
             PAGE,
-            optional("ids", Kind::Ids, tr_const!("Item ids (default: the whole page as a page macro)")),
+            optional("ids", Kind::Ids, tr_const!("Item ids (default: the whole page)")),
             param("name", Kind::Str, tr_const!("Macro name")),
             optional("category", Kind::Str, tr_const!("Category; \" / \" separates its levels, e.g. Motors / Star-delta")),
-            optional("description", Kind::Str, tr_const!("Description (page macros: default the page description)")),
+            optional("description", Kind::Str, tr_const!("Description (for a whole page: default the page description)")),
         ],
         run: |c, a| make_macro(c.project(), a),
     },

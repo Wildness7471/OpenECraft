@@ -4,10 +4,10 @@ Reutilización de circuitos como macros con variantes y marcadores de posición,
 
 ## Macros
 
-Guarde una selección (macro de ventana) o una página entera (macro de página) en una
-biblioteca de macros (guardada con la aplicación, importación / exportación JSON). Las
-macros de ventana se colocan con el ratón (vista previa fantasma, los dispositivos
-reciben identificadores nuevos), las macros de página insertan una página.
+Guarde una selección o una página entera en una
+biblioteca de macros (guardada con la aplicación, importación / exportación JSON). La
+macro
+de una selección se coloca con el ratón (vista previa fantasma, los dispositivos reciben identificadores nuevos), la de una página entera inserta una página.
 Las macros copiadas llevan consigo las definiciones de símbolos personalizados, las
 asignaciones de dispositivos y los artículos de catálogo referenciados, y para sus
 bornes, pines de conector y puntos PLC el orden, los puentes y los niveles de la regleta
@@ -24,7 +24,7 @@ y designaciones se rellenan a partir de **conjuntos de valores** al insertar.
 **Variantes**: una macro puede contener la misma función en varias versiones (A, B, … –
 p. ej. arranque directo y estrella-triángulo); guarde una selección con el nombre de una
 macro existente y otra variante, y elija la variante al insertar. **Cajas de macro**:
-las macros de ventana colocadas recuerdan su macro, su variante, los valores de los
+las macros colocadas recuerdan su macro, su variante, los valores de los
 marcadores de posición y sus elementos (marco discontinuo en pantalla, *Ver › Cajas de
 macro*); *Macros › Cajas de macro › Actualizar macros modificadas* sustituye el
 contenido de las cajas cuya macro cambió en la biblioteca, y una caja editada en la
@@ -65,9 +65,9 @@ página entera como macro u otra variante (`variant`) de una macro en un archivo
 biblioteca de macros, con los datos de proyecto que usa, como el editor; `list_macros`
 y `delete_macro` muestran y eliminan macros y variantes del archivo.
 `insert_library_macro` inserta la macro `name` del archivo en su variante (`variant`)
-con los valores de los marcadores de posición (`values`): una macro de ventana se
-coloca en `x` / `y` como caja de macro, una macro de página se convierte en una página
-nueva tras `page`. Sin archivo, `make_macro` devuelve una macro en JSON e
+con los valores de los marcadores de posición (`values`): se coloca en `x` / `y`
+como caja de macro, o
+se convierte en una página nueva tras `page` si contiene una página entera. Sin archivo, `make_macro` devuelve una macro en JSON e
 `insert_macro` la toma, o una biblioteca, como texto.
 
 **Tipos de representación:** una macro puede contener elementos multifilares,
@@ -148,7 +148,7 @@ versión nueva en el proyecto.
 
 Una caja de macro colocada conserva los valores indicados, y `set_macro_values` los cambia en su
 sitio, también la variante: una toma simple pasa a ser triple con USB y conserva su designación,
-sus hilos y los textos editados a mano. Una página insertada desde una macro de página con
+sus hilos y los textos editados a mano. Una página insertada desde una macro con
 parámetros también tiene una caja de macro. Solo se escribe lo que los valores cambian, también
 sobre un cambio hecho a mano, que la respuesta nombra. El cambio se rechaza cuando un hilo ajeno
 a la macro perdería su punto de conexión, y el mensaje nombra el hilo. La actualización funciona
@@ -156,6 +156,12 @@ igual cuando la macro cambia; una caja cuyos valores la macro ya no acepta, o cu
 impiden, queda como está y se nombra. Una entrada que la macro da a un símbolo se cambia en la
 macro, no en el símbolo. La comprobación *Valores de macros colocadas* (`macro_values`) lista las
 macros cuyos valores ya no encajan y aquellas cuyos símbolos se borraron.
+
+*Propiedades* muestra estos valores como campos cuando está seleccionado algo de una macro
+colocada, o nada en una página hecha con una macro. Solo se ofrecen los valores que tienen una
+combinación. Un valor indicado antes que no encaja con el nuevo cede: tres salidas traen USB,
+aunque USB estuviera desactivado. La flecha junto a un campo retira el valor indicado. El *Centro
+de inserción* lista los preajustes de una macro debajo de ella y la inserta con sus valores.
 
 **Componentes**: una macro puede contener otras macros. Una estación de bombeo tiene una
 alimentación, una página por bomba y quizá una calefacción:
@@ -182,7 +188,7 @@ alimentación, una página por bomba y quizá una calefacción:
 parámetros de la macro; `index` es el número del componente, desde 1. Un componente solo
 conoce los valores que recibe, y toma de la macro que lo rodea los identificadores de
 estructura que no fija. `macro` también puede ser `{name}`, la elección de un parámetro del
-tipo `macro`, que lista las macros posibles. Un componente es una macro de página, o una
+tipo `macro`, que lista las macros posibles. Un componente es una macro de una página entera, o una
 macro sin dibujo que solo contiene otras.
 
 `define_macro` toma también los `components`. Dele la biblioteca que contiene sus macros;
@@ -208,7 +214,7 @@ símbolos, que encuentran su tarjeta al colocarse.
 ## Configurador
 
 **Configurador** (*Datos de proyecto › Configurador…*): opciones con sus elecciones
-(p. ej. `STARTER` = DOL / SD) y reglas que insertan una macro de página en una variante
+(p. ej. `STARTER` = DOL / SD) y reglas que insertan una macro de una página entera en una variante
 con valores de marcadores de posición (`NAME=Pump; POWER={POWER}`) cuando se cumple su
 condición (`STARTER=DOL & LINE!=2`, `LINE=1|2`). *Generar páginas* conserva una página
 generada, con lo que se cambió en ella, mientras su regla dé la misma macro, la misma variante

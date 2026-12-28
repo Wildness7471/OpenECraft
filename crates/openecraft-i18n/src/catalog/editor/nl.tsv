@@ -118,7 +118,7 @@ A row for	Een rij voor
 A row per element of	Een rij per element van
 A scenario operates devices, lets time pass and says what is expected; the project check plays every scenario.	Een scenario bedient apparaten, laat tijd verstrijken en zegt wat er wordt verwacht; de projectcontrole speelt elk scenario af.
 A schematic page 3.1, 3.2, … after the current page, kept as sub-page when renumbering	Een schemapagina 3.1, 3.2, … na de huidige pagina, die bij het opnieuw nummeren een subpagina blijft
-A schematic page per planned device with a page macro that is not in the schematic yet (selected segment, otherwise all)	Een schemapagina per gepland apparaat met een paginamacro dat nog niet in het schema staat (geselecteerd segment, anders alle)
+A schematic page per planned device with a macro that is not in the schematic yet (selected segment, otherwise all)	Een schemapagina per gepland apparaat met een macro dat nog niet in het schema staat (geselecteerd segment, anders alle)
 A set of each object, such as connection_points or device_parts; empty: a row per object	Een verzameling van elk object, zoals connection_points of device_parts; leeg: een rij per object
 A sheet that divides the cabinet: click a wall, the roof or the bottom in the 3D view (or the face shown) to put it parallel to it, then drag its grips to move it	Plaat die de kast verdeelt: klik in de 3D-weergave op een wand, het dak of de bodem (of op het getoonde vlak) om ze evenwijdig daaraan te plaatsen en sleep daarna de grepen om ze te verplaatsen
 A split project (.oecp) is a folder with one small file per page, device, part and embedded file, for version control such as git: File › Save as split project.	Een gesplitst project (.oecp) is een map met één klein bestand per pagina, apparaat, artikel en ingesloten bestand, voor versiebeheer zoals git: Bestand › Opslaan als gesplitst project.
@@ -1223,7 +1223,7 @@ Gap between devices	Afstand tussen apparaten
 Gather windows	Vensters verzamelen
 Generate all	Alles genereren
 Generate pages	Pagina's genereren
-Generate pages from page macros by options and rules	Pagina's genereren uit paginamacro's op basis van opties en regels
+Generate pages from macros by options and rules	Pagina's genereren uit macro's op basis van opties en regels
 Generate report pages per strip, plug, cable or device	Rapportpagina's genereren per klemmenstrook, stekker, kabel of apparaat
 Generate schematic from this page	Schema genereren uit deze pagina
 Generate single-line diagram	Eenlijnschema genereren
@@ -1624,8 +1624,11 @@ Luminous flux this luminaire gives in emergency operation with an emergency unit
 Macro boxes	Macrokaders
 Macro boxes ({})	Macrokaders ({})
 Macro saved to the library	Macro opgeslagen in de bibliotheek
+Macro {} inserted as page {}	Macro {} ingevoegd als pagina {}
 Macro {} saved	Macro {} opgeslagen
 Macros ({})	Macro's ({})
+Macros inserted from now on are recorded as macro boxes.	Macro's die vanaf nu worden ingevoegd, worden vastgelegd als macrokaders.
+Macros placed on the pages (not printed)	Op de pagina's geplaatste macro's (niet afgedrukt)
 Macro…	Macro…
 Main earthing busbar	Hoofdaardrail
 Main part of the device	Hoofdartikel van het apparaat
@@ -2128,9 +2131,6 @@ Page graphics	Paginagrafiek
 Page heading	Paginakop
 Page in new window	Pagina in nieuw venster
 Page list, devices, parts, panel layout and settings	Paginalijst, apparaten, artikelen, kastlay-out en instellingen
-Page macro	Paginamacro
-Page macro {} inserted as page {}	Paginamacro {} ingevoegd als pagina {}
-Page macro: {}	Paginamacro: {}
 Page name / number	Paginanaam / -nummer
 Page numbers count	Paginanummering
 Page of the target	Pagina van het doel
@@ -2615,7 +2615,7 @@ Rule libraries	Regelbibliotheken
 Rule set {}	Regelset {}
 Rule sets and verification	Regelsets en verificatie
 Rules	Regels
-Rules insert page macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	Regels voegen paginamacro's in als aan hun voorwaarde is voldaan. Genereren vervangt de gegenereerde pagina's waarvan de regel nu iets anders oplevert; optiewaarden vullen tijdelijke aanduidingen {OPTION} in.
+Rules insert macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	Regels voegen macro's in als aan hun voorwaarde is voldaan. Genereren vervangt de gegenereerde pagina's waarvan de regel nu iets anders oplevert; optiewaarden vullen tijdelijke aanduidingen {OPTION} in.
 Run	Uitvoeren
 Run every change of the assistant without asking	Elke wijziging van de assistent zonder vragen uitvoeren
 Run the simulation first	Start eerst de simulatie
@@ -2749,6 +2749,7 @@ Select on this page	Selecteren op deze pagina
 Select wire	Draad selecteren
 Select wires on this page	Draden op deze pagina selecteren
 Selection ({})	Selectie ({})
+Selection: {}	Selectie: {}
 Selective up to (kA)	Selectief tot (kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	Selectiviteit en back-upbeveiliging van apparaatparen zoals getest door de fabrikant, op artikelnummer. Ze vervangen de schatting uit de tijd-stroomkarakteristieken.
 Semicircle	Halve cirkel
@@ -3182,8 +3183,9 @@ The lock was refused	De vergrendeling is geweigerd
 The logo is fitted into this area keeping its aspect ratio	Het logo wordt met behoud van de beeldverhouding in dit gebied ingepast
 The logo of the project properties, e.g. the customer's	Het logo uit de projecteigenschappen, bijv. dat van de klant
 The logos of the manufacturers' catalogs on the parts server, beside the details of a part	De logo's van de catalogi van de fabrikanten op de artikelserver, naast de details van een artikel
-The macro library has no page macros (Macros › Save page as macro…).	De macrobibliotheek heeft geen paginamacro's (Macro's › Pagina opslaan als macro…).
-The macro {} is not a page macro	Macro {} is geen paginamacro
+The macro library has no macro of a whole page (Macros › Save page as macro…).	De macrobibliotheek heeft geen macro van een hele pagina (Macro's › Pagina opslaan als macro…).
+The macro wrote over values changed by hand: {}	De macro heeft handmatig gewijzigde waarden overschreven: {}
+The macro {} does not hold a whole page	Macro {} bevat geen hele pagina
 The main project is closed: nothing can be copied into it.	Het hoofdproject is gesloten: er kan niets naartoe worden gekopieerd.
 The messages are those of an earlier state: check the project again before exporting them	De meldingen zijn die van een eerdere toestand: controleer het project opnieuw voordat u ze exporteert
 The messages of the project check go along with the request	De meldingen van de projectcontrole gaan mee met de aanvraag
@@ -3564,6 +3566,8 @@ Who deleted an object is shown once the changes are saved	Wie een object heeft v
 Whole accessory list: {}	Hele accessoirelijst: {}
 Whole building	Heel gebouw
 Whole line-up	Hele rij
+Whole page	Hele pagina
+Whole page: {}	Hele pagina: {}
 Whole words	Hele woorden
 Width / going	Breedte / aantrede
 Width / height (mm)	Breedte / hoogte (mm)
@@ -3574,9 +3578,6 @@ Width × depth	Breedte × diepte
 Width × height	Breedte × hoogte
 Width × height (mm)	Breedte × hoogte (mm)
 Width × height × depth	Breedte × hoogte × diepte
-Window macro: {}	Venstermacro: {}
-Window macros inserted from now on are recorded as macro boxes.	Venstermacro's die vanaf nu worden ingevoegd, worden vastgelegd als macrokaders.
-Window macros placed on the pages (not printed)	Op de pagina's geplaatste venstermacro's (niet afgedrukt)
 Window {}	Venster {}
 Windows	Vensters
 Windows of the room	Ramen van de ruimte
@@ -3964,7 +3965,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} pages copied to {}, with 1 definition it lacked	{} pagina's gekopieerd naar {}, met 1 definitie die er ontbrak
 {} pages copied to {}, with {} definitions it lacked	{} pagina's gekopieerd naar {}, met {} definities die er ontbraken
 {} pages generated	{} pagina's gegenereerd
-{} pages generated; page macros not found: {}	{} pagina's gegenereerd; paginamacro's niet gevonden: {}
+{} pages generated; macros not found: {}	{} pagina's gegenereerd; macro's niet gevonden: {}
 {} pages get a new name	{} pagina's krijgen een nieuwe naam
 {} pages removed, {} pages generated	{} pagina's verwijderd, {} pagina's gegenereerd
 {} pages renamed	{} pagina's hernoemd

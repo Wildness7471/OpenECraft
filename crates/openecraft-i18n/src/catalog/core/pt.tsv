@@ -1942,9 +1942,9 @@ Rule checks	Verificações de regras
 Rule set verification	Verificação de conjuntos de regras
 Rule sets	Conjuntos de regras
 Rule {}: no macro {}	Regra {}: nenhuma macro {}
+Rule {}: the macro {} does not hold a whole page	Regra {}: a macro {} não contém uma página inteira
 Rule {}: {}	Regra {}: {}
 Rule {}: {} has no variant {}	Regra {}: {} não tem variante {}
-Rule {}: {} is no page macro	Regra {}: {} não é uma macro de página
 Run-up time	Tempo de partida
 SELV, PELV, Electrical separation or none	SELV, PELV, Separação elétrica ou nenhuma
 SVG image (one page)	Imagem SVG (uma página)

@@ -885,7 +885,7 @@ pub static ALL: &[Def] = &[
     d(C::GridSize, "grid_size", tr_const!("Grid size"), I::Grid).menu(),
     d(C::ConnectionPoints, "connection_points", tr_const!("Connection points"), I::Pins).toggle(),
     d(C::RevisionMarks, "revision_marks", tr_const!("Revision marks"), I::RevisionMarks).toggle(),
-    d(C::MacroBoxes, "macro_boxes", tr_const!("Macro boxes"), I::MacroBoxes).toggle().tip(tr_const!("Window macros placed on the pages (not printed)")),
+    d(C::MacroBoxes, "macro_boxes", tr_const!("Macro boxes"), I::MacroBoxes).toggle().tip(tr_const!("Macros placed on the pages (not printed)")),
     d(C::SwitchedOffOptions, "switched_off_options", tr_const!("Switched-off options"), I::SwitchedOffOptions)
         .toggle()
         .tip(tr_const!("Draws what switched-off options keep on the pages faint, else it is hidden; it is never printed")),
@@ -1049,7 +1049,7 @@ pub static ALL: &[Def] = &[
     d(C::ProjectLanguages, "project_languages", tr_const!("Project languages"), I::Languages)
         .tool(ToolPane::Languages)
         .tip(tr_const!("Translate the project texts; documentation per language")),
-    d(C::Configurator, "configurator", tr_const!("Configurator"), I::Configurator).tool(ToolPane::Configurator).tip(tr_const!("Generate pages from page macros by options and rules")),
+    d(C::Configurator, "configurator", tr_const!("Configurator"), I::Configurator).tool(ToolPane::Configurator).tip(tr_const!("Generate pages from macros by options and rules")),
     d(C::ProjectManagement, "project_management", tr_const!("Project management"), I::Management)
         .tool(ToolPane::Projects)
         .tip(tr_const!("Project database, batch changes of project properties, subprojects, options, archives and verification")),

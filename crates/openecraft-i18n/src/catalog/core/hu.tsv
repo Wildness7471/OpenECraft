@@ -1937,9 +1937,9 @@ Rule checks	Szabályellenőrzések
 Rule set verification	Ellenőrzés szabálykészletek alapján
 Rule sets	Szabálykészletek
 Rule {}: no macro {}	{}. szabály: nincs {} makró
+Rule {}: the macro {} does not hold a whole page	{}. szabály: a(z) {} makró nem tartalmaz teljes oldalt
 Rule {}: {}	{}. szabály: {}
 Rule {}: {} has no variant {}	{}. szabály: a(z) {} makrónak nincs {} változata
-Rule {}: {} is no page macro	{}. szabály: a(z) {} nem oldalmakró
 Run-up time	Felfutási idő
 SELV, PELV, Electrical separation or none	SELV, PELV, Villamos elválasztás vagy nincs
 SVG image (one page)	SVG-kép (egy oldal)

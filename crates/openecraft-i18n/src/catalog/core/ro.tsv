@@ -1939,9 +1939,9 @@ Rule checks	Verificări ale regulilor
 Rule set verification	Verificare conform seturilor de reguli
 Rule sets	Seturi de reguli
 Rule {}: no macro {}	Regula {}: niciun macro {}
+Rule {}: the macro {} does not hold a whole page	Regula {}: macro-ul {} nu conține o pagină întreagă
 Rule {}: {}	Regula {}: {}
 Rule {}: {} has no variant {}	Regula {}: {} nu are varianta {}
-Rule {}: {} is no page macro	Regula {}: {} nu este un macro de pagină
 Run-up time	Timp de pornire
 SELV, PELV, Electrical separation or none	SELV, PELV, Separare electrică sau niciuna
 SVG image (one page)	Imagine SVG (o pagină)

@@ -1853,9 +1853,9 @@ Rule checks	규칙 검사
 Rule set verification	규칙 세트 검증
 Rule sets	규칙 집합
 Rule {}: no macro {}	규칙 {}: 매크로 {} 없음
+Rule {}: the macro {} does not hold a whole page	규칙 {}: 매크로 {}에는 페이지 전체가 없습니다
 Rule {}: {}	규칙 {}: {}
 Rule {}: {} has no variant {}	규칙 {0}: {1}에 변형 {2}이(가) 없습니다
-Rule {}: {} is no page macro	규칙 {}: {}은(는) 페이지 매크로가 아닙니다
 Run-up time	기동 시간
 SELV, PELV, Electrical separation or none	SELV, PELV, 전기적 분리 또는 없음
 SVG image (one page)	SVG 이미지(한 페이지)

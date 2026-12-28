@@ -1943,9 +1943,9 @@ Rule checks	Regelcontroles
 Rule set verification	Verificatie volgens regelsets
 Rule sets	Regelsets
 Rule {}: no macro {}	Regel {}: geen macro {}
+Rule {}: the macro {} does not hold a whole page	Regel {}: macro {} bevat geen hele pagina
 Rule {}: {}	Regel {}: {}
 Rule {}: {} has no variant {}	Regel {}: {} heeft geen variant {}
-Rule {}: {} is no page macro	Regel {}: {} is geen paginamacro
 Run-up time	Aanlooptijd
 SELV, PELV, Electrical separation or none	SELV, PELV, Elektrische scheiding of geen
 SVG image (one page)	SVG-afbeelding (één pagina)

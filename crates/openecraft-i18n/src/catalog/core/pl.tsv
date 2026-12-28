@@ -1953,9 +1953,9 @@ Rule checks	Kontrole reguł
 Rule set verification	Weryfikacja zgodności z zestawami reguł
 Rule sets	Zestawy reguł
 Rule {}: no macro {}	Reguła {}: brak makra {}
+Rule {}: the macro {} does not hold a whole page	Reguła {}: makro {} nie zawiera całej strony
 Rule {}: {}	Reguła {}: {}
 Rule {}: {} has no variant {}	Reguła {}: {} nie ma wariantu {}
-Rule {}: {} is no page macro	Reguła {}: {} nie jest makrem strony
 Run-up time	Czas rozruchu
 SELV, PELV, Electrical separation or none	SELV, PELV, Separacja elektryczna lub brak
 SVG image (one page)	Obraz SVG (jedna strona)

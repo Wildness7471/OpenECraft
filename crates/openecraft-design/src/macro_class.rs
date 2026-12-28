@@ -3,7 +3,7 @@
 //! children through bindings and the inputs of its symbols by name, and have to be one of its
 //! combinations when it lists some, which also gives the part. [`MacroClassExt::placed`] makes the plain
 //! items of it. A macro without any of these is inserted as it always was. The macros a macro contains
-//! are in [`components`].
+//! are in [`components`], the changes of single values in [`choice`].
 
 use crate::geom::P;
 use crate::macros::{fill, Macro, MacroExt, MacroVariant};
@@ -18,6 +18,7 @@ use openecraft_i18n::{tr, tr_fmt};
 use openecraft_parts::PartRef;
 use std::collections::{BTreeMap, BTreeSet};
 
+pub mod choice;
 pub mod components;
 
 /// The parameter, or the property of the macro, that chooses the drawing.

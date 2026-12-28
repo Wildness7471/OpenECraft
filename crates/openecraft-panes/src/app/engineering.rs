@@ -163,7 +163,7 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                     }
                     ui.separator();
                     if boxes.is_empty() {
-                        ui.weak(tr("Window macros inserted from now on are recorded as macro boxes."));
+                        ui.weak(tr("Macros inserted from now on are recorded as macro boxes."));
                     }
                     egui::ScrollArea::vertical().max_height(320.0).show(ui, |ui| {
                         for (pi, id, name, st) in &boxes {
@@ -250,7 +250,9 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                 card(ui, |ui| {
                     ui.horizontal_wrapped(|ui| {
                         ui.heading(&m.name);
-                        ui.weak(if m.kind == MacroKind::Page { "page macro" } else { "window macro" });
+                        if m.kind == MacroKind::Page {
+                            ui.weak(tr("Whole page"));
+                        }
                     });
                     egui::Grid::new("macroprops").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
                         ui.label(tr("Category"));

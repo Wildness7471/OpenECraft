@@ -118,7 +118,7 @@ A row for	Şunun için bir satır
 A row per element of	Şunun her öğesi için bir satır
 A scenario operates devices, lets time pass and says what is expected; the project check plays every scenario.	Senaryo cihazlara kumanda eder, zamanın geçmesini sağlar ve ne beklendiğini belirtir; proje kontrolü her senaryoyu oynatır.
 A schematic page 3.1, 3.2, … after the current page, kept as sub-page when renumbering	Geçerli sayfadan sonra 3.1, 3.2, … şeklinde bir şema sayfası; yeniden numaralandırmada alt sayfa olarak kalır
-A schematic page per planned device with a page macro that is not in the schematic yet (selected segment, otherwise all)	Sayfa makrosu olan ve henüz şemada bulunmayan her planlanmış cihaz için bir şema sayfası (seçili segment, aksi halde tümü)
+A schematic page per planned device with a macro that is not in the schematic yet (selected segment, otherwise all)	Makrosu olan ve henüz şemada bulunmayan her planlanmış cihaz için bir şema sayfası (seçili segment, aksi halde tümü)
 A set of each object, such as connection_points or device_parts; empty: a row per object	Her nesnenin bir kümesi, örneğin connection_points veya device_parts; boş: nesne başına bir satır
 A sheet that divides the cabinet: click a wall, the roof or the bottom in the 3D view (or the face shown) to put it parallel to it, then drag its grips to move it	Panoyu bölen sac: paralel yerleştirmek için 3B görünümde bir duvara, üste veya tabana (ya da gösterilen yüze) tıklayın, sonra taşımak için tutamaçlarını sürükleyin
 A split project (.oecp) is a folder with one small file per page, device, part and embedded file, for version control such as git: File › Save as split project.	Bölünmüş proje (.oecp), git gibi sürüm denetimi için her sayfa, cihaz, parça ve gömülü dosya başına küçük bir dosya içeren bir klasördür: Dosya › Bölünmüş proje olarak kaydet.
@@ -1233,7 +1233,7 @@ Gap between devices	Cihazlar arası mesafe
 Gather windows	Pencereleri topla
 Generate all	Tümünü oluştur
 Generate pages	Sayfaları oluştur
-Generate pages from page macros by options and rules	Seçeneklere ve kurallara göre sayfa makrolarından sayfa oluştur
+Generate pages from macros by options and rules	Seçeneklere ve kurallara göre makrolardan sayfa oluştur
 Generate report pages per strip, plug, cable or device	Şerit, fiş, kablo veya cihaz başına rapor sayfaları oluştur
 Generate schematic from this page	Bu sayfadan şema oluştur
 Generate single-line diagram	Tek hat şeması oluştur
@@ -1635,8 +1635,11 @@ Luminous flux this luminaire gives in emergency operation with an emergency unit
 Macro boxes	Makro kutuları
 Macro boxes ({})	Makro kutuları ({})
 Macro saved to the library	Makro kütüphaneye kaydedildi
+Macro {} inserted as page {}	{} makrosu {} sayfası olarak eklendi
 Macro {} saved	{} makrosu kaydedildi
 Macros ({})	Makrolar ({})
+Macros inserted from now on are recorded as macro boxes.	Bundan sonra eklenen makrolar makro kutuları olarak kaydedilir.
+Macros placed on the pages (not printed)	Sayfalara yerleştirilen makrolar (yazdırılmaz)
 Macro…	Makro…
 Main earthing busbar	Ana topraklama barası
 Main part of the device	Cihazın ana parçası
@@ -2140,9 +2143,6 @@ Page graphics	Sayfa grafikleri
 Page heading	Sayfa başlığı
 Page in new window	Yeni pencerede sayfa
 Page list, devices, parts, panel layout and settings	Sayfa listesi, cihazlar, parçalar, pano yerleşimi ve ayarlar
-Page macro	Sayfa makrosu
-Page macro {} inserted as page {}	{} sayfa makrosu {} sayfası olarak eklendi
-Page macro: {}	Sayfa makrosu: {}
 Page name / number	Sayfa adı / numarası
 Page numbers count	Sayfa numaralandırma
 Page of the target	Hedefin sayfası
@@ -2629,7 +2629,7 @@ Rule libraries	Kural kütüphaneleri
 Rule set {}	Kural seti {}
 Rule sets and verification	Kural setleri ve doğrulama
 Rules	Kurallar
-Rules insert page macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	Kurallar, koşulları sağlandığında sayfa makroları ekler. Oluşturma, kuralı artık başka bir sonuç veren oluşturulmuş sayfaları değiştirir; seçenek değerleri {OPTION} yer tutucularını doldurur.
+Rules insert macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	Kurallar, koşulları sağlandığında makrolar ekler. Oluşturma, kuralı artık başka bir sonuç veren oluşturulmuş sayfaları değiştirir; seçenek değerleri {OPTION} yer tutucularını doldurur.
 Run	Çalıştır
 Run every change of the assistant without asking	Asistanın her değişikliğini sormadan uygula
 Run the simulation first	Önce simülasyonu başlatın
@@ -2763,6 +2763,7 @@ Select on this page	Bu sayfada seç
 Select wire	Teli seç
 Select wires on this page	Bu sayfadaki telleri seç
 Selection ({})	Seçim ({})
+Selection: {}	Seçim: {}
 Selective up to (kA)	Seçicilik sınırı (kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	Üretici tarafından test edildiği şekliyle cihaz çiftlerinin seçicilik ve yedek koruması, parça numarasına göre. Bunlar zaman-akım eğrilerinden yapılan tahminin yerini alır.
 Semicircle	Yarım daire
@@ -3197,8 +3198,9 @@ The lock was refused	Kilit reddedildi
 The logo is fitted into this area keeping its aspect ratio	Logo, en boy oranı korunarak bu alana sığdırılır
 The logo of the project properties, e.g. the customer's	Proje özelliklerindeki logo, ör. müşterinin logosu
 The logos of the manufacturers' catalogs on the parts server, beside the details of a part	Parça sunucusundaki üretici kataloglarının logoları, bir parçanın ayrıntılarının yanında
-The macro library has no page macros (Macros › Save page as macro…).	Makro kütüphanesinde sayfa makrosu yok (Makrolar › Sayfayı makro olarak kaydet…).
-The macro {} is not a page macro	{} makrosu bir sayfa makrosu değildir
+The macro library has no macro of a whole page (Macros › Save page as macro…).	Makro kütüphanesinde sayfanın tamamını içeren makro yok (Makrolar › Sayfayı makro olarak kaydet…).
+The macro wrote over values changed by hand: {}	Makro, elle değiştirilen değerlerin üzerine yazdı: {}
+The macro {} does not hold a whole page	{} makrosu sayfanın tamamını içermiyor
 The main project is closed: nothing can be copied into it.	Ana proje kapalı: içine hiçbir şey kopyalanamaz.
 The messages are those of an earlier state: check the project again before exporting them	İletiler önceki bir duruma ait: dışa aktarmadan önce projeyi yeniden kontrol edin
 The messages of the project check go along with the request	Proje kontrolünün mesajları istekle birlikte gönderilir
@@ -3581,6 +3583,8 @@ Who deleted an object is shown once the changes are saved	Bir nesneyi kimin sild
 Whole accessory list: {}	Tüm aksesuar listesi: {}
 Whole building	Tüm bina
 Whole line-up	Tüm sıra
+Whole page	Sayfanın tamamı
+Whole page: {}	Sayfanın tamamı: {}
 Whole words	Tam sözcükler
 Width / going	Genişlik / basamak
 Width / height (mm)	Genişlik / yükseklik (mm)
@@ -3591,9 +3595,6 @@ Width × depth	Genişlik × derinlik
 Width × height	Genişlik × yükseklik
 Width × height (mm)	Genişlik × yükseklik (mm)
 Width × height × depth	Genişlik × yükseklik × derinlik
-Window macro: {}	Pencere makrosu: {}
-Window macros inserted from now on are recorded as macro boxes.	Bundan sonra eklenen pencere makroları makro kutuları olarak kaydedilir.
-Window macros placed on the pages (not printed)	Sayfalara yerleştirilen pencere makroları (yazdırılmaz)
 Window {}	Pencere {}
 Windows	Pencereler
 Windows of the room	Odanın pencereleri
@@ -3982,7 +3983,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} pages copied to {}, with 1 definition it lacked	{} sayfa {} projesine kopyalandı; eksik olan 1 tanım da eklendi
 {} pages copied to {}, with {} definitions it lacked	{} sayfa {} projesine kopyalandı; eksik olan {} tanım da eklendi
 {} pages generated	{} sayfa oluşturuldu
-{} pages generated; page macros not found: {}	{} sayfa oluşturuldu; bulunamayan sayfa makroları: {}
+{} pages generated; macros not found: {}	{} sayfa oluşturuldu; bulunamayan makrolar: {}
 {} pages get a new name	{} sayfa yeni ad alıyor
 {} pages removed, {} pages generated	{} sayfa kaldırıldı, {} sayfa oluşturuldu
 {} pages renamed	{} sayfa yeniden adlandırıldı

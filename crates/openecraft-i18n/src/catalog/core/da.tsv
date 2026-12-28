@@ -1941,9 +1941,9 @@ Rule checks	Regelkontroller
 Rule set verification	Verifikation af regelsæt
 Rule sets	Regelsæt
 Rule {}: no macro {}	Regel {}: ingen makro {}
+Rule {}: the macro {} does not hold a whole page	Regel {}: makroen {} indeholder ikke en hel side
 Rule {}: {}	Regel {}: {}
 Rule {}: {} has no variant {}	Regel {}: {} har ingen variant {}
-Rule {}: {} is no page macro	Regel {}: {} er ikke en sidemakro
 Run-up time	Opstartstid
 SELV, PELV, Electrical separation or none	SELV, PELV, Elektrisk adskillelse eller ingen
 SVG image (one page)	SVG-billede (én side)

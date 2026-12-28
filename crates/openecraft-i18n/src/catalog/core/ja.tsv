@@ -1869,9 +1869,9 @@ Rule checks	ルールチェック
 Rule set verification	ルールセットの検証
 Rule sets	ルールセット
 Rule {}: no macro {}	ルール {}: マクロ {} はありません
+Rule {}: the macro {} does not hold a whole page	ルール {}: マクロ {} はページ全体を含みません
 Rule {}: {}	ルール {}: {}
 Rule {}: {} has no variant {}	ルール {}: {} にバリアント {} はありません
-Rule {}: {} is no page macro	ルール {}: {} はページマクロではありません
 Run-up time	始動時間
 SELV, PELV, Electrical separation or none	SELV、PELV、電気的分離、なし
 SVG image (one page)	SVG 画像 (1 ページ)

@@ -1341,9 +1341,9 @@ disponible mediante el registro compartido en todas las interfaces.
 
 `macro` también puede ser una biblioteca de macros (la exportación JSON del editor):
 `name` elige la macro, que puede omitirse cuando la biblioteca solo contiene una, y
-`variant` una de sus variantes (por defecto la primera). Una macro de ventana se pega en
+`variant` una de sus variantes (por defecto la primera). Se pega en
 `x` / `y` y se registra como caja de macro (`macro_box` de la respuesta), como al
-colocarla en el editor; una macro de página se inserta como página nueva tras `page`
+colocarla en el editor; una macro de una página entera se inserta como página nueva tras `page`
 (`page` de la respuesta). `make_macro` devuelve la macro de elementos de una página
 (`ids`) o de la página entera con las definiciones de símbolos, dispositivos, cables y
 artículos que usa, sin cambiar el proyecto.

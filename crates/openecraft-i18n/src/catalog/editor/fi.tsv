@@ -179,7 +179,7 @@ A scan or drawing (PDF, PNG, JPEG) under the level: the rooms are drawn on it or
 A scan or drawing under a level, its scale and the rooms found in it	Skannaus tai piirustus kerroksen alla, sen mittakaava ja siitä tunnistetut tilat
 A scenario operates devices, lets time pass and says what is expected; the project check plays every scenario.	Skenaario käyttää laitteita, antaa ajan kulua ja kertoo, mitä odotetaan; projektin tarkistus toistaa jokaisen skenaarion.
 A schematic page 3.1, 3.2, … after the current page, kept as sub-page when renumbering	Piirikaaviosivu 3.1, 3.2, … nykyisen sivun jälkeen, säilyy alasivuna uudelleennumeroinnissa
-A schematic page per planned device with a page macro that is not in the schematic yet (selected segment, otherwise all)	Piirikaaviosivu jokaiselle sivumakrolliselle suunnitellulle laitteelle, joka ei vielä ole piirikaaviossa (valittu segmentti, muuten kaikki)
+A schematic page per planned device with a macro that is not in the schematic yet (selected segment, otherwise all)	Piirikaaviosivu jokaiselle makrolliselle suunnitellulle laitteelle, joka ei vielä ole piirikaaviossa (valittu segmentti, muuten kaikki)
 A set of each object, such as connection_points or device_parts; empty: a row per object	Jokaisen kohteen joukko, esimerkiksi connection_points tai device_parts; tyhjä: rivi kohdetta kohti
 A sheet that divides the cabinet: click a wall, the roof or the bottom in the 3D view (or the face shown) to put it parallel to it, then drag its grips to move it	Kaapin jakava levy: napsauta 3D-näkymässä seinää, kattoa tai pohjaa (tai näytettyä pintaa), niin levy sijoitetaan sen suuntaisesti; siirrä sitä sitten vetämällä kahvoista
 A split project (.oecp) is a folder with one small file per page, device, part and embedded file, for version control such as git: File › Save as split project.	Jaettu projekti (.oecp) on kansio, jossa on pieni tiedosto jokaista sivua, laitetta, nimikettä ja upotettua tiedostoa kohti, versionhallintaa kuten gitiä varten: Tiedosto › Tallenna jaettuna projektina.
@@ -1617,7 +1617,7 @@ Gemini subscription (Gemini CLI)	Gemini-tilaus (Gemini CLI)
 General supply meter	Yleissähkön mittari
 Generate all	Luo kaikki
 Generate pages	Luo sivut
-Generate pages from page macros by options and rules	Luo sivuja sivumakroista vaihtoehtojen ja sääntöjen mukaan
+Generate pages from macros by options and rules	Luo sivuja makroista vaihtoehtojen ja sääntöjen mukaan
 Generate report pages per strip, plug, cable or device	Luo raporttisivut rimaa, pistoliitintä, kaapelia tai laitetta kohden
 Generate schematic from this page	Luo piirikaavio tästä sivusta
 Generate single-line diagram	Luo yksinapainen kaavio
@@ -2106,8 +2106,12 @@ Macro box	Makrolaatikko
 Macro boxes	Makrolaatikot
 Macro boxes ({})	Makrolaatikot ({})
 Macro saved to the library	Makro tallennettiin kirjastoon
+Macro {} inserted as page {}	Makro {} lisätty sivuksi {}
 Macro {} saved	Makro {} tallennettu
+Macros (JSON, EMA, EDZ)	Makrot (JSON, EMA, EDZ)
 Macros ({})	Makrot ({})
+Macros inserted from now on are recorded as macro boxes.	Tästä lähtien lisätyt makrot tallennetaan makrolaatikoina.
+Macros placed on the pages (not printed)	Sivuille sijoitetut makrot (ei tulosteta)
 Macro…	Makro…
 Main earthing busbar	Päämaadoituskisko
 Main part of the device	Laitteen pääosa
@@ -2731,9 +2735,6 @@ Page graphics	Sivun grafiikka
 Page heading	Sivun otsikko
 Page in new window	Sivu uudessa ikkunassa
 Page list, devices, parts, panel layout and settings	Sivuluettelo, laitteet, osat, kaappiasennus ja asetukset
-Page macro	Sivumakro
-Page macro {} inserted as page {}	Sivumakro {} lisätty sivuksi {}
-Page macro: {}	Sivumakro: {}
 Page name / number	Sivun nimi / numero
 Page numbers count	Sivunumerointi
 Page of the report block {}	Raporttilohkon {} sivu
@@ -3353,7 +3354,7 @@ Rule libraries	Sääntökirjastot
 Rule set {}	Sääntökokoelma {}
 Rule sets and verification	Sääntökokoelmat ja validointi
 Rules	Säännöt
-Rules insert page macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	Säännöt lisäävät sivumakroja, kun niiden ehto täyttyy. Luonti korvaa ne luodut sivut, joiden sääntö tuottaa nyt jotain muuta; vaihtoehtojen arvot täyttävät {OPTION}-paikkamerkit.
+Rules insert macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	Säännöt lisäävät makroja, kun niiden ehto täyttyy. Luonti korvaa ne luodut sivut, joiden sääntö tuottaa nyt jotain muuta; vaihtoehtojen arvot täyttävät {OPTION}-paikkamerkit.
 Rules that apply here	Tässä voimassa olevat säännöt
 Run	Suorita
 Run every change of the assistant without asking	Suorita jokainen avustajan muutos kysymättä
@@ -3508,6 +3509,7 @@ Select on this page	Valitse tällä sivulla
 Select wire	Valitse johdin
 Select wires on this page	Valitse johdot tällä sivulla
 Selection ({})	Valinta ({})
+Selection: {}	Valinta: {}
 Selective main circuit breakers	Selektiiviset pääjohdonsuojakatkaisijat
 Selective up to (kA)	Selektiivinen asti (kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	Laiteparien selektiivisyys ja varasuojaus valmistajan testaamina osanumeron mukaan. Ne korvaavat aika-virtakäyristä tehdyn arvion.
@@ -4079,8 +4081,9 @@ The logo of the project properties, e.g. the customer's	Projektin ominaisuuksien
 The logos of the manufacturers' catalogs on the parts server, beside the details of a part	Valmistajien luetteloiden logot osapalvelimella osan tietojen vieressä
 The low eaves at the rear or left instead of the front or right	Matala räystäs takana tai vasemmalla edessä tai oikealla olevan sijaan
 The machine translation runs beside the window; the Languages pane shows when it is done	Konekäännös suoritetaan ikkunan rinnalla; Kielet-ruutu näyttää, kun se on valmis
-The macro library has no page macros (Macros › Save page as macro…).	Makrokirjastossa ei ole sivumakroja (Makrot › Tallenna sivu makrona…).
-The macro {} is not a page macro	Makro {} ei ole sivumakro
+The macro library has no macro of a whole page (Macros › Save page as macro…).	Makrokirjastossa ei ole koko sivun makroa (Makrot › Tallenna sivu makrona…).
+The macro wrote over values changed by hand: {}	Makro korvasi käsin muutettuja arvoja: {}
+The macro {} does not hold a whole page	Makro {} ei sisällä koko sivua
 The macro {} uses {} property definitions the project does not have:	Makro {} käyttää {} ominaisuusmääritystä, joita projektissa ei ole:
 The main project is closed: nothing can be copied into it.	Pääprojekti on suljettu: siihen ei voi kopioida mitään.
 The master library could not be read: {}	Pääkirjastoa ei voitu lukea: {}
@@ -4567,6 +4570,8 @@ Who deleted an object is shown once the changes are saved	Kohteen poistaja näyt
 Whole accessory list: {}	Koko lisävarusteluettelo: {}
 Whole building	Koko rakennus
 Whole line-up	Koko rivi
+Whole page	Koko sivu
+Whole page: {}	Koko sivu: {}
 Whole words	Kokonaiset sanat
 Width / going	Leveys / etenemä
 Width / height (mm)	Leveys / korkeus (mm)
@@ -4579,10 +4584,6 @@ Width × height	Leveys × korkeus
 Width × height (mm)	Leveys × korkeus (mm)
 Width × height × depth	Leveys × korkeus × syvyys
 Window in a wall of the room: click on the wall in the floor plan or in the view of the wall	Ikkuna tilan seinässä: napsauta seinää pohjapiirroksessa tai seinänäkymässä
-Window macro: {}	Ikkunamakro: {}
-Window macros (JSON, EMA, EDZ)	Ikkunamakrot (JSON, EMA, EDZ)
-Window macros inserted from now on are recorded as macro boxes.	Tästä lähtien lisätyt ikkunamakrot tallennetaan makrolaatikoina.
-Window macros placed on the pages (not printed)	Sivuille sijoitetut ikkunamakrot (ei tulosteta)
 Window {}	Ikkuna {}
 Windows	Ikkunat
 Windows of the room	Tilan ikkunat
@@ -5054,7 +5055,7 @@ x {} mm, z {} mm	x {} mm, z {} mm
 {} pages copied to {}, with {} definitions it lacked	{} sivua kopioitu kohteeseen {} sekä {} puuttunutta määritystä
 {} pages duplicated	{} sivua monistettu
 {} pages generated	{} sivua luotiin
-{} pages generated; page macros not found: {}	{} sivua luotiin; sivumakroja ei löytynyt: {}
+{} pages generated; macros not found: {}	{} sivua luotiin; makroja ei löytynyt: {}
 {} pages get a new name	{} sivua saa uuden nimen
 {} pages pasted	{} sivua liitetty
 {} pages removed, {} pages generated	{} sivua poistettu, {} sivua luotu

@@ -47,7 +47,7 @@ pub fn problems(cfg: &Configuration, lib: &MacroLibrary) -> Vec<String> {
         let n = i + 1;
         match lib.get(&r.macro_name) {
             None => v.push(tr_fmt!("Rule {}: no macro {}", n, r.macro_name)),
-            Some(m) if m.kind != MacroKind::Page => v.push(tr_fmt!("Rule {}: {} is no page macro", n, r.macro_name)),
+            Some(m) if m.kind != MacroKind::Page => v.push(tr_fmt!("Rule {}: the macro {} does not hold a whole page", n, r.macro_name)),
             Some(m) if m.with_variant(&r.variant).is_none() => v.push(tr_fmt!("Rule {}: {} has no variant {}", n, r.macro_name, r.variant)),
             Some(_) => {}
         }

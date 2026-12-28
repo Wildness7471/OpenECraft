@@ -118,7 +118,7 @@ A row for	Uma linha para
 A row per element of	Uma linha por elemento de
 A scenario operates devices, lets time pass and says what is expected; the project check plays every scenario.	Um cenário aciona dispositivos, deixa o tempo passar e diz o que é esperado; a verificação do projeto executa cada cenário.
 A schematic page 3.1, 3.2, … after the current page, kept as sub-page when renumbering	Uma página de esquema elétrico 3.1, 3.2, … após a página atual, mantida como subpágina ao renumerar
-A schematic page per planned device with a page macro that is not in the schematic yet (selected segment, otherwise all)	Uma página de esquema elétrico por dispositivo planejado com macro de página que ainda não está no esquema elétrico (segmento selecionado, caso contrário todos)
+A schematic page per planned device with a macro that is not in the schematic yet (selected segment, otherwise all)	Uma página de esquema elétrico por dispositivo planejado com macro que ainda não está no esquema elétrico (segmento selecionado, caso contrário todos)
 A set of each object, such as connection_points or device_parts; empty: a row per object	Um conjunto de cada objeto, como connection_points ou device_parts; vazio: uma linha por objeto
 A sheet that divides the cabinet: click a wall, the roof or the bottom in the 3D view (or the face shown) to put it parallel to it, then drag its grips to move it	Chapa que divide o armário: clique numa parede, no teto ou no fundo na vista 3D (ou na face mostrada) para colocá-la em paralelo e depois arraste as alças para movê-la
 A split project (.oecp) is a folder with one small file per page, device, part and embedded file, for version control such as git: File › Save as split project.	Um projeto dividido (.oecp) é uma pasta com um arquivo pequeno por página, dispositivo, artigo e arquivo incorporado, para controle de versão como o git: Arquivo › Salvar como projeto dividido.
@@ -1223,7 +1223,7 @@ Gap between devices	Espaço entre dispositivos
 Gather windows	Reunir as janelas
 Generate all	Gerar tudo
 Generate pages	Gerar páginas
-Generate pages from page macros by options and rules	Gerar páginas a partir de macros de página por opções e regras
+Generate pages from macros by options and rules	Gerar páginas a partir de macros por opções e regras
 Generate report pages per strip, plug, cable or device	Gerar páginas de relatório por régua, plugue, cabo ou dispositivo
 Generate schematic from this page	Gerar esquema elétrico a partir desta página
 Generate single-line diagram	Gerar diagrama unifilar
@@ -1624,8 +1624,11 @@ Luminous flux this luminaire gives in emergency operation with an emergency unit
 Macro boxes	Caixas de macro
 Macro boxes ({})	Caixas de macro ({})
 Macro saved to the library	Macro salva na biblioteca
+Macro {} inserted as page {}	Macro {} inserida como página {}
 Macro {} saved	Macro {} salva
 Macros ({})	Macros ({})
+Macros inserted from now on are recorded as macro boxes.	Macros inseridas a partir de agora são registradas como caixas de macro.
+Macros placed on the pages (not printed)	Macros posicionadas nas páginas (não impressas)
 Macro…	Macro…
 Main earthing busbar	Barramento de equipotencialização principal
 Main part of the device	Peça principal do equipamento
@@ -2128,9 +2131,6 @@ Page graphics	Gráficos da página
 Page heading	Título da página
 Page in new window	Página em nova janela
 Page list, devices, parts, panel layout and settings	Lista de páginas, dispositivos, peças, layout do painel e configurações
-Page macro	Macro de página
-Page macro {} inserted as page {}	Macro de página {} inserida como página {}
-Page macro: {}	Macro de página: {}
 Page name / number	Nome / número da página
 Page numbers count	Numeração das páginas
 Page of the target	Página do destino
@@ -2615,7 +2615,7 @@ Rule libraries	Bibliotecas de regras
 Rule set {}	Conjunto de regras {}
 Rule sets and verification	Conjuntos de regras e verificação
 Rules	Regras
-Rules insert page macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	As regras inserem macros de página quando sua condição é atendida. A geração substitui as páginas geradas cuja regra agora dá outro resultado; os valores das opções preenchem os espaços reservados {OPTION}.
+Rules insert macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	As regras inserem macros quando sua condição é atendida. A geração substitui as páginas geradas cuja regra agora dá outro resultado; os valores das opções preenchem os espaços reservados {OPTION}.
 Run	Executar
 Run every change of the assistant without asking	Executar todas as alterações do assistente sem perguntar
 Run the simulation first	Inicie a simulação primeiro
@@ -2749,6 +2749,7 @@ Select on this page	Selecionar nesta página
 Select wire	Selecionar fio
 Select wires on this page	Selecionar fios nesta página
 Selection ({})	Seleção ({})
+Selection: {}	Seleção: {}
 Selective up to (kA)	Seletivo até (kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	Seletividade e proteção back-up de pares de dispositivos conforme testado pelo fabricante, por número de peça. Elas substituem a estimativa a partir das curvas tempo-corrente.
 Semicircle	Semicírculo
@@ -3182,8 +3183,9 @@ The lock was refused	O bloqueio foi recusado
 The logo is fitted into this area keeping its aspect ratio	O logotipo é ajustado a esta área mantendo a proporção
 The logo of the project properties, e.g. the customer's	O logotipo das propriedades do projeto, p. ex. o do cliente
 The logos of the manufacturers' catalogs on the parts server, beside the details of a part	Os logotipos dos catálogos dos fabricantes no servidor de peças, ao lado dos detalhes de uma peça
-The macro library has no page macros (Macros › Save page as macro…).	A biblioteca de macros não tem macros de página (Macros › Salvar página como macro…).
-The macro {} is not a page macro	A macro {} não é uma macro de página
+The macro library has no macro of a whole page (Macros › Save page as macro…).	A biblioteca de macros não tem macro de uma página inteira (Macros › Salvar página como macro…).
+The macro wrote over values changed by hand: {}	A macro sobrescreveu valores alterados manualmente: {}
+The macro {} does not hold a whole page	A macro {} não contém uma página inteira
 The main project is closed: nothing can be copied into it.	O projeto principal está fechado: nada pode ser copiado para ele.
 The messages are those of an earlier state: check the project again before exporting them	As mensagens são de um estado anterior: verifique o projeto novamente antes de exportá-las
 The messages of the project check go along with the request	As mensagens da verificação do projeto acompanham a solicitação
@@ -3564,6 +3566,8 @@ Who deleted an object is shown once the changes are saved	Quem eliminou um objet
 Whole accessory list: {}	Lista de acessórios inteira: {}
 Whole building	Edifício inteiro
 Whole line-up	Fila inteira
+Whole page	Página inteira
+Whole page: {}	Página inteira: {}
 Whole words	Palavras inteiras
 Width / going	Largura / piso
 Width / height (mm)	Largura / altura (mm)
@@ -3574,9 +3578,6 @@ Width × depth	Largura × profundidade
 Width × height	Largura × altura
 Width × height (mm)	Largura × altura (mm)
 Width × height × depth	Largura × altura × profundidade
-Window macro: {}	Macro de janela: {}
-Window macros inserted from now on are recorded as macro boxes.	Macros de janela inseridas a partir de agora são registradas como caixas de macro.
-Window macros placed on the pages (not printed)	Macros de janela posicionadas nas páginas (não impressas)
 Window {}	Janela {}
 Windows	Janelas
 Windows of the room	Janelas da sala
@@ -3964,7 +3965,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} pages copied to {}, with 1 definition it lacked	{} páginas copiadas para {}, com 1 definição que faltava
 {} pages copied to {}, with {} definitions it lacked	{} páginas copiadas para {}, com {} definições que faltavam
 {} pages generated	{} páginas geradas
-{} pages generated; page macros not found: {}	{} páginas geradas; macros de página não encontradas: {}
+{} pages generated; macros not found: {}	{} páginas geradas; macros não encontradas: {}
 {} pages get a new name	{} páginas recebem um novo nome
 {} pages removed, {} pages generated	{} páginas removidas, {} páginas geradas
 {} pages renamed	{} páginas renomeadas

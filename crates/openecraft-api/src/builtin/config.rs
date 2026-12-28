@@ -31,7 +31,7 @@ impl Plugin for Configurator {
 pub static CTX_COMMANDS: &[CtxSpec] = &[
     CtxSpec {
         name: "list_macro_boxes",
-        help: tr_const!("Lists the window macros placed on the pages (macro boxes) with macro, variant, placeholder values and number of items"),
+        help: tr_const!("Lists the macros placed on the pages (macro boxes) with macro, variant, placeholder values and number of items"),
         params: &[],
         run: |c, a| list_macro_boxes(c.project(), a),
     },
@@ -80,9 +80,9 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "add_rule",
-        help: tr_const!("Adds a configurator rule: insert a page macro when the condition holds"),
+        help: tr_const!("Adds a configurator rule: insert a macro when the condition holds"),
         params: &[
-            param("macro", Kind::Str, tr_const!("Page macro name")),
+            param("macro", Kind::Str, tr_const!("Macro name")),
             optional("variant", Kind::Str, tr_const!("Variant (empty: the first)")),
             optional("values", Kind::Str, tr_const!("Placeholder values KEY=value; KEY2=value (may use {OPTION})")),
             optional("condition", Kind::Str, tr_const!("OPTION=value, OPTION!=value, OPTION=a|b joined by & (empty: always)")),

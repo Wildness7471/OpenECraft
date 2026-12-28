@@ -1844,9 +1844,9 @@ Rule checks	规则检查
 Rule set verification	规则集验证
 Rule sets	规则集
 Rule {}: no macro {}	规则 {}：没有宏 {}
+Rule {}: the macro {} does not hold a whole page	规则 {}：宏 {} 不包含整页
 Rule {}: {}	规则 {}：{}
 Rule {}: {} has no variant {}	规则 {}：{} 没有变体 {}
-Rule {}: {} is no page macro	规则 {}：{} 不是页宏
 Run-up time	启动时间
 SELV, PELV, Electrical separation or none	SELV、PELV、电气隔离或无
 SVG image (one page)	SVG 图像（一页）

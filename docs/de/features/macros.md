@@ -4,10 +4,10 @@ Wiederverwendung von Schaltungen als Makros mit Varianten und Platzhaltern, vom 
 
 ## Makros
 
-Eine Auswahl (Fenstermakro) oder eine ganze Seite (Seitenmakro) in einer
+Eine Auswahl oder eine ganze Seite in einer
 Makrobibliothek speichern (mit der Anwendung gespeichert, JSON-Import / -Export).
-Fenstermakros werden mit der Maus platziert (Geistervorschau, Betriebsmittel erhalten
-neue Kennzeichen), Seitenmakros fügen eine Seite ein.
+Ein Makro einer Auswahl wird mit der Maus platziert (Geistervorschau, Betriebsmittel
+erhalten neue Kennzeichen), das einer ganzen Seite fügt eine Seite ein.
 Kopierte Makros führen eigene Symboldefinitionen, Betriebsmittelzuordnungen und
 referenzierte Katalogartikel mit, für ihre Klemmen, Steckerstifte und SPS-Punkte
 auch die Reihenfolge, Brücken und Ebenen der Klemmenleiste, die Reihenfolge der Stifte
@@ -22,7 +22,7 @@ werden beim Einfügen aus **Wertesätzen** gefüllt. **Varianten**: Ein Makro ka
 Funktion in mehreren Ausführungen enthalten (A, B, … – z. B. Direktanlauf und
 Stern-Dreieck); eine
 Auswahl unter dem Namen eines vorhandenen Makros mit einer anderen Variante speichern, die
-Variante beim Einfügen wählen. **Makrokästen**: Platzierte Fenstermakros merken sich ihr
+Variante beim Einfügen wählen. **Makrokästen**: Platzierte Makros merken sich ihr
 Makro, ihre Variante, Platzhalterwerte und Elemente (gestrichelter Rahmen auf dem
 Bildschirm, *Ansicht › Makrokästen*);
 *Makros › Makrokästen › Geänderte Makros aktualisieren* ersetzt den Inhalt der Kästen,
@@ -68,8 +68,8 @@ ganze Seite als Makro oder weitere Variante (`variant`) eines Makros in einer
 Makrobibliotheksdatei, mit den Projektdaten, die es verwendet, wie der Editor;
 `list_macros` und `delete_macro` zeigen und entfernen Makros und Varianten der Datei.
 `insert_library_macro` fügt das Makro `name` der Datei in seiner Variante (`variant`)
-mit den Platzhalterwerten (`values`) ein: ein Fenstermakro wird bei `x` / `y` als
-Makrokasten platziert, ein Seitenmakro wird eine neue Seite nach `page`. Ohne Datei
+mit den Platzhalterwerten (`values`) ein: es wird bei `x` / `y` als Makrokasten
+platziert oder, wenn es eine ganze Seite enthält, eine neue Seite nach `page`. Ohne Datei
 gibt `make_macro` ein Makro als JSON zurück, und `insert_macro` nimmt es oder eine
 Bibliothek als Text.
 
@@ -151,7 +151,7 @@ Aktualisierung übernimmt die neue Fassung in das Projekt.
 Ein platzierter Makrokasten behält die angegebenen Werte, und `set_macro_values` ändert sie an
 Ort und Stelle, auch die Variante: Aus einer einfachen Steckdose wird eine dreifache mit USB,
 die ihr Betriebsmittelkennzeichen, ihre Drähte und die von Hand geänderten Texte behält. Auch
-eine aus einem Seitenmakro mit Parametern eingefügte Seite hat einen Makrokasten. Geschrieben
+eine aus einem Makro mit Parametern eingefügte Seite hat einen Makrokasten. Geschrieben
 wird nur, was die Werte ändern, auch über eine Änderung von Hand, die die Antwort dann nennt.
 Die Änderung wird abgelehnt, wenn ein Draht, der nicht zum Makro gehört, seinen Anschluss
 verlöre; die Meldung nennt den Draht. *Geänderte Makros aktualisieren* geht ebenso vor, wenn
@@ -159,6 +159,13 @@ sich das Makro ändert; ein Kasten, dessen Werte das Makro nicht mehr annimmt od
 Drähte im Weg sind, bleibt unverändert und wird genannt. Eine Eingabe, die das Makro einem
 Symbol vorgibt, wird am Makro geändert, nicht am Symbol. Die Prüfung *Werte platzierter Makros*
 (`macro_values`) nennt Makros, deren Werte nicht mehr passen oder deren Symbole gelöscht wurden.
+
+*Eigenschaften* zeigt diese Werte als Felder, wenn etwas von einem platzierten Makro ausgewählt
+ist oder auf einer Seite aus einem Makro nichts. Angeboten werden nur Werte, für die es eine
+Kombination gibt. Ein früher angegebener Wert, der nicht zum neuen passt, weicht: Drei
+Steckdosen bringen USB mit, auch wenn USB ausgeschaltet war. Der Pfeil neben einem Feld nimmt
+den angegebenen Wert zurück. Das *Einfügezentrum* listet die Voreinstellungen eines Makros
+darunter auf und fügt das Makro mit ihren Werten ein.
 
 **Komponenten**: Ein Makro kann andere Makros enthalten. Eine Pumpstation hat eine
 Einspeisung, eine Seite je Pumpe und vielleicht eine Heizung:
@@ -185,7 +192,7 @@ Einspeisung, eine Seite je Pumpe und vielleicht eine Heizung:
 Parameter des Makros; `index` ist die Nummer der Komponente, ab 1. Eine Komponente kennt nur
 die Werte, die sie bekommt, und übernimmt Strukturkennzeichen, die sie nicht setzt, vom
 Makro um sie herum. `macro` kann auch `{name}` sein, die Wahl eines Parameters der Art `macro`,
-der die möglichen Makros auflistet. Eine Komponente ist ein Seitenmakro oder ein Makro ohne
+der die möglichen Makros auflistet. Eine Komponente ist ein Makro einer ganzen Seite oder ein Makro ohne
 Zeichnung, das nur andere enthält.
 
 `define_macro` nimmt auch die `components` an. Geben Sie ihm die Bibliothek mit deren Makros;
@@ -210,7 +217,7 @@ Kanäle einer SPS-Karte bleiben Symbole, die beim Platzieren ihre Karte finden.
 ## Konfigurator
 
 **Konfigurator** (*Projektdaten › Konfigurator…*): Optionen mit ihren Auswahlwerten (z. B.
-`STARTER` = DOL / SD) und Regeln, die ein Seitenmakro in einer Variante mit
+`STARTER` = DOL / SD) und Regeln, die ein Makro einer ganzen Seite in einer Variante mit
 Platzhalterwerten (`NAME=Pump; POWER={POWER}`) einfügen, wenn ihre Bedingung zutrifft
 (`STARTER=DOL & LINE!=2`, `LINE=1|2`). *Seiten erzeugen* behält eine erzeugte
 Seite mit dem, was darauf geändert wurde, solange ihre Regel dasselbe Makro, dieselbe

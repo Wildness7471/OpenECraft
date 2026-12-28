@@ -118,7 +118,7 @@ A row for	En række for
 A row per element of	En række pr. element i
 A scenario operates devices, lets time pass and says what is expected; the project check plays every scenario.	Et scenarie betjener enheder, lader tiden gå og angiver, hvad der forventes; projektkontrollen afspiller hvert scenarie.
 A schematic page 3.1, 3.2, … after the current page, kept as sub-page when renumbering	En diagramside 3.1, 3.2, … efter den aktuelle side, som bevares som underside ved omnummerering
-A schematic page per planned device with a page macro that is not in the schematic yet (selected segment, otherwise all)	En diagramside pr. planlagt enhed med en sidemakro, der endnu ikke er i diagrammet (valgt segment, ellers alle)
+A schematic page per planned device with a macro that is not in the schematic yet (selected segment, otherwise all)	En diagramside pr. planlagt enhed med en makro, der endnu ikke er i diagrammet (valgt segment, ellers alle)
 A set of each object, such as connection_points or device_parts; empty: a row per object	Et sæt af hvert objekt, f.eks. connection_points eller device_parts; tomt: en række pr. objekt
 A sheet that divides the cabinet: click a wall, the roof or the bottom in the 3D view (or the face shown) to put it parallel to it, then drag its grips to move it	Plade, der deler skabet: klik på en væg, taget eller bunden i 3D-visningen (eller på den viste flade) for at placere den parallelt med den, og træk derefter i håndtagene for at flytte den
 A split project (.oecp) is a folder with one small file per page, device, part and embedded file, for version control such as git: File › Save as split project.	Et opdelt projekt (.oecp) er en mappe med en lille fil pr. side, komponent, artikel og indlejret fil, til versionsstyring som git: Filer › Gem som opdelt projekt.
@@ -1223,7 +1223,7 @@ Gap between devices	Afstand mellem enheder
 Gather windows	Saml vinduerne
 Generate all	Generer alle
 Generate pages	Generer sider
-Generate pages from page macros by options and rules	Generer sider fra sidemakroer efter indstillinger og regler
+Generate pages from macros by options and rules	Generer sider fra makroer efter indstillinger og regler
 Generate report pages per strip, plug, cable or device	Generer rapportsider pr. klemrække, stik, kabel eller enhed
 Generate schematic from this page	Generer diagram fra denne side
 Generate single-line diagram	Generer enstregsdiagram
@@ -1624,8 +1624,11 @@ Luminous flux this luminaire gives in emergency operation with an emergency unit
 Macro boxes	Makrobokse
 Macro boxes ({})	Makrobokse ({})
 Macro saved to the library	Makro gemt i biblioteket
+Macro {} inserted as page {}	Makroen {} er indsat som side {}
 Macro {} saved	Makroen {} er gemt
 Macros ({})	Makroer ({})
+Macros inserted from now on are recorded as macro boxes.	Makroer, der indsættes fra nu af, registreres som makrobokse.
+Macros placed on the pages (not printed)	Makroer placeret på siderne (udskrives ikke)
 Macro…	Makro…
 Main earthing busbar	Hovedjordskinne
 Main part of the device	Enhedens hovedartikel
@@ -2128,9 +2131,6 @@ Page graphics	Sidegrafik
 Page heading	Sideoverskrift
 Page in new window	Side i nyt vindue
 Page list, devices, parts, panel layout and settings	Sideliste, enheder, artikler, tavlelayout og indstillinger
-Page macro	Sidemakro
-Page macro {} inserted as page {}	Sidemakroen {} er indsat som side {}
-Page macro: {}	Sidemakro: {}
 Page name / number	Sidenavn / -nummer
 Page numbers count	Sidenummerering
 Page of the target	Målets side
@@ -2615,7 +2615,7 @@ Rule libraries	Regelbiblioteker
 Rule set {}	Regelsæt {}
 Rule sets and verification	Regelsæt og verifikation
 Rules	Regler
-Rules insert page macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	Regler indsætter sidemakroer, når deres betingelse er opfyldt. Generering erstatter de genererede sider, hvis regel nu giver noget andet; indstillingsværdier udfylder {OPTION}-pladsholdere.
+Rules insert macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	Regler indsætter makroer, når deres betingelse er opfyldt. Generering erstatter de genererede sider, hvis regel nu giver noget andet; indstillingsværdier udfylder {OPTION}-pladsholdere.
 Run	Kør
 Run every change of the assistant without asking	Udfør hver ændring fra assistenten uden at spørge
 Run the simulation first	Start simuleringen først
@@ -2749,6 +2749,7 @@ Select on this page	Markér på denne side
 Select wire	Vælg leder
 Select wires on this page	Markér ledninger på denne side
 Selection ({})	Markering ({})
+Selection: {}	Markering: {}
 Selective up to (kA)	Selektiv op til (kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	Selektivitet og backupbeskyttelse af enhedspar som testet af producenten efter artikelnummer. De erstatter estimatet ud fra tid-strøm-karakteristikkerne.
 Semicircle	Halvcirkel
@@ -3182,8 +3183,9 @@ The lock was refused	Låsen blev afvist
 The logo is fitted into this area keeping its aspect ratio	Logoet tilpasses dette område med bevaret billedformat
 The logo of the project properties, e.g. the customer's	Logoet fra projektegenskaberne, f.eks. kundens
 The logos of the manufacturers' catalogs on the parts server, beside the details of a part	Logoerne for producenternes kataloger på artikelserveren, ved siden af en artikels detaljer
-The macro library has no page macros (Macros › Save page as macro…).	Makrobiblioteket har ingen sidemakroer (Makroer › Gem side som makro…).
-The macro {} is not a page macro	Makroen {} er ikke en sidemakro
+The macro library has no macro of a whole page (Macros › Save page as macro…).	Makrobiblioteket har ingen makro af en hel side (Makroer › Gem side som makro…).
+The macro wrote over values changed by hand: {}	Makroen har overskrevet værdier, der var ændret i hånden: {}
+The macro {} does not hold a whole page	Makroen {} indeholder ikke en hel side
 The main project is closed: nothing can be copied into it.	Hovedprojektet er lukket: intet kan kopieres ind i det.
 The messages are those of an earlier state: check the project again before exporting them	Meddelelserne er fra en tidligere tilstand: kontrollér projektet igen, før du eksporterer dem
 The messages of the project check go along with the request	Projektkontrollens meddelelser følger med anmodningen
@@ -3564,6 +3566,8 @@ Who deleted an object is shown once the changes are saved	Hvem der slettede et o
 Whole accessory list: {}	Hele tilbehørslisten: {}
 Whole building	Hele bygningen
 Whole line-up	Hele rækken
+Whole page	Hel side
+Whole page: {}	Hel side: {}
 Whole words	Hele ord
 Width / going	Bredde / grund
 Width / height (mm)	Bredde / højde (mm)
@@ -3574,9 +3578,6 @@ Width × depth	Bredde × dybde
 Width × height	Bredde × højde
 Width × height (mm)	Bredde × højde (mm)
 Width × height × depth	Bredde × højde × dybde
-Window macro: {}	Vinduesmakro: {}
-Window macros inserted from now on are recorded as macro boxes.	Vinduesmakroer, der indsættes fra nu af, registreres som makrobokse.
-Window macros placed on the pages (not printed)	Vinduesmakroer placeret på siderne (udskrives ikke)
 Window {}	Vindue {}
 Windows	Vinduer
 Windows of the room	Rummets vinduer
@@ -3964,7 +3965,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} pages copied to {}, with 1 definition it lacked	{} sider kopieret til {}, med 1 definition, som manglede
 {} pages copied to {}, with {} definitions it lacked	{} sider kopieret til {}, med {} definitioner, som manglede
 {} pages generated	{} sider genereret
-{} pages generated; page macros not found: {}	{} sider genereret; sidemakroer ikke fundet: {}
+{} pages generated; macros not found: {}	{} sider genereret; makroer ikke fundet: {}
 {} pages get a new name	{} sider får et nyt navn
 {} pages removed, {} pages generated	{} sider fjernet, {} sider genereret
 {} pages renamed	{} sider omdøbt

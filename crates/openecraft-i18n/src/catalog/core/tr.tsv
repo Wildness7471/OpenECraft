@@ -1945,9 +1945,9 @@ Rule checks	Kural denetimleri
 Rule set verification	Kural seti doğrulaması
 Rule sets	Kural kümeleri
 Rule {}: no macro {}	Kural {}: {} makrosu yok
+Rule {}: the macro {} does not hold a whole page	Kural {}: {} makrosu sayfanın tamamını içermiyor
 Rule {}: {}	Kural {}: {}
 Rule {}: {} has no variant {}	Kural {}: {} makrosunun {} varyantı yok
-Rule {}: {} is no page macro	Kural {}: {} bir sayfa makrosu değil
 Run-up time	Yol alma süresi
 SELV, PELV, Electrical separation or none	SELV, PELV, Elektriksel ayırma veya yok
 SVG image (one page)	SVG görüntüsü (tek sayfa)

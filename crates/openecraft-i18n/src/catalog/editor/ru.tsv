@@ -118,7 +118,7 @@ A row for	Строка для
 A row per element of	Строка на элемент множества
 A scenario operates devices, lets time pass and says what is expected; the project check plays every scenario.	Сценарий приводит устройства в действие, выжидает время и задаёт, что ожидается; проверка проекта воспроизводит каждый сценарий.
 A schematic page 3.1, 3.2, … after the current page, kept as sub-page when renumbering	Лист схемы 3.1, 3.2, … после текущего листа, при перенумерации остаётся подлистом
-A schematic page per planned device with a page macro that is not in the schematic yet (selected segment, otherwise all)	Лист схемы для каждого запланированного устройства с макросом листа, которого ещё нет на схеме (выбранный сегмент, иначе все)
+A schematic page per planned device with a macro that is not in the schematic yet (selected segment, otherwise all)	Лист схемы для каждого запланированного устройства с макросом, которого ещё нет на схеме (выбранный сегмент, иначе все)
 A set of each object, such as connection_points or device_parts; empty: a row per object	Множество каждого объекта, например connection_points или device_parts; пусто: строка на объект
 A sheet that divides the cabinet: click a wall, the roof or the bottom in the 3D view (or the face shown) to put it parallel to it, then drag its grips to move it	Лист, разделяющий шкаф: щёлкните в 3D-виде по стенке, крыше или дну (или по показанной поверхности), чтобы разместить его параллельно ей, затем перетащите маркеры, чтобы переместить
 A split project (.oecp) is a folder with one small file per page, device, part and embedded file, for version control such as git: File › Save as split project.	Разделённый проект (.oecp) — это папка с одним небольшим файлом на каждую страницу, устройство, изделие и встроенный файл, для систем контроля версий, таких как git: Файл › Сохранить как разделённый проект.
@@ -1222,7 +1222,7 @@ Gap between devices	Зазор между устройствами
 Gather windows	Собрать окна
 Generate all	Создать все
 Generate pages	Создать листы
-Generate pages from page macros by options and rules	Создание листов из макросов листов по параметрам и правилам
+Generate pages from macros by options and rules	Создание листов из макросов по параметрам и правилам
 Generate report pages per strip, plug, cable or device	Создание листов отчёта для каждой колодки, штекера, кабеля или устройства
 Generate schematic from this page	Создать схему из этого листа
 Generate single-line diagram	Создать однолинейную схему
@@ -1623,8 +1623,11 @@ Luminous flux this luminaire gives in emergency operation with an emergency unit
 Macro boxes	Рамки макросов
 Macro boxes ({})	Рамки макросов ({})
 Macro saved to the library	Макрос сохранён в библиотеке
+Macro {} inserted as page {}	Макрос {} вставлен как лист {}
 Macro {} saved	Макрос {} сохранён
 Macros ({})	Макросы ({})
+Macros inserted from now on are recorded as macro boxes.	Макросы, вставленные с этого момента, записываются как рамки макросов.
+Macros placed on the pages (not printed)	Макросы, размещённые на листах (не печатаются)
 Macro…	Макрос…
 Main earthing busbar	Главная заземляющая шина
 Main part of the device	Основное изделие устройства
@@ -2127,9 +2130,6 @@ Page graphics	Графика листа
 Page heading	Заголовок листа
 Page in new window	Лист в новом окне
 Page list, devices, parts, panel layout and settings	Список листов, устройства, изделия, компоновка шкафа и настройки
-Page macro	Макрос листа
-Page macro {} inserted as page {}	Макрос листа {} вставлен как лист {}
-Page macro: {}	Макрос листа: {}
 Page name / number	Имя / номер листа
 Page numbers count	Нумерация листов
 Page of the target	Страница цели
@@ -2614,7 +2614,7 @@ Rule libraries	Библиотеки правил
 Rule set {}	Набор правил {}
 Rule sets and verification	Наборы правил и проверка
 Rules	Правила
-Rules insert page macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	Правила вставляют макросы листов, если их условие выполнено. Создание заменяет созданные листы, правило которых теперь даёт другой результат; значения параметров заполняют заполнители {OPTION}.
+Rules insert macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	Правила вставляют макросы, если их условие выполнено. Создание заменяет созданные листы, правило которых теперь даёт другой результат; значения параметров заполняют заполнители {OPTION}.
 Run	Выполнить
 Run every change of the assistant without asking	Выполнять каждое изменение помощника без запроса
 Run the simulation first	Сначала запустите симуляцию
@@ -2748,6 +2748,7 @@ Select on this page	Выделить на этом листе
 Select wire	Выбрать провод
 Select wires on this page	Выделить провода на этом листе
 Selection ({})	Выделение ({})
+Selection: {}	Выделение: {}
 Selective up to (kA)	Селективно до (kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	Селективность и резервная защита пар устройств, проверенные производителем, по номеру изделия. Они заменяют оценку по время-токовым характеристикам.
 Semicircle	Полуокружность
@@ -3181,8 +3182,9 @@ The lock was refused	Блокировка отклонена
 The logo is fitted into this area keeping its aspect ratio	Логотип вписывается в эту область с сохранением пропорций
 The logo of the project properties, e.g. the customer's	Логотип из свойств проекта, например логотип заказчика
 The logos of the manufacturers' catalogs on the parts server, beside the details of a part	Логотипы каталогов производителей на сервере изделий, рядом со сведениями об изделии
-The macro library has no page macros (Macros › Save page as macro…).	В библиотеке макросов нет макросов листов (Макросы › Сохранить лист как макрос…).
-The macro {} is not a page macro	Макрос {} — не макрос листа
+The macro library has no macro of a whole page (Macros › Save page as macro…).	В библиотеке макросов нет макроса всего листа (Макросы › Сохранить лист как макрос…).
+The macro wrote over values changed by hand: {}	Макрос перезаписал значения, изменённые вручную: {}
+The macro {} does not hold a whole page	Макрос {} не содержит весь лист
 The main project is closed: nothing can be copied into it.	Основной проект закрыт: в него ничего нельзя скопировать.
 The messages are those of an earlier state: check the project again before exporting them	Сообщения относятся к более раннему состоянию: перед экспортом проверьте проект снова
 The messages of the project check go along with the request	Сообщения проверки проекта прилагаются к запросу
@@ -3563,6 +3565,8 @@ Who deleted an object is shown once the changes are saved	Кто удалил о
 Whole accessory list: {}	Весь список принадлежностей: {}
 Whole building	Всё здание
 Whole line-up	Весь ряд
+Whole page	Весь лист
+Whole page: {}	Весь лист: {}
 Whole words	Слова целиком
 Width / going	Ширина / проступь
 Width / height (mm)	Ширина / высота (мм)
@@ -3573,9 +3577,6 @@ Width × depth	Ширина × глубина
 Width × height	Ширина × высота
 Width × height (mm)	Ширина × высота (мм)
 Width × height × depth	Ширина × высота × глубина
-Window macro: {}	Макрос окна: {}
-Window macros inserted from now on are recorded as macro boxes.	Оконные макросы, вставленные с этого момента, записываются как рамки макросов.
-Window macros placed on the pages (not printed)	Оконные макросы, размещённые на листах (не печатаются)
 Window {}	Окно {}
 Windows	Окна
 Windows of the room	Окна помещения
@@ -3963,7 +3964,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} pages copied to {}, with 1 definition it lacked	Листы ({}) скопированы в {} вместе с 1 определением, которого там не было
 {} pages copied to {}, with {} definitions it lacked	Листы ({}) скопированы в {} вместе с определениями, которых там не было ({})
 {} pages generated	Создано листов: {}
-{} pages generated; page macros not found: {}	Создано листов: {}; макросы листов не найдены: {}
+{} pages generated; macros not found: {}	Создано листов: {}; макросы не найдены: {}
 {} pages get a new name	Листов с новым именем: {}
 {} pages removed, {} pages generated	Удалено листов: {}, создано листов: {}
 {} pages renamed	Переименовано листов: {}

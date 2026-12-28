@@ -118,7 +118,7 @@ A row for	Wiersz dla
 A row per element of	Wiersz na element zbioru
 A scenario operates devices, lets time pass and says what is expected; the project check plays every scenario.	Scenariusz przełącza urządzenia, pozwala upływać czasowi i określa, czego się oczekuje; kontrola projektu odtwarza każdy scenariusz.
 A schematic page 3.1, 3.2, … after the current page, kept as sub-page when renumbering	Strona schematu 3.1, 3.2, … za bieżącą stroną, zachowywana jako podstrona przy przenumerowywaniu
-A schematic page per planned device with a page macro that is not in the schematic yet (selected segment, otherwise all)	Strona schematu dla każdego zaplanowanego urządzenia z makrem strony, którego jeszcze nie ma na schemacie (wybrany segment, w przeciwnym razie wszystkie)
+A schematic page per planned device with a macro that is not in the schematic yet (selected segment, otherwise all)	Strona schematu dla każdego zaplanowanego urządzenia z makrem, którego jeszcze nie ma na schemacie (wybrany segment, w przeciwnym razie wszystkie)
 A set of each object, such as connection_points or device_parts; empty: a row per object	Zbiór każdego obiektu, np. connection_points lub device_parts; puste: wiersz na obiekt
 A sheet that divides the cabinet: click a wall, the roof or the bottom in the 3D view (or the face shown) to put it parallel to it, then drag its grips to move it	Blacha dzieląca szafę: kliknij ścianę, dach lub dno w widoku 3D (albo pokazaną powierzchnię), aby umieścić ją równolegle, a potem przeciągnij uchwyty, aby ją przesunąć
 A split project (.oecp) is a folder with one small file per page, device, part and embedded file, for version control such as git: File › Save as split project.	Projekt podzielony (.oecp) to folder z jednym małym plikiem na stronę, urządzenie, artykuł i osadzony plik, dla kontroli wersji takiej jak git: Plik › Zapisz jako projekt podzielony.
@@ -1223,7 +1223,7 @@ Gap between devices	Odstęp między urządzeniami
 Gather windows	Zbierz okna
 Generate all	Generuj wszystko
 Generate pages	Generuj strony
-Generate pages from page macros by options and rules	Generuj strony z makr stron według opcji i reguł
+Generate pages from macros by options and rules	Generuj strony z makr według opcji i reguł
 Generate report pages per strip, plug, cable or device	Generuj strony raportów dla każdej listwy, wtyku, kabla lub urządzenia
 Generate schematic from this page	Generuj schemat elektryczny z tej strony
 Generate single-line diagram	Generuj schemat jednokreskowy
@@ -1625,8 +1625,11 @@ Luminous flux this luminaire gives in emergency operation with an emergency unit
 Macro boxes	Ramki makr
 Macro boxes ({})	Ramki makr ({})
 Macro saved to the library	Zapisano makro w bibliotece
+Macro {} inserted as page {}	Makro {} wstawiono jako stronę {}
 Macro {} saved	Zapisano makro {}
 Macros ({})	Makra ({})
+Macros inserted from now on are recorded as macro boxes.	Makra wstawiane od teraz są rejestrowane jako ramki makr.
+Macros placed on the pages (not printed)	Makra umieszczone na stronach (niedrukowane)
 Macro…	Makro…
 Main earthing busbar	Główna szyna uziemiająca
 Main part of the device	Główny artykuł urządzenia
@@ -2129,9 +2132,6 @@ Page graphics	Grafika strony
 Page heading	Nagłówek strony
 Page in new window	Strona w nowym oknie
 Page list, devices, parts, panel layout and settings	Lista stron, urządzenia, artykuły, zabudowa szafy i ustawienia
-Page macro	Makro strony
-Page macro {} inserted as page {}	Makro strony {} wstawiono jako stronę {}
-Page macro: {}	Makro strony: {}
 Page name / number	Nazwa / numer strony
 Page numbers count	Numeracja stron
 Page of the target	Strona celu
@@ -2616,7 +2616,7 @@ Rule libraries	Biblioteki reguł
 Rule set {}	Zestaw reguł {}
 Rule sets and verification	Zestawy reguł i weryfikacja
 Rules	Reguły
-Rules insert page macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	Reguły wstawiają makra stron, gdy ich warunek jest spełniony. Generowanie zastępuje wygenerowane strony, których reguła daje teraz coś innego; wartości opcji wypełniają symbole zastępcze {OPTION}.
+Rules insert macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	Reguły wstawiają makra, gdy ich warunek jest spełniony. Generowanie zastępuje wygenerowane strony, których reguła daje teraz coś innego; wartości opcji wypełniają symbole zastępcze {OPTION}.
 Run	Uruchom
 Run every change of the assistant without asking	Wykonuj każdą zmianę asystenta bez pytania
 Run the simulation first	Najpierw uruchom symulację
@@ -2750,6 +2750,7 @@ Select on this page	Zaznacz na tej stronie
 Select wire	Wybierz przewód
 Select wires on this page	Zaznacz przewody na tej stronie
 Selection ({})	Zaznaczenie ({})
+Selection: {}	Zaznaczenie: {}
 Selective up to (kA)	Selektywny do (kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	Selektywność i ochrona wsteczna par urządzeń zgodnie z badaniami producenta, według numeru artykułu. Zastępują one oszacowanie na podstawie charakterystyk czasowo-prądowych.
 Semicircle	Półokrąg
@@ -3183,8 +3184,9 @@ The lock was refused	Blokada została odrzucona
 The logo is fitted into this area keeping its aspect ratio	Logo jest dopasowywane do tego obszaru z zachowaniem proporcji
 The logo of the project properties, e.g. the customer's	Logo z właściwości projektu, np. logo klienta
 The logos of the manufacturers' catalogs on the parts server, beside the details of a part	Loga katalogów producentów na serwerze artykułów, obok szczegółów artykułu
-The macro library has no page macros (Macros › Save page as macro…).	Biblioteka makr nie zawiera makr stron (Makra › Zapisz stronę jako makro…).
-The macro {} is not a page macro	Makro {} nie jest makrem strony
+The macro library has no macro of a whole page (Macros › Save page as macro…).	Biblioteka makr nie zawiera makra całej strony (Makra › Zapisz stronę jako makro…).
+The macro wrote over values changed by hand: {}	Makro nadpisało wartości zmienione ręcznie: {}
+The macro {} does not hold a whole page	Makro {} nie zawiera całej strony
 The main project is closed: nothing can be copied into it.	Projekt główny jest zamknięty: nie można do niego nic skopiować.
 The messages are those of an earlier state: check the project again before exporting them	Komunikaty dotyczą wcześniejszego stanu: przed eksportem sprawdź projekt ponownie
 The messages of the project check go along with the request	Komunikaty kontroli projektu są dołączane do żądania
@@ -3566,6 +3568,8 @@ Who deleted an object is shown once the changes are saved	Kto usunął obiekt, w
 Whole accessory list: {}	Cała lista akcesoriów: {}
 Whole building	Cały budynek
 Whole line-up	Cały szereg
+Whole page	Cała strona
+Whole page: {}	Cała strona: {}
 Whole words	Całe wyrazy
 Width / going	Szerokość / stopień
 Width / height (mm)	Szerokość / wysokość (mm)
@@ -3576,9 +3580,6 @@ Width × depth	Szerokość × głębokość
 Width × height	Szerokość × wysokość
 Width × height (mm)	Szerokość × wysokość (mm)
 Width × height × depth	Szerokość × wysokość × głębokość
-Window macro: {}	Makro okna: {}
-Window macros inserted from now on are recorded as macro boxes.	Makra okien wstawiane od teraz są rejestrowane jako ramki makr.
-Window macros placed on the pages (not printed)	Makra okien umieszczone na stronach (niedrukowane)
 Window {}	Okno {}
 Windows	Okna
 Windows of the room	Okna pomieszczenia
@@ -3969,7 +3970,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} pages copied to {}, with 1 definition it lacked	Skopiowano strony ({}) do {} wraz z 1 definicją, której tam brakowało
 {} pages copied to {}, with {} definitions it lacked	Skopiowano strony ({}) do {} wraz z definicjami, których tam brakowało ({})
 {} pages generated	Wygenerowane strony: {}
-{} pages generated; page macros not found: {}	Wygenerowane strony: {}; nie znaleziono makr stron: {}
+{} pages generated; macros not found: {}	Wygenerowane strony: {}; nie znaleziono makr: {}
 {} pages get a new name	Strony, które otrzymają nową nazwę: {}
 {} pages removed, {} pages generated	Usunięte strony: {}, wygenerowane strony: {}
 {} pages renamed	Zmieniono nazwy stron: {}

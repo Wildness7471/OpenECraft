@@ -186,7 +186,7 @@ Deny	Odmów
 Depth	Głębokość
 Descending	Malejąco
 Description	Opis
-Description (page macros: default the page description)	Opis (makra stron: domyślnie opis strony)
+Description (for a whole page: default the page description)	Opis (dla całej strony: domyślnie opis strony)
 Designation	Oznaczenie
 Device	Urządzenie
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Urządzenie (generator PV), do którego należą moduły; jego części liczą je wtedy w zestawieniu materiałów
@@ -351,7 +351,7 @@ Invalid item number: {}	Nieprawidłowy numer elementu: {}
 Invalid segment name: {}	Nieprawidłowa nazwa segmentu: {}
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	Nie jest powiązany z właścicielami tych nazw ani przez nich zatwierdzony lub sponsorowany.
 Italic	Kursywa
-Item ids (default: the whole page as a page macro)	Identyfikatory elementów (domyślnie: cała strona jako makro strony)
+Item ids (default: the whole page)	Identyfikatory elementów (domyślnie: cała strona)
 Items	Elementy
 Its MPP tracker (input), from 1	Jego tracker MPP (wejście), od 1
 Job	Zlecenie
@@ -1023,8 +1023,8 @@ Wires	Przewody
 Wiring	Okablowanie
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Wykonuje się tam pracę niebezpieczną w ciemności: obszar zachowuje podczas pracy awaryjnej jedną dziesiątą swojego natężenia oświetlenia, co najmniej 15 lx
 Working plane	Płaszczyzna robocza
-X position in mm (window macros)	Położenie X w mm (makra okien)
-Y position in mm, downwards (window macros)	Położenie Y w mm, w dół (makra okien)
+X position in mm (not for a whole page)	Położenie X w mm (nie dla całej strony)
+Y position in mm, downwards (not for a whole page)	Położenie Y w mm, w dół (nie dla całej strony)
 Yes	Tak
 Yes / no	Tak / nie
 Zs max (Ω)	Zs maks. (Ω)

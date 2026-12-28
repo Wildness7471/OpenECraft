@@ -185,7 +185,7 @@ Deny	Afvis
 Depth	Dybde
 Descending	Faldende
 Description	Beskrivelse
-Description (page macros: default the page description)	Beskrivelse (sidemakroer: standard er sidebeskrivelsen)
+Description (for a whole page: default the page description)	Beskrivelse (for en hel side: standard er sidebeskrivelsen)
 Designation	Betegnelse
 Device	Enhed
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Enhed (solcellegenerator), som modulerne hører til; dens dele tæller dem så i styklisten
@@ -347,7 +347,7 @@ Invalid item number: {}	Ugyldigt elementnummer: {}
 Invalid segment name: {}	Ugyldigt segmentnavn: {}
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	Det er ikke tilknyttet, godkendt af eller sponsoreret af ejerne af disse navne.
 Italic	Kursiv
-Item ids (default: the whole page as a page macro)	Element-id'er (standard: hele siden som sidemakro)
+Item ids (default: the whole page)	Element-id'er (standard: hele siden)
 Items	Elementer
 Its MPP tracker (input), from 1	Dens MPP-tracker (indgang), fra 1
 Job	Ordre
@@ -1018,8 +1018,8 @@ Wires	Ledninger
 Wiring	Ledningsføring
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Der udføres arbejde, som er farligt i mørke: området bevarer en tiendedel af sin belysningsstyrke, mindst 15 lx, i nøddrift
 Working plane	Arbejdsplan
-X position in mm (window macros)	X-position i mm (vinduesmakroer)
-Y position in mm, downwards (window macros)	Y-position i mm, nedad (vinduesmakroer)
+X position in mm (not for a whole page)	X-position i mm (ikke for en hel side)
+Y position in mm, downwards (not for a whole page)	Y-position i mm, nedad (ikke for en hel side)
 Yes	Ja
 Yes / no	Ja / nej
 Zs max (Ω)	Zs maks. (Ω)

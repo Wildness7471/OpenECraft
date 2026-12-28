@@ -118,7 +118,7 @@ A row for	Un rând pentru
 A row per element of	Un rând pentru fiecare element al
 A scenario operates devices, lets time pass and says what is expected; the project check plays every scenario.	Un scenariu acționează dispozitive, lasă timpul să treacă și spune ce se așteaptă; verificarea proiectului redă fiecare scenariu.
 A schematic page 3.1, 3.2, … after the current page, kept as sub-page when renumbering	O pagină de schemă 3.1, 3.2, … după pagina curentă, păstrată ca subpagină la renumerotare
-A schematic page per planned device with a page macro that is not in the schematic yet (selected segment, otherwise all)	O pagină de schemă pentru fiecare dispozitiv planificat cu macro de pagină care nu este încă în schemă (segmentul selectat, altfel toate)
+A schematic page per planned device with a macro that is not in the schematic yet (selected segment, otherwise all)	O pagină de schemă pentru fiecare dispozitiv planificat cu macro care nu este încă în schemă (segmentul selectat, altfel toate)
 A set of each object, such as connection_points or device_parts; empty: a row per object	Un set al fiecărui obiect, de exemplu connection_points sau device_parts; gol: un rând pe obiect
 A sheet that divides the cabinet: click a wall, the roof or the bottom in the 3D view (or the face shown) to put it parallel to it, then drag its grips to move it	Tablă care împarte dulapul: faceți clic în vederea 3D pe un perete, pe plafon sau pe bază (sau pe fața afișată) pentru a o așeza paralel cu aceasta, apoi glisați mânerele pentru a o muta
 A split project (.oecp) is a folder with one small file per page, device, part and embedded file, for version control such as git: File › Save as split project.	Un proiect divizat (.oecp) este un dosar cu câte un fișier mic pentru fiecare pagină, dispozitiv, articol și fișier încorporat, pentru controlul versiunilor precum git: Fișier › Salvare ca proiect divizat.
@@ -1223,7 +1223,7 @@ Gap between devices	Distanță între dispozitive
 Gather windows	Adună ferestrele
 Generate all	Generare toate
 Generate pages	Generare pagini
-Generate pages from page macros by options and rules	Generare pagini din macro-uri de pagină după opțiuni și reguli
+Generate pages from macros by options and rules	Generare pagini din macro-uri după opțiuni și reguli
 Generate report pages per strip, plug, cable or device	Generare pagini de raport pe șir, conector, cablu sau dispozitiv
 Generate schematic from this page	Generare schemă din această pagină
 Generate single-line diagram	Generare schemă monofilară
@@ -1624,8 +1624,11 @@ Luminous flux this luminaire gives in emergency operation with an emergency unit
 Macro boxes	Casete macro
 Macro boxes ({})	Casete macro ({})
 Macro saved to the library	Macro salvat în bibliotecă
+Macro {} inserted as page {}	Macro-ul {} a fost inserat ca pagina {}
 Macro {} saved	Macro-ul {} a fost salvat
 Macros ({})	Macro-uri ({})
+Macros inserted from now on are recorded as macro boxes.	Macro-urile inserate de acum înainte sunt înregistrate ca casete macro.
+Macros placed on the pages (not printed)	Macro-uri plasate pe pagini (netipărite)
 Macro…	Macro…
 Main earthing busbar	Bara principală de împământare
 Main part of the device	Articolul principal al echipamentului
@@ -2128,9 +2131,6 @@ Page graphics	Grafica paginii
 Page heading	Titlul paginii
 Page in new window	Pagină în fereastră nouă
 Page list, devices, parts, panel layout and settings	Lista de pagini, dispozitive, articole, amplasare în tablou și setări
-Page macro	Macro de pagină
-Page macro {} inserted as page {}	Macro-ul de pagină {} a fost inserat ca pagina {}
-Page macro: {}	Macro de pagină: {}
 Page name / number	Nume / număr pagină
 Page numbers count	Numerotarea paginilor
 Page of the target	Pagina țintei
@@ -2615,7 +2615,7 @@ Rule libraries	Biblioteci de reguli
 Rule set {}	Setul de reguli {}
 Rule sets and verification	Seturi de reguli și verificare
 Rules	Reguli
-Rules insert page macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	Regulile inserează macro-uri de pagină când condiția lor este îndeplinită. Generarea înlocuiește paginile generate a căror regulă dă acum altceva; valorile opțiunilor completează substituenții {OPTION}.
+Rules insert macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	Regulile inserează macro-uri când condiția lor este îndeplinită. Generarea înlocuiește paginile generate a căror regulă dă acum altceva; valorile opțiunilor completează substituenții {OPTION}.
 Run	Executare
 Run every change of the assistant without asking	Execută fiecare modificare a asistentului fără a întreba
 Run the simulation first	Porniți mai întâi simularea
@@ -2749,6 +2749,7 @@ Select on this page	Selectare pe această pagină
 Select wire	Selectează firul
 Select wires on this page	Selectare conductoare pe această pagină
 Selection ({})	Selecție ({})
+Selection: {}	Selecție: {}
 Selective up to (kA)	Selectiv până la (kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	Selectivitatea și protecția de rezervă a perechilor de dispozitive, așa cum au fost testate de producător, după numărul de articol. Acestea înlocuiesc estimarea din caracteristicile timp-curent.
 Semicircle	Semicerc
@@ -3182,8 +3183,9 @@ The lock was refused	Blocarea a fost refuzată
 The logo is fitted into this area keeping its aspect ratio	Sigla este încadrată în această zonă păstrând proporțiile
 The logo of the project properties, e.g. the customer's	Sigla din proprietățile proiectului, de ex. cea a clientului
 The logos of the manufacturers' catalogs on the parts server, beside the details of a part	Logourile cataloagelor producătorilor de pe serverul de articole, lângă detaliile unui articol
-The macro library has no page macros (Macros › Save page as macro…).	Biblioteca de macro-uri nu are macro-uri de pagină (Macro-uri › Salvare pagină ca macro…).
-The macro {} is not a page macro	Macro-ul {} nu este un macro de pagină
+The macro library has no macro of a whole page (Macros › Save page as macro…).	Biblioteca de macro-uri nu are niciun macro al unei pagini întregi (Macro-uri › Salvare pagină ca macro…).
+The macro wrote over values changed by hand: {}	Macro-ul a suprascris valori modificate manual: {}
+The macro {} does not hold a whole page	Macro-ul {} nu conține o pagină întreagă
 The main project is closed: nothing can be copied into it.	Proiectul principal este închis: nu se poate copia nimic în el.
 The messages are those of an earlier state: check the project again before exporting them	Mesajele sunt ale unei stări anterioare: verificați din nou proiectul înainte de a le exporta
 The messages of the project check go along with the request	Mesajele verificării proiectului însoțesc cererea
@@ -3563,6 +3565,8 @@ Who deleted an object is shown once the changes are saved	Cine a șters un obiec
 Whole accessory list: {}	Întreaga listă de accesorii: {}
 Whole building	Întreaga clădire
 Whole line-up	Tot rândul
+Whole page	Pagină întreagă
+Whole page: {}	Pagină întreagă: {}
 Whole words	Cuvinte întregi
 Width / going	Lățime / treaptă
 Width / height (mm)	Lățime / înălțime (mm)
@@ -3573,9 +3577,6 @@ Width × depth	Lățime × adâncime
 Width × height	Lățime × înălțime
 Width × height (mm)	Lățime × înălțime (mm)
 Width × height × depth	Lățime × înălțime × adâncime
-Window macro: {}	Macro de fereastră: {}
-Window macros inserted from now on are recorded as macro boxes.	Macro-urile de fereastră inserate de acum înainte sunt înregistrate ca casete macro.
-Window macros placed on the pages (not printed)	Macro-uri de fereastră plasate pe pagini (netipărite)
 Window {}	Fereastra {}
 Windows	Ferestre
 Windows of the room	Ferestrele încăperii
@@ -3963,7 +3964,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} pages copied to {}, with 1 definition it lacked	{} pagini copiate în {}, cu 1 definiție care lipsea
 {} pages copied to {}, with {} definitions it lacked	{} pagini copiate în {}, cu {} definiții care lipseau
 {} pages generated	{} pagini generate
-{} pages generated; page macros not found: {}	{} pagini generate; macro-uri de pagină negăsite: {}
+{} pages generated; macros not found: {}	{} pagini generate; macro-uri negăsite: {}
 {} pages get a new name	{} pagini primesc un nume nou
 {} pages removed, {} pages generated	{} pagini eliminate, {} pagini generate
 {} pages renamed	{} pagini redenumite

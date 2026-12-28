@@ -119,7 +119,7 @@ A row for	Egy sor ennek:
 A row per element of	Egy sor a következő minden elemére:
 A scenario operates devices, lets time pass and says what is expected; the project check plays every scenario.	A forgatókönyv készülékeket működtet, időt hagy eltelni, és megadja, mi az elvárt; a projektellenőrzés minden forgatókönyvet lejátszik.
 A schematic page 3.1, 3.2, … after the current page, kept as sub-page when renumbering	Egy 3.1, 3.2, … kapcsolásirajz-oldal az aktuális oldal után, amely újraszámozáskor aloldal marad
-A schematic page per planned device with a page macro that is not in the schematic yet (selected segment, otherwise all)	Oldalmakróval rendelkező, a kapcsolási rajzon még nem szereplő tervezett készülékenként egy kapcsolásirajz-oldal (a kijelölt szegmens, különben mind)
+A schematic page per planned device with a macro that is not in the schematic yet (selected segment, otherwise all)	Makróval rendelkező, a kapcsolási rajzon még nem szereplő tervezett készülékenként egy kapcsolásirajz-oldal (a kijelölt szegmens, különben mind)
 A set of each object, such as connection_points or device_parts; empty: a row per object	Minden objektum egy halmaza, például connection_points vagy device_parts; üres: egy sor objektumonként
 A sheet that divides the cabinet: click a wall, the roof or the bottom in the 3D view (or the face shown) to put it parallel to it, then drag its grips to move it	A szekrényt felosztó lemez: kattintson a 3D nézetben egy falra, a tetőre vagy a fenékre (vagy a megjelenített felületre), hogy azzal párhuzamosan kerüljön be, majd a fogantyúk húzásával mozgassa
 A split project (.oecp) is a folder with one small file per page, device, part and embedded file, for version control such as git: File › Save as split project.	A felosztott projekt (.oecp) egy mappa, amely oldalanként, készülékenként, cikkenként és beágyazott fájlonként egy kis fájlt tartalmaz, verziókezeléshez, például githez: Fájl › Mentés felosztott projektként.
@@ -1226,7 +1226,7 @@ Gap between devices	Készülékek közötti távolság
 Gather windows	Ablakok összegyűjtése
 Generate all	Összes generálása
 Generate pages	Oldalak generálása
-Generate pages from page macros by options and rules	Oldalak generálása oldalmakrókból opciók és szabályok alapján
+Generate pages from macros by options and rules	Oldalak generálása makrókból opciók és szabályok alapján
 Generate report pages per strip, plug, cable or device	Kimutatásoldalak generálása lécenként, csatlakozódugónként, kábelenként vagy készülékenként
 Generate schematic from this page	Kapcsolási rajz generálása erről az oldalról
 Generate single-line diagram	Egyvonalas rajz generálása
@@ -1627,8 +1627,11 @@ Luminous flux this luminaire gives in emergency operation with an emergency unit
 Macro boxes	Makródobozok
 Macro boxes ({})	Makródobozok ({})
 Macro saved to the library	Makró mentve a könyvtárba
+Macro {} inserted as page {}	A(z) {} makró beszúrva {}. oldalként
 Macro {} saved	A(z) {} makró mentve
 Macros ({})	Makrók ({})
+Macros inserted from now on are recorded as macro boxes.	A mostantól beszúrt makrók makródobozként kerülnek rögzítésre.
+Macros placed on the pages (not printed)	Az oldalakon elhelyezett makrók (nem nyomtatódnak)
 Macro…	Makró…
 Main earthing busbar	Fő földelősín
 Main part of the device	Az eszköz fő alkatrésze
@@ -2133,9 +2136,6 @@ Page graphics	Oldalgrafika
 Page heading	Oldalcím
 Page in new window	Oldal új ablakban
 Page list, devices, parts, panel layout and settings	Oldallista, készülékek, alkatrészek, szekrényelrendezés és beállítások
-Page macro	Oldalmakró
-Page macro {} inserted as page {}	A(z) {} oldalmakró beszúrva {}. oldalként
-Page macro: {}	Oldalmakró: {}
 Page name / number	Oldalnév / -szám
 Page numbers count	Oldalszámozás
 Page of the target	A cél oldala
@@ -2620,7 +2620,7 @@ Rule libraries	Szabálykönyvtárak
 Rule set {}	{} szabálykészlet
 Rule sets and verification	Szabálykészletek és ellenőrzés
 Rules	Szabályok
-Rules insert page macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	A szabályok oldalmakrókat szúrnak be, ha a feltételük teljesül. A generálás lecseréli azokat a generált oldalakat, amelyek szabálya most mást ad; az opcióértékek kitöltik az {OPTION} helyőrzőket.
+Rules insert macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	A szabályok makrókat szúrnak be, ha a feltételük teljesül. A generálás lecseréli azokat a generált oldalakat, amelyek szabálya most mást ad; az opcióértékek kitöltik az {OPTION} helyőrzőket.
 Run	Futtatás
 Run every change of the assistant without asking	Az asszisztens minden módosításának végrehajtása kérdés nélkül
 Run the simulation first	Előbb indítsa el a szimulációt
@@ -2754,6 +2754,7 @@ Select on this page	Kijelölés ezen az oldalon
 Select wire	Vezeték kiválasztása
 Select wires on this page	Vezetékek kijelölése ezen az oldalon
 Selection ({})	Kijelölés ({})
+Selection: {}	Kijelölés: {}
 Selective up to (kA)	Szelektív eddig (kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	Készülékpárok szelektivitása és tartalékvédelme a gyártó vizsgálatai szerint, cikkszám alapján. Ezek felváltják az idő-áram jelleggörbékből készült becslést.
 Semicircle	Félkör
@@ -3188,8 +3189,9 @@ The lock was refused	A zárolást elutasították
 The logo is fitted into this area keeping its aspect ratio	A logó a méretarány megtartásával illeszkedik erre a területre
 The logo of the project properties, e.g. the customer's	A projekt tulajdonságaiban megadott logó, pl. az ügyfélé
 The logos of the manufacturers' catalogs on the parts server, beside the details of a part	A gyártói katalógusok logói az alkatrész-kiszolgálón, egy alkatrész részletei mellett
-The macro library has no page macros (Macros › Save page as macro…).	A makrókönyvtárban nincsenek oldalmakrók (Makrók › Oldal mentése makróként…).
-The macro {} is not a page macro	A(z) {} makró nem oldalmakró
+The macro library has no macro of a whole page (Macros › Save page as macro…).	A makrókönyvtárban nincs teljes oldalt tartalmazó makró (Makrók › Oldal mentése makróként…).
+The macro wrote over values changed by hand: {}	A makró felülírt kézzel módosított értékeket: {}
+The macro {} does not hold a whole page	A(z) {} makró nem tartalmaz teljes oldalt
 The main project is closed: nothing can be copied into it.	A fő projekt be van zárva: semmi sem másolható bele.
 The messages are those of an earlier state: check the project again before exporting them	Az üzenetek egy korábbi állapotra vonatkoznak: exportálás előtt ellenőrizze újra a projektet
 The messages of the project check go along with the request	A projektellenőrzés üzenetei a kéréssel együtt mennek
@@ -3569,6 +3571,8 @@ Who deleted an object is shown once the changes are saved	Az, hogy ki törölt e
 Whole accessory list: {}	Teljes tartozéklista: {}
 Whole building	Egész épület
 Whole line-up	Teljes sor
+Whole page	Teljes oldal
+Whole page: {}	Teljes oldal: {}
 Whole words	Csak teljes szavak
 Width / going	Szélesség / fellépő
 Width / height (mm)	Szélesség / magasság (mm)
@@ -3579,9 +3583,6 @@ Width × depth	Szélesség × mélység
 Width × height	Szélesség × magasság
 Width × height (mm)	Szélesség × magasság (mm)
 Width × height × depth	Szélesség × magasság × mélység
-Window macro: {}	Ablakmakró: {}
-Window macros inserted from now on are recorded as macro boxes.	A mostantól beszúrt ablakmakrók makródobozként kerülnek rögzítésre.
-Window macros placed on the pages (not printed)	Az oldalakon elhelyezett ablakmakrók (nem nyomtatódnak)
 Window {}	{}. ablak
 Windows	Ablakok
 Windows of the room	A helyiség ablakai
@@ -3970,7 +3971,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} pages copied to {}, with 1 definition it lacked	{} oldal átmásolva ide: {}, 1 ott hiányzó definícióval együtt
 {} pages copied to {}, with {} definitions it lacked	{} oldal átmásolva ide: {}, {} ott hiányzó definícióval együtt
 {} pages generated	{} oldal generálva
-{} pages generated; page macros not found: {}	{} oldal generálva; nem található oldalmakrók: {}
+{} pages generated; macros not found: {}	{} oldal generálva; nem található makrók: {}
 {} pages get a new name	{} oldal kap új nevet
 {} pages removed, {} pages generated	{} oldal eltávolítva, {} oldal generálva
 {} pages renamed	{} oldal átnevezve
