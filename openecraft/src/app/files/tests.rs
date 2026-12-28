@@ -1482,6 +1482,52 @@ fn edit_page(app: &mut App, page: usize, change: impl FnOnce(&mut openecraft_cor
     app.session.commit(true);
 }
 
+/// Another program has the folder open: it writes the files, and a save it could not make is told once.
+#[test]
+fn a_save_of_a_guest_tells_what_came_of_it_at_the_program_that_hosts_the_folder() {
+    let dir = std::env::temp_dir().join(format!("openecraft-guest-tells-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let file = dir.join("plant").join("plant.oecproj");
+    openecraft_core::store::ProjectFolderStore::create(&file, &openecraft_core::sample::demo_project()).unwrap();
+    let read = || openecraft_core::projects::read_path(&file).unwrap().0;
+    let mut host = crate::session::Session::new(openecraft_core::model::Project::default(), None);
+    host.replace(read(), Some(file.display().to_string()), None);
+    let (mut app, ctx) = app();
+    app.replace_project(read(), Some(file.display().to_string()));
+    assert!(host.is_host() && app.session.follows_host());
+    app.session.set_runner(Some(late()));
+    let blocked = file.with_file_name(openecraft_core::store::fold::DIR);
+    let save = |app: &mut App, host: &mut crate::session::Session| {
+        app.messages.clear();
+        app.save(&ctx, false);
+        assert!(app.session.is_saving() && app.messages.is_empty(), "{:?}", app.messages.last().map(|m| &m.text));
+        assert!(app.saves_under_way(), "a close with Save waits for the host");
+        let start = std::time::Instant::now();
+        while app.session.is_saving() && !app.session.save_unmade() || app.messages.is_empty() {
+            assert!(start.elapsed() < std::time::Duration::from_secs(30), "never told");
+            host.serve_clients(true);
+            app.session.serve_clients(true);
+            app.tell_saves(&ctx, true);
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        app.tell_saves(&ctx, true);
+        app.messages.iter().map(|m| m.text.clone()).collect::<Vec<_>>()
+    };
+    rename_page(&mut app, "Of the guest");
+    assert_eq!(save(&mut app, &mut host), ["Saved plant.oecproj"]);
+    assert_eq!(page_on_disk(&file), "Of the guest");
+    _ = std::fs::remove_dir_all(&blocked);
+    std::fs::write(&blocked, b"in the way").unwrap();
+    rename_page(&mut app, "Not written");
+    let told = save(&mut app, &mut host);
+    assert!(told.len() == 1 && told[0].starts_with("Saving failed: "), "{told:?}");
+    assert!(app.session.follows_host() && host.prj.pages[0].name == "Not written");
+    std::fs::remove_file(&blocked).unwrap();
+    drop(app);
+    drop(host);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// Files of a split project another program changed are read in; what was edited while it was written stays, unsaved, also
 /// on a page of theirs, and one value both changed is a conflict.
 #[test]

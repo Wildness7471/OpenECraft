@@ -17,6 +17,8 @@
 //! - The front end writes a file (it keeps the backup); its edits since stay unsaved. The job looks whether another program
 //!   changed the file since ([`Known`]) and then writes nothing: the front end asks ([`Session::take_file_changed`]).
 //! - A branch shown is written on as ever, and left once the project moves.
+//! - A session that follows a host stays its guest until the move. A host that goes meanwhile is followed or replaced
+//!   after it ([`Session::leave_guest`]).
 //! - Files another program changed in the folder of before are read first ([`Session::settle_foreign`]), so that the
 //!   new folder has them.
 //! - The session does not move while an edit is open, a job changes the files of its folder, or it
@@ -142,6 +144,8 @@ impl Place {
         let fresh = &entries[entries.partition_point(|e| e.seq <= self.step)..];
         // The log starts anew with a replacement.
         self.gap |= last < self.step || fresh.first().is_some_and(|e| e.seq > self.step + 1);
+        // What other programs changed has no line with its values.
+        self.gap |= fresh.iter().any(|e| !local::sent(&e.txn));
         self.steps.extend(fresh.iter().map(|e| (e.seq, local::step_txn(e))));
         self.step = last;
     }
@@ -177,8 +181,8 @@ impl Session {
     /// moves there once the folder is written, and [`Session::take_saved_as`] tells what came of it.
     /// An edit still open is committed first, as for a Save. A folder that holds a project is saved over.
     /// False, with nothing done, where the caller has to save itself: without a runner, for another kind of
-    /// file or the project's own folder, for a session that follows a host, and where files of the folder have to be
-    /// read or written first.
+    /// file or the project's own folder, and where files of the folder have to be read or written first.
+    /// A session that follows a host stays its guest until then: the host gets the edits made meanwhile as ever.
     pub fn save_as_beside(&mut self, path: &str) -> bool {
         self.save_as_beside_if(path, None)
     }
@@ -224,8 +228,8 @@ impl Session {
 
     fn may_save_as(&mut self) -> bool {
         self.take_merged();
-        let here = self.runner.is_some() && self.guest.is_none() && self.unhosted.is_none();
-        here && !self.files_held() && !self.lost && self.foreign.is_none() && !self.is_saving()
+        let here = self.runner.is_some() && self.unhosted.is_none();
+        here && !self.files_held() && !self.lost && self.foreign.is_none() && !self.saves_here()
     }
 
     /// `id`: the project ID of the place, if it has one.

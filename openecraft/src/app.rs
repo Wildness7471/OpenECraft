@@ -1543,6 +1543,8 @@ impl App {
         // A folder kept in the browser is saved once its worker confirmed the last write.
         !self.raised.is_empty() || !self.replaces.is_empty() || !self.changed_files.is_empty() || self.remote.busy() || self.vault.busy() || self.session_of(crate::projects::MAIN).is_some_and(crate::session::Session::awaiting_disk)
             || self.session.is_folding() || self.parked.iter().any(|p| p.session.is_folding())
+            // The host of the folder makes the save.
+            || self.session.is_saving() || self.parked.iter().any(|p| p.session.is_saving())
             // One that was not made may lead to a question (`ask_changed`).
             || self.save_untold()
     }

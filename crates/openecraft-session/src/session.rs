@@ -395,6 +395,8 @@ pub struct Session {
     to_guests: telling::Telling,
     /// Requests of other programs waiting for the end of an edit.
     requests: Vec<openecraft_core::store::local::Incoming>,
+    /// Folds they asked for, being written beside the window.
+    folds_asked: Vec<local::FoldAsked>,
     /// The steps of this session a host on a share journaled lately (number of the line, of the
     /// step, transaction): those after the point the program that took the folder over read
     /// its journal to go to that program ([`Session::serve_clients`]).
@@ -422,6 +424,8 @@ pub struct Session {
     /// Whether the folder may be written in the newest file format.
     raise: Raise,
     save_error: Option<String>,
+    /// Why the last fold failed, until one is written.
+    fold_error: Option<String>,
     /// The fold being written beside the window ([`folding`]): at most one.
     folding: Option<folding::Folding>,
     /// A save beside the window was asked for and waits for the fold being written
@@ -921,6 +925,7 @@ impl Session {
             host: None,
             to_guests: telling::Telling::default(),
             requests: Vec::new(),
+            folds_asked: Vec::new(),
             own_lines: std::collections::VecDeque::new(),
             guest: None,
             stay: None,
@@ -935,6 +940,7 @@ impl Session {
             arrivals_due: None,
             stored_checked: false,
             save_error: None,
+            fold_error: None,
             folding: None,
             save_due: false,
             saved_beside: None,
@@ -1411,6 +1417,7 @@ impl Session {
         self.discarded = false;
         // A save beside the window was of the folder before.
         (self.save_due, self.saved_beside, self.save_refused) = (false, None, None);
+        self.fold_error = None;
         self.own_lines.clear();
         self.replay_taken_over();
         self.unconfirmed = None;
@@ -2139,6 +2146,7 @@ impl Session {
 
     /// A fold failed with `error`: the next try waits longer every time.
     fn retry_fold(&mut self, error: String) {
+        self.fold_error = Some(error.clone());
         let (at, failed) = self.fold_retry.unwrap_or((0, 0));
         // Shown once per transaction, not at every try; once per outage where the journal takes nothing either: every
         // edit would tell the same again.

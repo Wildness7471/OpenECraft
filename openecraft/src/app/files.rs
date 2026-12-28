@@ -246,7 +246,7 @@ impl App {
 
     /// A save made again beside the window ([`App::tell_saves`]) is waited for and told too.
     fn finish_again(&mut self, ctx: &egui::Context) {
-        let saving = |app: &App| app.session.is_saving() || app.parked.iter().any(|p| p.session.is_saving());
+        let saving = |app: &App| app.session.saves_here() || app.parked.iter().any(|p| p.session.saves_here());
         // Another round for each time another program was faster.
         for _ in 0..3 {
             if !saving(self) {

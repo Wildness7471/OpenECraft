@@ -60,9 +60,43 @@ pub(crate) struct Joined {
     not_admitted: bool,
     /// The transactions the host refused, until the files read again take them back.
     refused: Vec<Txn>,
+    /// The folds asked of the host for a Save that it did not answer yet ([`Session::save_beside`]).
+    folds: usize,
+    /// Why one of them was not done.
+    not_folded: Option<String>,
+}
+
+/// A fold another program asked this host for, answered once it is written beside the window ([`Session::answer_folds`]).
+pub(super) struct FoldAsked {
+    reply: local::Reply,
+    /// [`Session::store_writes`] when the fold for it started.
+    since: Option<u64>,
 }
 
 impl Joined {
+    /// Asks the host to fold for a Save, after the transactions sent before.
+    pub(super) fn ask_fold(&mut self) {
+        self.folds += 1;
+        self.guest.fold();
+    }
+
+    /// Waits up to `limit` for what the host answers to a Save; the session takes it with the next events.
+    pub(super) fn wait_folded(&mut self, limit: std::time::Duration) {
+        let start = std::time::Instant::now();
+        while self.folds > 0 && !self.guest.is_in_process() && start.elapsed() < limit {
+            self.waiting.extend(self.guest.events());
+            if self.waiting.iter().any(|e| matches!(e, Event::Folded(_) | Event::Gone(_))) {
+                return;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+    }
+
+    /// A Save waits for the host.
+    pub(super) fn is_saving(&self) -> bool {
+        self.folds > 0
+    }
+
     /// The project as the files hold it up to the number `seq`, taken with what the host tells next.
     pub(super) fn reload(&mut self, seq: u64, project: Project) {
         self.waiting.push(Event::Reload { seq, project: Box::new(project) });
@@ -101,7 +135,7 @@ impl Joined {
                     self.held.push_back((seq, txn));
                 }
                 Event::Reload { seq, .. } => self.seen = self.seen.max(seq),
-                Event::Gone(_) | Event::Waiting { .. } | Event::HostKey(_) | Event::Denied(_) => {}
+                Event::Folded(_) | Event::Gone(_) | Event::Waiting { .. } | Event::HostKey(_) | Event::Denied(_) => {}
             }
         }
     }
@@ -354,7 +388,7 @@ impl Session {
         // The same stay while the hosts of the folder change: this program is asked for once.
         self.stay.take_if(|stay| !stay.is_in(dir));
         self.stay.get_or_insert_with(|| share::Stay::new(dir)).keep_file = guest.is_in_process();
-        Ok(Box::new(Joined { guest, unconfirmed: resend, received: 0, seen: 0, after, own: 0, mine: BTreeMap::new(), held: VecDeque::new(), recent: VecDeque::new(), waiting: Vec::new(), not_admitted: false, refused: Vec::new() }))
+        Ok(Box::new(Joined { guest, unconfirmed: resend, received: 0, seen: 0, after, own: 0, mine: BTreeMap::new(), held: VecDeque::new(), recent: VecDeque::new(), waiting: Vec::new(), not_admitted: false, refused: Vec::new(), folds: 0, not_folded: None }))
     }
 
     /// This session could neither host its folder on a share nor join its host, for `why`: it
@@ -567,6 +601,22 @@ impl Session {
                 Event::Waiting { code: _, host, why } => self.refused.push(waiting_note(host.as_ref(), why)),
                 Event::HostKey(seen) => self.refused.push(waiting_note(Some(&seen), String::new())),
                 Event::Denied(why) => self.refused.push(why),
+                Event::Folded(result) => {
+                    joined.folds = joined.folds.saturating_sub(1);
+                    joined.not_folded = result.err().or(joined.not_folded.take());
+                    if joined.folds == 0 {
+                        self.save_refused = joined.not_folded.take();
+                        self.saved_beside = Some(self.save_refused.is_none());
+                    }
+                }
+                // The takeover would end the Save as in its midst: it comes once that is over, at the latest as the
+                // project leaves the folder ([`Session::leave_guest`]).
+                Event::Gone(why) if self.saving_to().is_some() => {
+                    changed |= self.replay_lines(&lines, &|op| joined.later(op)).changed();
+                    joined.waiting = std::iter::once(Event::Gone(why)).chain(events).collect();
+                    self.guest = Some(joined);
+                    return changed;
+                }
                 Event::Gone(_) => {
                     self.replay_lines(&lines, &|op| joined.later(op));
                     joined.waiting.extend(events);
@@ -645,7 +695,24 @@ impl Session {
     /// folder that does not say where it listens, the session writes nothing, keeps its
     /// transactions and tries again with the next [`Session::serve_clients`] (`tries`: how often it
     /// asks now); so it does on a share that fails ([`Unhosted`]).
-    pub(super) fn take_over_host(&mut self, mut joined: Joined, tries: usize) {
+    pub(super) fn take_over_host(&mut self, joined: Joined, tries: usize) {
+        let saving = joined.is_saving();
+        self.take_over(joined, tries);
+        if !saving || self.guest.as_ref().is_some_and(Joined::is_saving) {
+            return;
+        }
+        // The Save the old host did not answer.
+        if let Some(joined) = &mut self.guest {
+            joined.ask_fold();
+        } else if let Some(why) = self.unhosted.as_ref().map(Unhosted::why) {
+            (self.saved_beside, self.save_refused) = (Some(false), Some(why));
+        } else {
+            self.save_due = true;
+            self.start_save();
+        }
+    }
+
+    fn take_over(&mut self, mut joined: Joined, tries: usize) {
         joined.settle();
         let Some(manifest) = self.stored_at.clone() else { return };
         let Some(dir) = manifest.parent().map(Path::to_path_buf) else { return };
@@ -892,7 +959,7 @@ impl Session {
 
     /// Whether requests of other programs wait for the end of an edit ([`Session::serve_clients`]).
     pub fn has_requests(&self) -> bool {
-        !self.requests.is_empty() || self.guest.as_ref().is_some_and(|j| !j.waiting.is_empty())
+        !self.requests.is_empty() || !self.folds_asked.is_empty() || self.guest.as_ref().is_some_and(|j| !j.waiting.is_empty())
     }
 
     /// The requests to join that wait for this program's user ([`share::peer::Approvals`]);
@@ -982,7 +1049,7 @@ impl Session {
         }
         // The other program heard that a withdrawn request is not done.
         self.requests.retain(|r| !r.reply.withdrawn());
-        if self.requests.is_empty() || !can_commit || self.has_open_ops() {
+        if self.requests.is_empty() && self.folds_asked.is_empty() || !can_commit || self.has_open_ops() {
             return followed;
         }
         // Every edit of this program is committed (no op is open): this writes what the files lack before them.
@@ -998,7 +1065,10 @@ impl Session {
                 _ if self.host.as_ref().is_some_and(local::Host::lost) => None,
                 // Folded once the project has moved to its new folder.
                 local::Request::Fold if self.saving_to().is_some() => Some(local::Answer::Refused(tr("The project is being saved.").to_string())),
-                local::Request::Fold => Some(self.fold_for_client()),
+                local::Request::Fold => {
+                    self.folds_asked.push(FoldAsked { reply, since: None });
+                    continue;
+                }
                 local::Request::Apply(txn) => self.apply_for_client(txn, &author),
                 // Answered by the listener.
                 _ => Some(local::Answer::Refused(String::new())),
@@ -1009,6 +1079,9 @@ impl Session {
                 self.tell_answer(reply, answer);
             }
         }
+        let rev = self.history.rev;
+        self.answer_folds();
+        changed |= self.history.rev != rev;
         self.serving = false;
         if self.host.as_ref().is_some_and(local::Host::lost) {
             self.leave_lost_host(1);
@@ -1032,6 +1105,7 @@ impl Session {
     /// times for a new host that has not said where it is.
     fn leave_lost_host(&mut self, tries: usize) {
         self.requests.clear();
+        self.folds_asked.clear();
         // Written or refused by the fence of the lease: what the files lack is known then.
         let at = self.stored_at.clone();
         self.finish_fold();
@@ -1090,6 +1164,7 @@ impl Session {
             }
         }
         self.requests.clear();
+        self.folds_asked.clear();
         self.to_guests.finish();
         // The lease of a share went with the host (handed over, unless lost): nothing fences a
         // write from here, and what that fold left stays in the journal.
@@ -1118,6 +1193,8 @@ impl Session {
                 self.feed_journal();
             }
             let Some(mut joined) = self.guest.take() else { return };
+            // The host folds what it has, and a host after it does on closing.
+            joined.folds = 0;
             // A host of this program answers what was sent before it closes ([`local::Awaited`]).
             if joined.guest.is_in_process() {
                 return;
@@ -1283,12 +1360,46 @@ impl Session {
         }
     }
 
-    fn fold_for_client(&mut self) -> local::Answer {
-        self.fold_rest();
-        self.settle_foreign();
+    /// Answers the folds other programs asked for: each has one beside the window that started after it was asked for, so
+    /// that it holds what the program sent before. One that fails is told, not made again here. Files another program
+    /// changed are read in on this thread, as after every fold.
+    fn answer_folds(&mut self) {
+        self.take_folded();
+        if self.folds_asked.is_empty() || self.is_folding() {
+            return;
+        }
+        self.feed_journal();
+        if self.folds_asked.iter().all(|asked| asked.since.is_none()) && self.unfolded() && self.foreign.is_none() {
+            let writes = self.store_writes;
+            self.folds_asked.iter_mut().for_each(|asked| asked.since = Some(writes));
+            self.fold_beside();
+            if self.folding.is_some() {
+                return;
+            }
+        }
+        if self.foreign.is_some() {
+            self.fold_rest();
+            self.settle_foreign();
+        }
+        let started = self.folds_asked.iter().any(|asked| asked.since.is_some());
+        let (over, later) = std::mem::take(&mut self.folds_asked).into_iter().partition::<Vec<_>, _>(|asked| !started || asked.since.is_some());
+        self.folds_asked = later;
+        for asked in over {
+            let written = asked.since.is_some_and(|writes| self.store_writes > writes) && self.foreign.is_none();
+            let answer = self.folded_for_client(written);
+            self.tell_answer(asked.reply, answer);
+        }
+        if !self.folds_asked.is_empty() {
+            // Asked for while that fold was written.
+            self.answer_folds();
+        }
+    }
+
+    /// The answer to a fold: `written`, or nothing was to write.
+    fn folded_for_client(&self, written: bool) -> local::Answer {
         // A fold that waits for the user's answer about the file format wrote nothing.
-        if self.raise.held || self.discarded || self.unfolded() {
-            let why = self.save_error.clone().unwrap_or_else(|| tr("The changes could not be written to the files of the project").to_string());
+        if !written && (self.raise.held || self.discarded || self.unfolded()) {
+            let why = self.fold_error.clone().unwrap_or_else(|| tr("The changes could not be written to the files of the project").to_string());
             return local::Answer::Refused(why);
         }
         let Some(dir) = self.stored_at.as_deref().and_then(Path::parent) else { return local::Answer::Folded { seq: 0 } };

@@ -1558,6 +1558,14 @@ it runs at once on the calling thread; the command line and the servers do not u
   open (`Session::fold_now`) ends the edit first: they are only read in with nothing open. A Save asked for with an edit
   open (a value being typed, a drag) ends it the same way before the job starts: the files get what the window shows, and
   what the user goes on with is the next step.
+- **Save of a guest** (`Session::save_beside` of a session that follows a host) writes no file: it asks the host to fold,
+  after the steps sent to it before (`Guest::fold`, the request `Fold` of the protocol, so an older host answers it too),
+  and the status bar shows "Saving…" until the answer. An edit made meanwhile is sent after it and is no part of the
+  Save. The host's reason is told once when it could not write; it has the steps in its journal and tries again itself.
+  When the host goes first, the guest saves as the next host, or asks that one. Before, the guest wrote the whole project
+  over the files of its host and attached the folder anew.
+- **The fold a guest asks for** (`Session::answer_folds`) is written beside the window of the host too, and answered once
+  it is over. One asked for while a fold is written gets the next one, which has what the guest sent before.
 - **Save as a project folder** (`Session::save_as_beside`, `session/saving_as.rs`) is a job in the same place, so no fold is
   written while it runs. What the folder of before lacks is folded into it first, and files that fold kept because another
   program changed them are read in (`Session::settle_foreign`); if they cannot be read, the Save as fails and says why.
@@ -1577,6 +1585,9 @@ it runs at once on the calling thread; the command line and the servers do not u
   them. The project does not move while an edit is open, requests of other programs are answered or git changes the
   folder of before. A failure is told and changes nothing. No other window opens the new folder meanwhile
   (`Session::saving_to`), and Save waits for the move. A project without a folder gets its first one the same way.
+  A guest stays one until the move, so its host gets the edits made meanwhile; what other programs change meanwhile gets
+  into the new folder with the fold after the move. When the host goes during it, the guest takes its place only as it
+  leaves the folder, or once the Save as failed.
 - **Save as over a project folder** is the same job with another write (`Kind::Over`): the folder is saved over as one step
   of `store::fold`, its files compared in the job, and it keeps its project ID, so a crash leaves the one or the other
   project. It has a manifest at once: another program may open it before the session moves. What every program changes that
@@ -1596,8 +1607,9 @@ it runs at once on the calling thread; the command line and the servers do not u
   The job makes the comparison of `seen_file` with what the session knew at its start (`Known`) and hands back what it
   wrote. For a file another program changed the window asks in the next frame, and a close with Save waits for the answer;
   Overwrite is the same job again.
-- **The lock of the folder** (`fold::turn`) is taken by the jobs that write it, so the window waits for no other program
-  that writes. When a Save got no turn, or files kept changing under it, its reason is told and the window does not try
+- **The lock of the folder** (`fold::turn`) is taken by the jobs that write it, those of a host for its guests too, so
+  the window does not wait for another program that writes. It still may, up to 10 s, where it folds itself: with files another
+  program changed (`Session::settle_foreign`), before a job that rewrites the folder, and when the project is left. When a Save got no turn, or files kept changing under it, its reason is told and the window does not try
   itself (`Session::take_save_refused`); the changes stay in the journal and the next fold writes them.
 - **Save as of a branch** takes any of these ways. The branch is written as ever while the job runs, has every step made
   meanwhile, and is left when the project moves.
@@ -1645,9 +1657,9 @@ What still runs on the window's thread:
   (`Session::save_again_beside`). To move the rest, the read needs a job of its own that Save, Save as, the folds and what
   leaves the project wait for;
 - the second try of a Save whose job failed for another reason than the lock, or that met such files where the fold did not look;
-- for a guest's request, the check of the lease on a share before it is applied, and the fold a guest asks for;
-- Save and Save as of a session that follows a host as its guest: the whole project is compared with the files. To move it,
-  the job must not write while the session takes the host's place, or its host changes.
+- for a guest's request, the check of the lease on a share before its step is applied: the step must not be made without
+  it, so the request itself would have to wait for a job, and those after it, in their order;
+- a session that takes the place of a host that went: it reads the folder (`Session::take_over_files`).
 
 While the user works, the window is to wait for no write. Leaving the project and closing the window wait for the last one,
 so that nothing is lost: without a limit for a share that stops answering during a write.
