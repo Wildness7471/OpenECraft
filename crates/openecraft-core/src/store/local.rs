@@ -44,7 +44,7 @@ use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, Shutdown, SocketAddr, TcpListener, Tc
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU8, AtomicUsize, Ordering};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
-use std::collections::{BTreeMap, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::sync::{Arc, Condvar, Mutex, OnceLock};
 use std::thread::JoinHandle;
 use std::time::{Duration, SystemTime};
@@ -166,6 +166,11 @@ impl std::fmt::Debug for Announcement {
 /// The number of this program in the session files of its hosts, drawn once from the file
 /// system.
 static PROGRAM: OnceLock<u32> = OnceLock::new();
+
+/// The hosts of this program that run now, by the name of their key ([`wire::Secret::name`]): a guest
+/// knows by it a host that is a session of the same program, also on a computer that does not know
+/// its name ([`share::computer`]).
+static HOSTS: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
 
 pub(crate) fn program_number(fs: &dyn FileSystem) -> u32 {
     *PROGRAM.get_or_init(|| fs.nonce() as u32)
@@ -517,6 +522,7 @@ impl Host {
         let connections = Arc::new(AtomicUsize::new(0));
         let serving = Arc::clone(&connections);
         let thread = std::thread::Builder::new().name("local-host".into()).spawn(move || listen(&listener, &mode, &tx, &wake, &stopped, &shared, wait, &serving))?;
+        HOSTS.lock().unwrap_or_else(std::sync::PoisonError::into_inner).insert(key.clone());
         Ok(Host { incoming, port, wake_at, stop, thread: Some(thread), guard, published, key, connections, approvals })
     }
 
@@ -636,6 +642,7 @@ impl Host {
 
 impl Drop for Host {
     fn drop(&mut self) {
+        HOSTS.lock().unwrap_or_else(std::sync::PoisonError::into_inner).remove(&self.key);
         self.stop.store(true, Ordering::SeqCst);
         // Wakes the listener from its wait for a connection. One that cannot be woken (no socket
         // is left to this program, its queue of connections is full) is left to end at its next
@@ -1307,7 +1314,7 @@ impl Client {
         share::peer::device_key(&file.device)?;
         let device = share::peer::device().ok()?;
         let port = file.address.rsplit_once(':').and_then(|(_, port)| port.parse().ok())?;
-        // Of this program only on this computer (two windows): the host answers on its thread then.
+        // The number says nothing of a program of another computer.
         let pid = if share::same_computer(&file.computer, here) { file.pid } else { 0 };
         let host = Announcement { v: VERSION, port, key: String::new(), device: file.device.clone(), client: file.client, session: file.session.clone(), app: file.app.clone(), pid, computer: file.computer.clone() };
         Some(Client { host: Box::new(host), author: String::new(), via: Via::Share { address: file.address.clone(), secret, admission: admission.map(Box::new) }, admissions: None, peers: Peers::of(device) })
@@ -1323,6 +1330,11 @@ impl Client {
         match &self.via {
             Via::Local { secret, .. } | Via::Share { secret, .. } => secret.name(),
         }
+    }
+
+    /// Whether the host is a session of this program (two of its windows): it answers on its thread then.
+    pub(crate) fn is_of_this_program(&self) -> bool {
+        HOSTS.lock().unwrap_or_else(std::sync::PoisonError::into_inner).contains(&self.awaited_name())
     }
 
     fn ask(&self, request: Request) -> Result<Answer, Failed> {
