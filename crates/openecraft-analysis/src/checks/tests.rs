@@ -1844,7 +1844,7 @@ fn a_record_that_names_a_deleted_object_is_reported() {
 #[test]
 fn the_safety_checks_are_all_on_the_list_of_the_sign_offs() {
     use openecraft_core::signoff::{SAFETY_CHECKS, SAFETY_TRADE};
-    let source = include_str!("../checks.rs");
+    let source = include_str!("../checks.rs").replace("\r\n", "\n");
     let body = &source[source.find("pub fn builtin()").unwrap()..];
     let body = &body[..body.find("\n}\n").unwrap()];
     let checks = builtin();
