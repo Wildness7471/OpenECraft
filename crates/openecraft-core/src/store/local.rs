@@ -244,6 +244,58 @@ struct Published {
 
 type Shared = Arc<(Mutex<Published>, Condvar)>;
 
+/// Tells the guests of a host what is on the disk by now, from any thread ([`Host::teller`]).
+#[derive(Clone)]
+pub struct Teller {
+    published: Shared,
+    /// None on this computer: its host needs no lease.
+    lease: Option<share::Checker>,
+}
+
+impl Teller {
+    /// Gives the guests the transaction `txn` the journal holds under `seq`, on the disk
+    /// already. One that sets whole fields, whose values the journal does not hold, makes
+    /// them read the files again ([`Teller::reset`]).
+    pub fn publish(&self, seq: u64, txn: &Txn) {
+        if txn.ops.iter().any(|op| !matches!(op, Op::Typed(t) if !t.is_whole_objects())) {
+            return self.reset(seq);
+        }
+        self.change(|p| {
+            p.txns.push_back((seq, txn.clone()));
+            while p.txns.len() > KEPT {
+                if let Some((dropped, _)) = p.txns.pop_front() {
+                    p.floor = dropped;
+                }
+            }
+        });
+    }
+
+    /// The guests read the files again for what the host has up to `seq` (a change the
+    /// journal holds no values of, a line it could not take, a replay).
+    pub fn reset(&self, seq: u64) {
+        self.change(|p| {
+            p.epoch += 1;
+            p.floor = seq;
+            p.txns.clear();
+        });
+    }
+
+    fn change(&self, f: impl FnOnce(&mut Published)) {
+        let (lock, published) = &*self.published;
+        if let Ok(mut p) = lock.lock() {
+            f(&mut p);
+        }
+        published.notify_all();
+    }
+
+    /// Whether the host may confirm a transaction now, on the disk already: always on this
+    /// computer; on a share while it holds the lease ([`share::Hosting::confirm`]), so that a
+    /// host that woke after a takeover confirms nothing the new host does not replay.
+    pub fn confirm(&self) -> Result<(), LeaseError> {
+        self.lease.as_ref().map_or(Ok(()), share::Checker::confirm)
+    }
+}
+
 /// Answers [`Request::Since`] from what the host published, waiting up to `wait` for a transaction after `after`.
 fn since(shared: &Shared, after: u64, epoch: u64, wait: Duration) -> Answer {
     let (lock, published) = &**shared;
@@ -541,39 +593,23 @@ impl Host {
         self.incoming.try_iter().collect()
     }
 
-    /// Gives the guests the transaction `txn` the journal holds under `seq`, on the disk
-    /// already. One that sets whole fields, whose values the journal does not hold, makes
-    /// them read the files again ([`Host::reset`]).
+    /// Tells the guests of this host, also from a job.
+    pub fn teller(&self) -> Teller {
+        let lease = match &self.guard {
+            Guard::Lease(hosting) => Some(hosting.checker()),
+            Guard::Lock { .. } => None,
+        };
+        Teller { published: Arc::clone(&self.published), lease }
+    }
+
+    /// [`Teller::publish`].
     pub fn publish(&self, seq: u64, txn: &Txn) {
-        if txn.ops.iter().any(|op| !matches!(op, Op::Typed(t) if !t.is_whole_objects())) {
-            return self.reset(seq);
-        }
-        self.change(|p| {
-            p.txns.push_back((seq, txn.clone()));
-            while p.txns.len() > KEPT {
-                if let Some((dropped, _)) = p.txns.pop_front() {
-                    p.floor = dropped;
-                }
-            }
-        });
+        self.teller().publish(seq, txn);
     }
 
-    /// The guests read the files again for what the host has up to `seq` (a change the
-    /// journal holds no values of, a line it could not take, a replay).
+    /// [`Teller::reset`].
     pub fn reset(&self, seq: u64) {
-        self.change(|p| {
-            p.epoch += 1;
-            p.floor = seq;
-            p.txns.clear();
-        });
-    }
-
-    fn change(&self, f: impl FnOnce(&mut Published)) {
-        let (lock, published) = &*self.published;
-        if let Ok(mut p) = lock.lock() {
-            f(&mut p);
-        }
-        published.notify_all();
+        self.teller().reset(seq);
     }
 
     /// Whether a guest follows the host now: its transactions then reach the disk before it
@@ -613,14 +649,9 @@ impl Host {
         }
     }
 
-    /// Whether the host may confirm a transaction now, on the disk already: always on this
-    /// computer; on a share while it holds the lease ([`share::Hosting::confirm`]), so that a
-    /// host that woke after a takeover confirms nothing the new host does not replay.
+    /// [`Teller::confirm`].
     pub fn confirm(&self) -> Result<(), LeaseError> {
-        match &self.guard {
-            Guard::Lease(hosting) => hosting.confirm(),
-            Guard::Lock { .. } => Ok(()),
-        }
+        self.teller().confirm()
     }
 
     /// Whether another program took over the folder of this host on a share: it writes and

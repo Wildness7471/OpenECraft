@@ -391,6 +391,8 @@ pub struct Session {
     /// The host of the folder for the other programs on this computer that open it
     /// ([`local`]): their requests are answered by [`Session::serve_clients`].
     host: Option<openecraft_core::store::local::Host>,
+    /// What the guests of the host are still to hear, told beside the window.
+    to_guests: telling::Telling,
     /// Requests of other programs waiting for the end of an edit.
     requests: Vec<openecraft_core::store::local::Incoming>,
     /// The steps of this session a host on a share journaled lately (number of the line, of the
@@ -427,10 +429,20 @@ pub struct Session {
     save_due: bool,
     /// What came of the last one ([`Session::take_saved`]).
     saved_beside: Option<bool>,
-    /// A Save as another project folder was asked for and has yet to start ([`Session::save_as_beside`]).
+    /// Why it was not made ([`Session::take_save_refused`]).
+    save_refused: Option<String>,
+    /// How often it was started again.
+    save_tries: u32,
+    /// A Save as was asked for and has yet to start ([`Session::save_as_beside`]).
     save_as_due: Option<saving_as::Due>,
     /// What came of the last one ([`Session::take_saved_as`]).
     saved_as: Option<Result<String, String>>,
+    /// [`Session::saved_as_kept`].
+    saved_as_kept: usize,
+    /// [`Session::take_saved_note`].
+    saved_note: Option<String>,
+    /// [`Session::take_file_changed`].
+    file_changed: bool,
     naming: Option<saving_as::Naming>,
     /// How long a manifest another program holds is tried; none: as long as usual.
     save_as_patience: Option<std::time::Duration>,
@@ -907,6 +919,7 @@ impl Session {
             fold_times: FoldTimes::default(),
             fold_retry: None,
             host: None,
+            to_guests: telling::Telling::default(),
             requests: Vec::new(),
             own_lines: std::collections::VecDeque::new(),
             guest: None,
@@ -925,8 +938,13 @@ impl Session {
             folding: None,
             save_due: false,
             saved_beside: None,
+            save_refused: None,
+            save_tries: 0,
             save_as_due: None,
             saved_as: None,
+            saved_as_kept: 0,
+            saved_note: None,
+            file_changed: false,
             naming: None,
             save_as_patience: None,
             serving: false,
@@ -1207,18 +1225,6 @@ impl Session {
         }
     }
 
-    /// Takes over the files another program changed in the folder (`names`) from
-    /// the project read again, into the project and its undo and redo steps: undo
-    /// must not take back the changes of others. The result counts as saved.
-    pub fn take_over(&mut self, from: &Project, names: &std::collections::BTreeSet<String>, tracked: Tracked) {
-        let after = |p: &Project| openecraft_core::storage::take_over(p, from, names);
-        // The files do not tell who changed them.
-        self.rebase_over(&after, &after, Some(&|_| Some((openecraft_core::engine::UNKNOWN, Default::default()))));
-        self.tracked = Some(tracked);
-        self.page = self.page.min(self.prj.pages.len().saturating_sub(1));
-        self.mark_saved();
-    }
-
     /// Changes the project by `f` as a change the user did not make (the server of a shared project refused
     /// edits, or gave the id counter): into the project and its undo and redo steps (`History::rebase`,
     /// logged as one `Op::Rebase`), the route the server's newer states take. It is no undo step of its
@@ -1400,7 +1406,7 @@ impl Session {
         self.confirmed.clear();
         self.discarded = false;
         // A save beside the window was of the folder before.
-        (self.save_due, self.saved_beside) = (false, None);
+        (self.save_due, self.saved_beside, self.save_refused) = (false, None, None);
         self.own_lines.clear();
         self.replay_taken_over();
         self.unconfirmed = None;
@@ -4344,6 +4350,7 @@ fn first_schematic(prj: &Project) -> usize {
 
 mod folding;
 mod saving_as;
+mod telling;
 mod local;
 
 /// The author the revision lines of library items name: the identity the user set
@@ -4390,6 +4397,7 @@ pub mod branches;
 mod library_files;
 mod switching;
 pub use library_files::{LibraryFiles, LIBRARY_FILES};
+pub use saving_as::{Known, LastLook, WriteFile};
 
 #[cfg(any(test, feature = "test-support"))]
 mod test_support;

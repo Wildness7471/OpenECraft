@@ -868,7 +868,7 @@ fn a_structure_box_change_leaves_no_phantom_undo_step_behind() {
 
 #[test]
 fn files_of_another_program_are_taken_over_and_undo_keeps_them() {
-    use openecraft_core::store::{FolderStore, Loaded, Tracked};
+    use openecraft_core::store::{FolderStore, Tracked};
     let dir = std::env::temp_dir().join(format!("openecraft-session-foreign-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let index = dir.join("p.oecp");
@@ -888,10 +888,10 @@ fn files_of_another_program_are_taken_over_and_undo_keeps_them() {
     std::fs::write(dir.join(&name), &openecraft_core::storage::split(&theirs).unwrap()[&name]).unwrap();
     let saved = FolderStore::save_to(&index, &s.prj, &mut s.tracked).unwrap();
     assert_eq!((saved.changed, saved.foreign), (1, 1));
-    let names = s.tracked.as_ref().unwrap().foreign().clone();
-    let (Loaded { project: disk, .. }, read) = FolderStore::read(&index).unwrap();
-    s.take_over(&disk, &names, read);
-    assert!(s.prj == disk && !s.dirty());
+    s.mark_saved();
+    s.saved_with_kept(saved.foreign);
+    s.take_in_kept().unwrap();
+    assert!(!s.dirty());
     assert_eq!((s.prj.pages[0].description.as_str(), s.prj.pages[1].description.as_str()), ("Ours", "Theirs"));
     // Undo takes back our edit and leaves theirs; the project then differs from its files.
     assert!(s.history.can_undo());
