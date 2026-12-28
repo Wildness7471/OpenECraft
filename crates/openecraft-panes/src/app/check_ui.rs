@@ -8,7 +8,6 @@ use openecraft_i18n::{tr, tr_fmt};
 use super::pane_views::{self, PaneViews};
 use super::{counted, edit_copy, plugins_ui};
 use crate::session::Session;
-use openecraft_api::params::text;
 use openecraft_api::Plugins;
 use openecraft_core::checks;
 use openecraft_core::engine::{FieldValue, Op, TypedOp};
@@ -479,7 +478,6 @@ pub fn check_pane(session: &mut Session, plugins: &Plugins, st: &mut CheckUi, se
     let groups = st.shown(page);
     let prj = &session.prj;
     let on = commands_on(plugins);
-    let explanations: std::collections::HashMap<&str, &str> = plugins.checks().filter_map(|c| Some((c.name.as_str(), text(c.explanation.as_ref()?)))).collect();
     let fixes: std::collections::HashSet<&str> = issues.iter().filter_map(|i| i.fix.as_ref()).map(|f| f.command.as_str()).filter(|c| plugins.command(c).is_some()).collect();
     let headings = groups.len() > 1 || groups.first().is_some_and(|g| !g.0.is_empty());
     let mut action = None;
@@ -524,8 +522,11 @@ pub fn check_pane(session: &mut Session, plugins: &Plugins, st: &mut CheckUi, se
                     };
                     let how = if show.is_some() { tr("Click to show, right click for more") } else { tr("Right click for more") };
                     let accepted = acceptance_text(&prj.check_settings, issue).map(|t| format!("\n\n{t}")).unwrap_or_default();
-                    let explained = explanations.get(issue.check.as_str()).map(|t| format!("\n\n{t}")).unwrap_or_default();
-                    let r = r.on_hover_text(format!("{}{explained}{accepted}\n\n{}", issue.message(), how));
+                    // Looked up under the pointer only: the list may have thousands of rows.
+                    let r = r.on_hover_ui(|ui| {
+                        let explained = plugins.explanation(issue).map(|t| format!("\n\n{t}")).unwrap_or_default();
+                        ui.label(format!("{}{explained}{accepted}\n\n{}", issue.message(), how));
+                    });
                     if r.clicked() {
                         action = show;
                     }

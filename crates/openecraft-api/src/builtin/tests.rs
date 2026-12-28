@@ -879,6 +879,42 @@ fn every_built_in_check_explains_its_messages() {
     }
 }
 
+#[test]
+fn every_message_found_has_an_explanation_of_its_kind_or_its_check() {
+    use openecraft_core::issue::Issue;
+    let p = Plugins::new(Vec::<String>::new());
+    // The kinds are templates of messages, each under one explanation of its check.
+    for c in p.checks() {
+        let mut keys: Vec<&str> = c.kinds.iter().flat_map(|(keys, _)| keys.iter().copied()).collect();
+        let all = keys.len();
+        keys.sort_unstable();
+        keys.dedup();
+        assert_eq!(keys.len(), all, "{}: a kind of message with two explanations", c.name);
+        let unknown: Vec<&str> = keys.into_iter().filter(|k| openecraft_i18n::catalog_key(k).is_none()).collect();
+        assert!(unknown.is_empty(), "{}: no message reads {unknown:?}", c.name);
+        assert!(c.kinds.iter().all(|(_, text)| text.contains("Fix: ")), "{}", c.name);
+    }
+    let examples = openecraft_core::sample::EXAMPLES.iter().map(|e| (e.build)());
+    let projects = projects_with_a_quick_fix().into_iter().map(|(_, _, prj)| prj).chain(examples).chain([openecraft_core::model::Project::default()]);
+    let mut kinds: std::collections::BTreeMap<String, Issue> = std::collections::BTreeMap::new();
+    for prj in projects {
+        let an = openecraft_analysis::builtin_analysis(&prj);
+        for i in p.check(&prj, &an) {
+            kinds.entry(i.code()).or_insert(i);
+        }
+    }
+    assert!(kinds.len() > 20, "{}", kinds.len());
+    for (code, i) in &kinds {
+        assert!(p.explanation(i).is_some(), "{code} of {}: {}", i.check, i.message());
+    }
+    // A kind has its own text, another message of the check that of the check.
+    let general = |check: &str| p.checks().find(|c| c.name == check).and_then(|c| c.explanation.clone()).unwrap();
+    let twice = kinds.values().find(|i| i.check == "devices" && i.message().contains("main function placed")).unwrap();
+    assert_ne!(p.explanation(twice).unwrap(), general("devices"));
+    let plain = Issue { text: openecraft_core::issue::IssueText::Plain("Anything".into()), ..twice.clone() };
+    assert_eq!(p.explanation(&plain).unwrap(), general("devices"));
+}
+
 /// Projects with a message each quick fix of the built-in checks removes: what the case is, the check and the project.
 fn projects_with_a_quick_fix() -> Vec<(&'static str, &'static str, openecraft_core::model::Project)> {
     use openecraft_core::geom::p;
