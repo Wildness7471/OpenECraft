@@ -649,18 +649,31 @@ pub fn capture(prj: &Project, page_i: usize, items: Option<&BTreeSet<u64>>, name
     Ok(m)
 }
 
-/// The macro with parameters `name` the project keeps.
+/// The macro `name` the project keeps: one with parameters, or one a configuration can contain.
 pub fn kept<'a>(prj: &'a Project, name: &str) -> Option<&'a Macro> {
     prj.component_classes.iter().find(|m| m.name == name).map(|m| &**m)
 }
 
 /// Keeps the macro `m` in the project that uses it if it has parameters, in place of the one of its name.
 pub fn keep(prj: &mut Project, m: &Macro) {
-    if !m.is_class() {
-        return;
+    if m.is_class() {
+        put(prj, m);
     }
-    // As the library has it, whatever variant or representation type was asked for.
-    let m = Macro { wanted: String::new(), shown: String::new(), ..m.clone() };
+}
+
+/// The macro `m` as a project keeps it: whatever variant or representation type was asked for, and one without parameters with a key for
+/// each of its symbols.
+pub fn as_kept(m: &Macro) -> Macro {
+    let mut m = Macro { wanted: String::new(), shown: String::new(), ..m.clone() };
+    if !m.is_class() {
+        m.name_children();
+    }
+    m
+}
+
+/// Keeps the macro `m`, which has all its variants, in the project in place of the one of its name.
+pub(crate) fn put(prj: &mut Project, m: &Macro) {
+    let m = as_kept(m);
     match prj.component_classes.iter_mut().find(|k| k.name == m.name) {
         Some(k) if **k == m => {}
         Some(k) => *k = m.into(),

@@ -147,6 +147,7 @@ neueres aus einem anderen Projekt. Hat die Makrobibliothek eine andere Fassung e
 Makros, gilt der Kasten als in der Bibliothek geändert; der Mauszeiger auf diesem Text zeigt
 die Unterschiede, ebenso `update_macro` mit `dry_run` (`differences`), das nichts ändert. Die
 Aktualisierung übernimmt die neue Fassung in das Projekt.
+Das Projekt behält auch jedes Makro, das eine Konfiguration (unten) enthalten kann.
 
 Ein platzierter Makrokasten behält die angegebenen Werte, und `set_macro_values` ändert sie an
 Ort und Stelle, auch die Variante: Aus einer einfachen Steckdose wird eine dreifache mit USB,
@@ -201,8 +202,22 @@ andere. `show_component_tree` (`macro`, `name`, `values`) listet auf, was das Ma
 diesen Werten enthält: jede Komponente mit Pfad (`pump[2]`), Makro, Werten,
 Strukturkennzeichen und Zustand. Eine, deren Regel fehlschlägt, ist ein `error` mit dem
 Grund, und die anderen werden trotzdem aufgelöst; ein Makro mit mehr als 1.000 Komponenten
-wird abgelehnt. Der Baum wird bisher nur gezeigt: Einfügen fügt die eigene Zeichnung des
-Makros ohne die Komponenten ein.
+wird abgelehnt. Einfügen fügt die eigene Zeichnung des Makros ohne die Komponenten ein.
+
+Eine **Konfiguration** ist ein solches Makro mit seinen Werten, im Projekt gespeichert.
+`create_config_instance` (`name`, `macro`, `library`, `values`, `structure`, `section`) legt
+eine an und speichert jedes Makro, das sie enthalten kann, im Projekt, auch die, die ein
+anderer Wert wählen würde; so wird sie auch auf einem Rechner ohne die Makrobibliothek
+aufgelöst. `structure` gibt die Strukturkennzeichen um alle Komponenten an.
+`set_config_values` ändert Werte, Strukturkennzeichen und den Abschnitt; Werte werden wie
+beim Einfügen eines Makros geprüft. `pin_component` legt eine Komponente unabhängig von
+ihrer Regel fest: `on`, `off` (mit allem darunter) oder `detached` (die Seite gehört Ihnen).
+`list_config_instances` listet die Konfigurationen mit ihren Fehlern auf,
+`show_component_tree` mit `instance` zeigt eine vollständig, und `delete_config_instance`
+löscht sie. `update_macro` übernimmt eine neuere Fassung eines ihrer Makros in das Projekt.
+Die Prüfung der Projektdaten nennt ein fehlendes Makro, eine festgelegte Komponente, die es
+nicht mehr gibt, und eine Seite, deren Konfiguration nicht mehr existiert. Seiten werden aus
+einer Konfiguration noch nicht erzeugt.
 
 **EPLAN-Makros**: Eine Fenstermakrodatei (`.ema`, `.ems`), in der Symbolbibliothek geöffnet
 oder mit `import_ema` gelesen, ergibt ein Makro je Darstellungsart. Seine Varianten A, B, …

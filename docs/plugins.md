@@ -1306,8 +1306,18 @@ address where the macro has another one now). `set_symbol_inputs` refuses an inp
 with `key`, `macro`, `count`, `enable`, `values` and `structure`; `macro` then has to be the
 library with their macros, unless the project keeps them. `show_component_tree` resolves
 them for the given `values` and returns `components`, a list from the top with `path`,
-`macro`, `values`, `structure`, `page`, `state` (`on`, `off` or `error`) and `error`. It
+`macro`, `values`, `structure`, `page`, `state` (`on`, `off` or `error`), `error` and `pin`. It
 changes nothing.
+
+`create_config_instance` (`name`, `macro`: the name of a macro, `library`: the macro library that
+has it and those it contains, optional when the project keeps them, `values`, `structure`,
+`section`) makes a configuration. `set_config_values` (`instance`: name or id, `values`,
+`structure`, `section`) changes it; null takes a value back, those not named stay.
+`pin_component` (`instance`, `path`, `pin`: `on`, `off`, `detached` or `none`) decides for one
+component. These commands and `list_config_instances` answer with `id`, `name`, `macro`,
+`values`, `structure`, `section`, `pins`, `components` (how many are on) and `errors` (`path` and
+`error`); `show_component_tree` with `instance` in place of the macro gives the whole tree.
+`delete_config_instance` deletes the configuration. Each is one step.
 
 The `parallel_cable_cores` host feature confirms that physical connection consumers
 retain distinct authored parallel core routes. Importers must check the running

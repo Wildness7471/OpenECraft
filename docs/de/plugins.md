@@ -1386,7 +1386,17 @@ behalten, wo das Makro nun eine andere hat). `set_symbol_inputs` lehnt eine Eing
 dann die Bibliothek mit deren Makros sein, wenn das Projekt sie nicht behält.
 `show_component_tree` löst sie für die angegebenen `values` auf und gibt `components` zurück,
 eine Liste von oben mit `path`, `macro`, `values`, `structure`, `page`, `state` (`on`, `off`
-oder `error`) und `error`. Es ändert nichts.
+oder `error`), `error` und `pin`. Es ändert nichts.
+
+`create_config_instance` (`name`, `macro`: der Name eines Makros, `library`: die Makrobibliothek
+mit ihm und denen, die es enthält, nicht nötig, wenn das Projekt sie behält, `values`,
+`structure`, `section`) legt eine Konfiguration an. `set_config_values` (`instance`: Name oder
+Kennung, `values`, `structure`, `section`) ändert sie; null nimmt einen Wert zurück, nicht
+genannte bleiben. `pin_component` (`instance`, `path`, `pin`: `on`, `off`, `detached` oder `none`)
+entscheidet für eine Komponente. Diese Befehle und `list_config_instances` antworten mit `id`,
+`name`, `macro`, `values`, `structure`, `section`, `pins`, `components` (wie viele eingeschaltet
+sind) und `errors` (`path` und `error`); `show_component_tree` mit `instance` anstelle des Makros
+gibt den ganzen Baum. `delete_config_instance` löscht die Konfiguration. Jeder ist ein Schritt.
 
 Das Host-Merkmal `parallel_cable_cores` bestätigt, dass Verbraucher physischer
 Verbindungen getrennte gestaltete parallele Aderwege behalten. Importer müssen den

@@ -1728,9 +1728,9 @@ pub(super) fn input_text(value: &Value) -> Result<Option<String>, String> {
     }
 }
 
-/// The object `values`: numbers and booleans as text, null as none.
-fn given_values(a: &Args) -> Result<std::collections::BTreeMap<String, Option<String>>, String> {
-    a.value("values").and_then(Value::as_object).into_iter().flatten().map(|(name, value)| Ok((name.clone(), input_text(value)?))).collect()
+/// The object `param`: numbers and booleans as text, null as none.
+pub(super) fn given_values(a: &Args, param: &str) -> Result<std::collections::BTreeMap<String, Option<String>>, String> {
+    a.value(param).and_then(Value::as_object).into_iter().flatten().map(|(name, value)| Ok((name.clone(), input_text(value)?))).collect()
 }
 
 fn set_symbol_inputs(prj: &mut Project, a: &Args) -> Result<Value, String> {
@@ -1740,7 +1740,7 @@ fn set_symbol_inputs(prj: &mut Project, a: &Args) -> Result<Value, String> {
         return Err(crate::coded(crate::ErrorKind::Locked, tr_fmt!("Page {} is generated and cannot be edited", prj.pages[page].name)));
     }
     placement_ops::released(prj, [page])?;
-    let values: std::collections::BTreeMap<String, Option<String>> = given_values(a)?;
+    let values: std::collections::BTreeMap<String, Option<String>> = given_values(a, "values")?;
     if let Some((name, of)) = values.keys().find_map(|name| Some((name, macro_boxes::feeding(prj, page, id, name)?))) {
         return Err(tr_fmt!("Input {} is given by the macro {}. Change the values of the macro", name, of));
     }
@@ -1992,7 +1992,7 @@ fn set_macro_values(prj: &mut Project, a: &Args) -> Result<Value, String> {
         return Err(crate::coded(crate::ErrorKind::Locked, tr_fmt!("Page {} is generated and cannot be edited", prj.pages[page].name)));
     }
     placement_ops::released(prj, [page])?;
-    let done = macro_boxes::set_values(prj, page, id, &given_values(a)?)?;
+    let done = macro_boxes::set_values(prj, page, id, &given_values(a, "values")?)?;
     let b = prj.pages[page].macro_boxes.iter().find(|b| b.id == id).cloned().unwrap_or_default();
     let overwritten: Vec<Value> = done.overwritten.iter().map(|o| json!({ "id": (o.item != 0).then_some(o.item), "device": o.device, "property": o.property, "value": o.value })).collect();
     Ok(json!({
@@ -2004,7 +2004,8 @@ fn set_macro_values(prj: &mut Project, a: &Args) -> Result<Value, String> {
 fn update_macro(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let lib = MacroLibrary::from_json(a.req("macro"))?;
     let m = lib.pick(a.str("name"), "")?;
-    let differences = macros::kept(prj, &m.name).map(|kept| macro_diff(kept, &m)).unwrap_or_default();
+    let whole = lib.get(&m.name).map(macros::as_kept).unwrap_or_default();
+    let differences = macros::kept(prj, &m.name).map(|kept| macro_diff(kept, &whole)).unwrap_or_default();
     let name = m.name;
     let limits = openecraft_core::collab::held::read_only(prj);
     let (kept, left) = openecraft_core::collab::kept_boxes(prj, &lib, Some(&name), &[&limits]);

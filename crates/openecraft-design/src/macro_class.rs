@@ -3,7 +3,8 @@
 //! children through bindings and the inputs of its symbols by name, and have to be one of its
 //! combinations when it lists some, which also gives the part. [`MacroClassExt::placed`] makes the plain
 //! items of it. A macro without any of these is inserted as it always was. The macros a macro contains
-//! are in [`components`], the changes of single values in [`choice`].
+//! are in [`components`], the changes of single values in [`choice`], the configurations made
+//! of it in [`instances`].
 
 use crate::geom::P;
 use crate::macros::{fill, Macro, MacroExt, MacroVariant};
@@ -20,6 +21,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 pub mod choice;
 pub mod components;
+pub mod instances;
 
 /// The parameter, or the property of the macro, that chooses the drawing.
 pub const VARIANT: &str = "variant";

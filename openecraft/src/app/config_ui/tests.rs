@@ -30,6 +30,7 @@ fn configured() -> Session {
     prj.configuration = Configuration {
         options: vec![option("STARTER", &["DOL", "SD"], "DOL"), option("LINE", &[], "L3")],
         rules: vec![rule("Motor", "NAME=Conveyor {LINE}", "STARTER=DOL"), rule("Control", "", "")],
+        ..Default::default()
     };
     Session::new(prj, None)
 }

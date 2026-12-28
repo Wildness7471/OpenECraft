@@ -4,6 +4,7 @@
 
 use super::{result, Completed, MacroClassExt, Scope, PART};
 use crate::macros::{Macro, MacroKind};
+use crate::model::config::{ConfigInstance, Pin};
 use crate::model::macro_class::{Component, Parameter, ParameterKind, Values};
 use crate::model::structure::Aspect;
 use crate::symlib::inputs;
@@ -46,15 +47,26 @@ pub struct Node {
     /// Whether its macro is a page; one without only groups others.
     pub page: bool,
     pub state: State,
+    /// What the configuration decided for it.
+    pub pin: Option<Pin>,
 }
 
 /// The tree of the components of `root` with `values`, from the top and in the order of the lists. A component that
 /// fails is named with its reason, its neighbours are resolved; refused when there are more than [`MOST`].
 pub fn component_tree<'a>(find: Find<'_, 'a>, root: &'a Macro, values: &Values) -> Result<Vec<Node>, String> {
+    instance_tree(find, root, &ConfigInstance { values: values.clone(), ..Default::default() })
+}
+
+/// [`component_tree`] of `root` with the values, structure identifiers and pins of `i`.
+pub fn instance_tree<'a>(find: Find<'_, 'a>, root: &'a Macro, i: &ConfigInstance) -> Result<Vec<Node>, String> {
     let mut tree: Vec<Node> = Vec::new();
     // The macros around the component at hand.
     let mut above: Vec<&str> = Vec::new();
-    let mut open = vec![(0, Some(root), Node { macro_name: root.name.clone(), given: values.clone(), ..Default::default() })];
+    let pin = i.pins.get("").copied();
+    let off = pin == Some(Pin::Off);
+    let state = if off { State::Off } else { State::On };
+    let top = Node { macro_name: root.name.clone(), given: i.values.clone(), structure: i.structure.clone(), pin, state, ..Default::default() };
+    let mut open = vec![(0, (!off).then_some(root), top)];
     while let Some((depth, m, mut node)) = open.pop() {
         let Some(m) = m else {
             tree.push(node);
@@ -72,7 +84,7 @@ pub fn component_tree<'a>(find: Find<'_, 'a>, root: &'a Macro, values: &Values) 
                 above.push(&m.name);
                 // The macro itself is no component of its own.
                 let room = MOST - tree.len() - open.len();
-                let below = below(find, m, &node, room).ok_or_else(|| tr_fmt!("The macro {} has more than {} components with these values", root.name, MOST))?;
+                let below = below(find, m, &node, &i.pins, room).ok_or_else(|| tr_fmt!("The macro {} has more than {} components with these values", root.name, MOST))?;
                 open.extend(below.into_iter().rev().map(|(m, node)| (depth + 1, m, node)));
             }
             Err(e) => node.state = State::Failed(e),
@@ -83,7 +95,7 @@ pub fn component_tree<'a>(find: Find<'_, 'a>, root: &'a Macro, values: &Values) 
 }
 
 /// The components of `m`, resolved as `node`, with the macros of those that are on; `None` if there are more than `room`.
-fn below<'a>(find: Find<'_, 'a>, m: &Macro, node: &Node, room: usize) -> Option<Vec<(Option<&'a Macro>, Node)>> {
+fn below<'a>(find: Find<'_, 'a>, m: &Macro, node: &Node, pins: &BTreeMap<String, Pin>, room: usize) -> Option<Vec<(Option<&'a Macro>, Node)>> {
     let parameters = m.parameter_list();
     let mut out = Vec::new();
     for c in &m.components {
@@ -111,6 +123,7 @@ fn below<'a>(find: Find<'_, 'a>, m: &Macro, node: &Node, room: usize) -> Option<
         };
         for number in numbers {
             let mut node = child(number);
+            node.pin = pins.get(&node.path).copied();
             let found = resolve(find, c, &parameters, scope(Some(number.unwrap_or(1))), &mut node);
             out.push(match found {
                 Ok(m) => (m, node),
@@ -126,7 +139,10 @@ fn below<'a>(find: Find<'_, 'a>, m: &Macro, node: &Node, room: usize) -> Option<
 
 /// Fills in `node`, the component `c` with the number of `scope`, and finds its macro; none if it is switched off.
 fn resolve<'a>(find: Find<'_, 'a>, c: &Component, parameters: &[Parameter], mut scope: Scope, node: &mut Node) -> Result<Option<&'a Macro>, String> {
-    let on = c.enable.trim().is_empty() || result(&c.enable, &mut scope)?.truth();
+    let on = match node.pin {
+        Some(pin) => pin != Pin::Off,
+        None => c.enable.trim().is_empty() || result(&c.enable, &mut scope)?.truth(),
+    };
     let name = match choice(c, parameters) {
         Ok(None) => Ok(c.macro_name.clone()),
         Ok(Some(p)) => p.check(scope.values.values.get(&p.name).map_or("", String::as_str)),
@@ -210,6 +226,28 @@ pub fn problems(find: Find, m: &Macro) -> Vec<String> {
     out
 }
 
+/// The macros `root` can contain whatever its values, itself first and each once, and the names of those `find` does
+/// not have.
+pub fn reached<'a>(find: Find<'_, 'a>, root: &str) -> (Vec<&'a Macro>, Vec<String>) {
+    let (mut there, mut missing) = (Vec::new(), Vec::new());
+    let mut names = vec![root.to_string()];
+    let mut seen: std::collections::BTreeSet<String> = names.iter().cloned().collect();
+    let mut at = 0;
+    while let Some(name) = names.get(at).cloned() {
+        at += 1;
+        let Some(m) = find(&name) else {
+            missing.push(name);
+            continue;
+        };
+        there.push(m);
+        let parameters = m.parameter_list();
+        let chosen = m.parameters.iter().filter(|p| p.kind == ParameterKind::Macro).flat_map(|p| p.values.iter().map(|v| v.trim()));
+        let named = m.components.iter().filter_map(|c| candidates(c, &parameters).ok()).flatten();
+        names.extend(chosen.chain(named).filter(|name| seen.insert(name.to_string())).map(str::to_string));
+    }
+    (there, missing)
+}
+
 /// The parameter that chooses the macro of `c`; `None` if it names one.
 fn choice<'p>(c: &Component, parameters: &'p [Parameter]) -> Result<Option<&'p Parameter>, String> {
     let Some(name) = c.macro_name.trim().strip_prefix('{').and_then(|n| n.strip_suffix('}')) else { return Ok(None) };
@@ -239,7 +277,7 @@ fn whole(m: &Macro) -> Result<(), String> {
     }
 }
 
-fn known_aspect(key: &str) -> Result<(), String> {
+pub(super) fn known_aspect(key: &str) -> Result<(), String> {
     let keys = Aspect::ALL.map(|a| a.key());
     if keys.contains(&key) { Ok(()) } else { Err(tr_fmt!("{} is no structure identifier: {}", key, keys.join(", "))) }
 }

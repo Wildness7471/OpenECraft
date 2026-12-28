@@ -145,6 +145,7 @@ otro proyecto. Cuando la biblioteca de macros tiene otra versión de una macro a
 figura como cambiada en la biblioteca; el puntero sobre ese texto muestra las diferencias, igual
 que `update_macro` con `dry_run` (`differences`), que no cambia nada. La actualización pone la
 versión nueva en el proyecto.
+El proyecto conserva también cada macro que una configuración (abajo) puede contener.
 
 Una caja de macro colocada conserva los valores indicados, y `set_macro_values` los cambia en su
 sitio, también la variante: una toma simple pasa a ser triple con USB y conserva su designación,
@@ -196,9 +197,23 @@ rechaza macros y parámetros desconocidos, y una macro que se contiene a sí mis
 través de otras. `show_component_tree` (`macro`, `name`, `values`) lista lo que contiene la
 macro con esos valores: cada componente con su ruta (`pump[2]`), macro, valores,
 identificadores de estructura y estado. Uno cuya regla falla es un `error` con el motivo, y
-los demás se resuelven igualmente; una macro con más de 1000 componentes se rechaza. Por
-ahora el árbol solo se muestra: insertar la macro inserta su propio dibujo sin los
-componentes.
+los demás se resuelven igualmente; una macro con más de 1000 componentes se rechaza.
+Insertar la macro inserta su propio dibujo sin los componentes.
+
+Una **configuración** es una macro así con sus valores, guardada en el proyecto.
+`create_config_instance` (`name`, `macro`, `library`, `values`, `structure`, `section`) crea
+una y guarda en el proyecto cada macro que puede contener, también las que elegiría otro
+valor, de modo que se resuelve también en un ordenador sin la biblioteca de macros.
+`structure` da los identificadores de estructura alrededor de todos sus componentes.
+`set_config_values` cambia los valores, los identificadores de estructura y la sección; los
+valores se comprueban como al insertar una macro. `pin_component` decide para un componente,
+diga lo que diga su regla: `on`, `off` (con todo lo que hay debajo) o `detached` (su página
+es suya). `list_config_instances` lista las configuraciones con sus errores,
+`show_component_tree` con `instance` muestra una entera, y `delete_config_instance` la
+elimina. `update_macro` pone en el proyecto una versión más reciente de una de sus macros.
+La comprobación de los datos del proyecto nombra una macro que falta, un componente fijado
+que ya no existe y una página cuya configuración ya no existe. Todavía no se generan páginas
+a partir de una configuración.
 
 **Macros de EPLAN**: un archivo de macro de ventana (`.ema`, `.ems`) abierto en la biblioteca
 de símbolos, o leído con `import_ema`, da una macro por tipo de representación. Sus variantes

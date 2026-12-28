@@ -73,10 +73,49 @@ fn components_are_given_to_a_macro_and_shown_as_a_tree() {
     let shown = run("show_component_tree", json!({ "macro": whole.to_string(), "name": "Station", "values": { "pumps": 1 } })).unwrap();
     let list = shown["components"].as_array().unwrap();
     assert_eq!(list.iter().map(|c| c["path"].as_str().unwrap()).collect::<Vec<_>>(), ["", "pump[1]", "extra[1]"]);
-    assert_eq!(list[1], json!({ "path": "pump[1]", "macro": "Pump", "values": { "number": "1" }, "structure": { "function": "P1" }, "page": true, "state": "on", "error": null }));
+    assert_eq!(list[1], json!({ "path": "pump[1]", "macro": "Pump", "values": { "number": "1" }, "structure": { "function": "P1" }, "page": true, "state": "on", "error": null, "pin": null }));
     assert_eq!((&list[2]["macro"], &list[2]["values"]["number"]), (&json!("Heater"), &json!("7")));
     let failed = run("show_component_tree", json!({ "macro": whole.to_string(), "name": "Station", "values": { "extra": "Gone" } })).unwrap();
     assert_eq!((failed["components"].as_array().unwrap().len(), &failed["components"][0]["state"]), (1, &json!("error")));
     assert!(run("show_component_tree", json!({ "macro": whole.to_string(), "name": "Station", "values": { "colour": "red" } })).unwrap_err().contains("colour"));
     assert_eq!(crate::builtin::effect("show_component_tree"), crate::Effect::Read);
+}
+
+#[test]
+fn configurations_are_made_changed_pinned_and_deleted_in_one_step_each() {
+    use crate::builtin::step_testing::{read, refused, setup, step};
+    let (p, mut prj) = setup();
+    let page = |name: &str| json!({ "name": name, "kind": "Page", "clip": { "symbols": [{ "id": 1, "sym": "no_contact", "tag": "-K1" }], "texts": [{ "id": 1, "text": "{number}", "size": 2.5 }] } });
+    let station = json!({
+        "name": "Station",
+        "parameters": [{ "name": "pumps", "kind": "number", "default": "2" }],
+        "components": [{ "key": "pump", "macro": "Pump", "count": "pumps", "values": { "number": "index" } }]
+    });
+    let lib = json!({ "macros": [station, page("Pump")] }).to_string();
+    let section = openecraft_core::sections::add(&mut prj, 0, "Pumps");
+    let section = openecraft_core::sections::full_number(&prj, section);
+    let made = step(&p, &prj, "create_config_instance", json!({ "name": "North", "macro": "Station", "library": lib, "values": { "pumps": 3 }, "structure": { "function": "PU1" }, "section": section }), true, &[]);
+    let id = made.configuration.instances[0].id;
+    let list = |prj: &Project| read(&p, prj, "list_config_instances", json!({})).unwrap();
+    assert_eq!(list(&made), json!([{ "id": id, "name": "North", "macro": "Station", "values": { "pumps": "3" }, "structure": { "function": "PU1" }, "section": section, "pins": {}, "components": 3, "errors": [] }]));
+    // The keys the project gave the plain macro are no difference to the library.
+    let same = p.run(p.command("update_macro").unwrap(), &mut made.clone(), json!({ "macro": lib, "name": "Pump", "dry_run": true }).as_object().unwrap()).unwrap();
+    assert_eq!(same["differences"], json!([]));
+    // Without the library from here on.
+    let changed = step(&p, &made, "set_config_values", json!({ "instance": "North", "values": { "pumps": null }, "section": "" }), true, &[]);
+    assert_eq!((&list(&changed)[0]["components"], &list(&changed)[0]["section"], &list(&changed)[0]["structure"]["function"]), (&json!(2), &json!(""), &json!("PU1")));
+    let pinned = step(&p, &changed, "pin_component", json!({ "instance": id.to_string(), "path": "pump[2]", "pin": "off" }), true, &[]);
+    let tree = read(&p, &pinned, "show_component_tree", json!({ "instance": "North" })).unwrap();
+    assert_eq!(tree["components"][2], json!({ "path": "pump[2]", "macro": "Pump", "values": {}, "structure": { "function": "PU1" }, "page": false, "state": "off", "error": null, "pin": "off" }));
+    step(&p, &pinned, "pin_component", json!({ "instance": "North", "path": "pump[2]", "pin": "none" }), true, &[]);
+    let gone = step(&p, &pinned, "delete_config_instance", json!({ "instance": "North" }), true, &[]);
+    assert_eq!(list(&gone), json!([]));
+    assert!(refused(&p, &made, "set_config_values", json!({ "instance": "North", "values": { "colour": "red" } })).contains("colour"));
+    assert!(refused(&p, &made, "delete_config_instance", json!({ "instance": "South" })).contains("South"));
+    assert!(refused(&p, &made, "create_config_instance", json!({ "name": "South", "macro": "Gone" })).contains("Gone"));
+    // A merge can bring a second one of the name.
+    let mut two = made.clone();
+    two.configuration.instances.push(ConfigInstance { id: id + 1, ..made.configuration.instances[0].clone() });
+    assert!(refused(&p, &two, "delete_config_instance", json!({ "instance": "North" })).contains("North"));
+    step(&p, &two, "delete_config_instance", json!({ "instance": id.to_string() }), true, &[]);
 }

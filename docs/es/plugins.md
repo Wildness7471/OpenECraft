@@ -1385,7 +1385,17 @@ una macro.
 entonces la biblioteca con sus macros, salvo que el proyecto las conserve.
 `show_component_tree` los resuelve para los `values` indicados y devuelve `components`, una
 lista desde arriba con `path`, `macro`, `values`, `structure`, `page`, `state` (`on`, `off` o
-`error`) y `error`. No cambia nada.
+`error`), `error` y `pin`. No cambia nada.
+
+`create_config_instance` (`name`, `macro`: el nombre de una macro, `library`: la biblioteca de
+macros que la tiene con las que contiene, opcional cuando el proyecto las conserva, `values`,
+`structure`, `section`) crea una configuración. `set_config_values` (`instance`: nombre o
+identificador, `values`, `structure`, `section`) la cambia; null retira un valor, los no nombrados
+se conservan. `pin_component` (`instance`, `path`, `pin`: `on`, `off`, `detached` o `none`) decide
+para un componente. Estos comandos y `list_config_instances` responden con `id`, `name`, `macro`,
+`values`, `structure`, `section`, `pins`, `components` (cuántos están activos) y `errors` (`path` y
+`error`); `show_component_tree` con `instance` en lugar de la macro da el árbol entero.
+`delete_config_instance` elimina la configuración. Cada uno es un paso.
 
 La característica de anfitrión `parallel_cable_cores` confirma que los consumidores de
 conexiones físicas conservan los caminos distintos de núcleos paralelos dibujados. Los

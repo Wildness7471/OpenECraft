@@ -1,14 +1,16 @@
-//! Configurator commands: options, rules and what the rules generated.
+//! Configurator commands: options, rules and what the rules generated; configurations of macros with components.
 
-use crate::params::{optional, param, Args, Kind};
+use crate::params::{optional, param, param_values, Args, Kind};
 use crate::{Ctx, Info, Plugin, Registry};
-use super::drawing::input_text;
+use super::drawing::{given_values, input_text};
 use super::{add_ctx_commands, common, info, CtxSpec};
 use openecraft_core::config::{self, ConfigOption, Rule};
 use openecraft_core::macro_boxes::{live_items, MacroBox};
-use openecraft_core::macro_class::components::{component_tree, State};
+use openecraft_core::macro_class::components::{component_tree, Node, State};
+use openecraft_core::macro_class::instances;
 use openecraft_core::macro_class::MacroClassExt;
 use openecraft_core::macros::{self, MacroLibrary};
+use openecraft_core::model::config::{ConfigInstance, Pin};
 use openecraft_core::model::macro_class::Values;
 use openecraft_core::model::{Page, Project};
 use openecraft_i18n::{tr_const, tr_fmt};
@@ -54,11 +56,12 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "show_component_tree",
-        help: tr_const!("Shows the macros a macro contains with the given values (define_macro, components): each with its path, macro, values, structure identifiers, whether it is a page, its state (on, off or error) and the error; the project stays as it is"),
+        help: tr_const!("Shows the macros a macro contains with the given values (define_macro, components): each with its path, macro, values, structure identifiers, whether it is a page, its state (on, off or error), the error and its pin; the project stays as it is"),
         params: &[
-            param("macro", Kind::Str, tr_const!("Native macro JSON, or a macro library (JSON) with the macro given by name")),
+            optional("macro", Kind::Str, tr_const!("Native macro JSON, or a macro library (JSON) with the macro given by name")),
             optional("name", Kind::Str, tr_const!("Macro of the library (default: its only macro)")),
             optional("values", Kind::Object, tr_const!("Values of the macro's parameters and placeholders by name")),
+            optional("instance", Kind::Str, tr_const!("Name or id of a configuration, in place of macro, name and values")),
         ],
         run: |c, a| show_component_tree(c.project(), a),
     },
@@ -95,7 +98,68 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         params: &[param("number", Kind::Int, tr_const!("Rule number, from 1"))],
         run: delete_rule,
     },
+    CtxSpec {
+        name: "list_config_instances",
+        help: tr_const!("Lists the configurations of the project, macros with components and their values: id, name, macro, values, structure identifiers, section, pins, the number of components that are on, and the errors"),
+        params: &[],
+        run: |c, _| Ok(Value::Array(c.project().configuration.instances.iter().map(|i| instance_json(c.project(), i)).collect())),
+    },
+    CtxSpec {
+        name: "create_config_instance",
+        help: tr_const!("Creates a configuration from a macro with components and values; the project keeps every macro it can contain. Pages are not generated yet"),
+        params: &[
+            param("name", Kind::Str, tr_const!("Name of the configuration")),
+            param("macro", Kind::Str, tr_const!("Name of the macro")),
+            optional("library", Kind::Str, tr_const!("Macro library (JSON) with the macro and those it contains (default: the macros the project keeps)")),
+            optional("values", Kind::Object, tr_const!("Values of the macro's parameters and placeholders by name")),
+            optional("structure", Kind::Object, STRUCTURE),
+            optional("section", Kind::Str, SECTION),
+        ],
+        run: |c, a| c.edit(|p| create_config_instance(p, a)),
+    },
+    CtxSpec {
+        name: "set_config_values",
+        help: tr_const!("Changes values, structure identifiers and the section of a configuration; those not named stay"),
+        params: &[
+            param("instance", Kind::Str, INSTANCE),
+            optional("values", Kind::Object, tr_const!("Values by name; null takes one back")),
+            optional("structure", Kind::Object, STRUCTURE),
+            optional("section", Kind::Str, SECTION),
+        ],
+        run: |c, a| {
+            c.edit(|p| {
+                let id = instance_id(p, a)?;
+                set_given(p, id, a)
+            })
+        },
+    },
+    CtxSpec {
+        name: "pin_component",
+        help: tr_const!("Decides for one component of a configuration whether it is there, whatever its rule says"),
+        params: &[
+            param("instance", Kind::Str, INSTANCE),
+            param("path", Kind::Str, tr_const!("Path of the component (show_component_tree), e.g. pump[2]; empty: the macro itself")).no_file(),
+            param_values("pin", tr_const!("on, off (with everything below it), detached (its page is yours and is not generated) or none (its rule decides again)"), &["on", "off", "detached", "none"]),
+        ],
+        run: |c, a| c.edit(|p| pin_component(p, a)),
+    },
+    CtxSpec {
+        name: "delete_config_instance",
+        help: tr_const!("Deletes a configuration; the project goes on keeping its macros"),
+        params: &[param("instance", Kind::Str, INSTANCE)],
+        run: |c, a| {
+            c.edit(|p| {
+                let id = instance_id(p, a)?;
+                p.configuration.instances.retain(|i| i.id != id);
+                Ok(json!({ "deleted": id }))
+            })
+        },
+    },
 ];
+
+const INSTANCE: &str = tr_const!("Name or id of the configuration");
+const STRUCTURE: &str = tr_const!("Structure identifiers by aspect (assignment, function, installation, location, other, product); null takes one back");
+const SECTION: &str = tr_const!("Number of the section its pages come into (empty: none)");
 
 fn configuration(prj: &Project) -> Result<Value, String> {
     let cfg = &prj.configuration;
@@ -233,8 +297,72 @@ fn made_by(prj: &Project, a: &Args) -> Result<Value, String> {
     }
 }
 
+/// The configuration the parameter `instance` names; names can repeat after a merge.
+fn instance_id(prj: &Project, a: &Args) -> Result<u64, String> {
+    let key = a.req("instance").trim();
+    let list = &prj.configuration.instances;
+    let named: Vec<u64> = list.iter().filter(|i| i.name == key).map(|i| i.id).collect();
+    match named[..] {
+        [id] => Ok(id),
+        [] => list.iter().map(|i| i.id).find(|id| id.to_string() == key).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No configuration {}", key))),
+        _ => Err(tr_fmt!("Several configurations are named {}: give the id", key)),
+    }
+}
+
+fn instance_json(prj: &Project, i: &ConfigInstance) -> Value {
+    let section = openecraft_core::sections::get(prj, i.section).map(|s| openecraft_core::sections::full_number(prj, s.id)).unwrap_or_default();
+    let (on, errors) = match instances::tree(prj, i) {
+        Err(e) => (0, vec![json!({ "path": "", "error": e })]),
+        Ok(tree) => {
+            let failed = tree.iter().filter_map(|n| if let State::Failed(e) = &n.state { Some(json!({ "path": n.path, "error": e })) } else { None }).collect();
+            (tree.iter().filter(|n| n.state == State::On && !n.path.is_empty()).count(), failed)
+        }
+    };
+    json!({ "id": i.id, "name": i.name, "macro": i.macro_name, "values": i.values, "structure": i.structure, "section": section, "pins": i.pins, "components": on, "errors": errors })
+}
+
+fn create_config_instance(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let lib = match a.str("library").filter(|l| !l.trim().is_empty()) {
+        Some(text) => MacroLibrary::from_json(text)?,
+        None => MacroLibrary::default(),
+    };
+    let id = instances::create(prj, &lib, a.req("name"), a.req("macro"))?;
+    set_given(prj, id, a)
+}
+
+/// Gives the configuration `id` what the parameters `values`, `structure` and `section` say.
+fn set_given(prj: &mut Project, id: u64, a: &Args) -> Result<Value, String> {
+    let section = a.str("section").map(|number| common::section_id(prj, number)).transpose()?;
+    instances::set_values(prj, id, &given_values(a, "values")?, &given_values(a, "structure")?)?;
+    let i = prj.configuration.instances.iter_mut().find(|i| i.id == id);
+    let i = i.map(|i| {
+        i.section = section.unwrap_or(i.section);
+        i.clone()
+    });
+    Ok(instance_json(prj, &i.unwrap_or_default()))
+}
+
+fn pin_component(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let id = instance_id(prj, a)?;
+    let pin = match a.req("pin") {
+        "on" => Some(Pin::On),
+        "off" => Some(Pin::Off),
+        "detached" => Some(Pin::Detached),
+        _ => None,
+    };
+    instances::pin(prj, id, a.req("path").trim(), pin)?;
+    Ok(instance_json(prj, &prj.configuration.instance(id).cloned().unwrap_or_default()))
+}
+
 fn show_component_tree(prj: &Project, a: &Args) -> Result<Value, String> {
-    let lib = MacroLibrary::from_json(a.req("macro"))?;
+    if a.str("instance").is_some() {
+        if ["macro", "name", "values"].iter().any(|p| a.value(p).is_some()) {
+            return Err(openecraft_i18n::tr("Give either instance or macro, name and values").into());
+        }
+        let i = prj.configuration.instance(instance_id(prj, a)?).cloned().unwrap_or_default();
+        return Ok(tree_json(&i.macro_name, &instances::tree(prj, &i)?));
+    }
+    let lib = MacroLibrary::from_json(a.str("macro").ok_or_else(|| tr_fmt!("Missing parameter: {}", "macro"))?)?;
     let root = lib.get(&lib.pick(a.str("name"), "")?.name).cloned().unwrap_or_default();
     let mut values = Values::new();
     for (name, value) in a.value("values").and_then(Value::as_object).into_iter().flatten() {
@@ -244,7 +372,11 @@ fn show_component_tree(prj: &Project, a: &Args) -> Result<Value, String> {
         values.insert(name.clone(), input_text(value)?.unwrap_or_default());
     }
     let tree = component_tree(&|name| lib.get(name).or_else(|| macros::kept(prj, name)), &root, &values)?;
-    let shown = |n: &openecraft_core::macro_class::components::Node| {
+    Ok(tree_json(&root.name, &tree))
+}
+
+fn tree_json(name: &str, tree: &[Node]) -> Value {
+    let shown = |n: &Node| {
         let (state, error) = match &n.state {
             State::On => ("on", None),
             State::Off => ("off", None),
@@ -252,9 +384,9 @@ fn show_component_tree(prj: &Project, a: &Args) -> Result<Value, String> {
         };
         let mut values = n.given.clone();
         values.extend(n.completed.values.clone());
-        json!({ "path": n.path, "macro": n.macro_name, "values": values, "structure": n.structure, "page": n.page, "state": state, "error": error })
+        json!({ "path": n.path, "macro": n.macro_name, "values": values, "structure": n.structure, "page": n.page, "state": state, "error": error, "pin": n.pin })
     };
-    Ok(json!({ "macro": root.name, "components": tree.iter().map(shown).collect::<Vec<_>>() }))
+    json!({ "macro": name, "components": tree.iter().map(shown).collect::<Vec<_>>() })
 }
 
 #[cfg(test)]

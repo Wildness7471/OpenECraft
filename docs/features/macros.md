@@ -130,6 +130,7 @@ box back still work, and `sync_library` takes a newer one from another project. 
 the macro library has another version of such a macro, the box is *changed in the library*;
 resting the pointer on that text lists the differences, and so does `update_macro` with
 `dry_run` (`differences`), which changes nothing. The update puts the new version into the project.
+The project also keeps every macro a configuration (below) can contain.
 
 A placed macro box keeps the values that were given, and `set_macro_values` changes them in
 place, also the variant: a single socket outlet becomes a triple one with USB and keeps its
@@ -181,8 +182,22 @@ refuses unknown macros and parameters, and a macro that contains itself, also th
 others. `show_component_tree` (`macro`, `name`, `values`) lists what the macro contains with
 these values: each component with its path (`pump[2]`), macro, values, structure identifiers
 and state. One whose rule fails is an `error` with the reason, and the others are still
-resolved; a macro with more than 1,000 components is refused. The tree is only shown so far:
-inserting the macro inserts its own drawing without the components.
+resolved; a macro with more than 1,000 components is refused. Inserting the macro inserts its
+own drawing without the components.
+
+A **configuration** is such a macro with its values, kept in the project.
+`create_config_instance` (`name`, `macro`, `library`, `values`, `structure`, `section`)
+makes one and stores every macro it can contain in the project, also those another value
+would choose, so it is resolved on a computer without the macro library too. `structure`
+gives the structure identifiers around all its components. `set_config_values` changes
+values, structure identifiers and the section; values are checked as when a macro is
+inserted. `pin_component` decides for one component, whatever its rule says: `on`, `off`
+(with everything below it) or `detached` (its page is yours). `list_config_instances` lists
+the configurations with their errors, `show_component_tree` with `instance` shows one in
+full, and `delete_config_instance` deletes it. `update_macro` puts a newer version of one of
+their macros into the project. The check of the project data names a macro that is missing,
+a pinned component that is gone, and a page whose configuration no longer exists. Pages are
+not generated from a configuration yet.
 
 **EPLAN macros**: a window macro file (`.ema`, `.ems`) opened in the symbol library, or read
 with `import_ema`, gives one macro for each representation type. Its variants A, B, … are

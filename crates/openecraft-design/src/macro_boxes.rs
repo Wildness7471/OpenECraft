@@ -238,7 +238,7 @@ pub fn update_except(prj: &mut Project, lib: &MacroLibrary, name: Option<&str>, 
             res.held += 1;
             continue;
         }
-        if let Err(e) = update_box(prj, pi, &b, &m, &was, held) {
+        if let Err(e) = update_box(prj, lib, pi, &b, &m, &was, held) {
             if !res.refused.contains(&e) {
                 res.refused.push(e);
             }
@@ -254,11 +254,14 @@ pub fn update_except(prj: &mut Project, lib: &MacroLibrary, name: Option<&str>, 
     if held.contains(&PROJECT) {
         return res;
     }
+    let mut newer = BTreeSet::new();
     for m in lib.macros.iter().filter(|m| name.is_none_or(|n| m.name == n) && crate::macros::kept(prj, &m.name).is_some()).collect::<Vec<_>>() {
         if all(prj).iter().all(|(_, b)| b.name != m.name || state(prj, lib, b) == State::Current) {
             crate::macros::keep(prj, m);
+            newer.insert(m.name.as_str());
         }
     }
+    crate::macro_class::instances::follow(prj, lib, &newer);
     res
 }
 
@@ -271,16 +274,17 @@ pub fn in_place(prj: &Project, lib: &MacroLibrary, b: &MacroBox) -> bool {
 /// that refuses the values of the box.
 pub fn updated(prj: &Project, lib: &MacroLibrary, page: usize, b: &MacroBox) -> Option<Project> {
     let mut next = prj.clone();
-    update_box(&mut next, page, b, &library_macro(prj, lib, b)?, &prj.component_classes, &BTreeSet::new()).ok()?;
+    update_box(&mut next, lib, page, b, &library_macro(prj, lib, b)?, &prj.component_classes, &BTreeSet::new()).ok()?;
     Some(next)
 }
 
 /// Gives the box `b` on the page `pi` the content of its macro `m`; the pages `held` keep their symbols. `was`: the
 /// macros the project kept before the update. Nothing changes when the macro does not take the values of the box.
-fn update_box(prj: &mut Project, pi: usize, b: &MacroBox, m: &Macro, was: &[openecraft_parts::Shared<Macro>], held: &BTreeSet<u64>) -> Result<(), String> {
+fn update_box(prj: &mut Project, lib: &MacroLibrary, pi: usize, b: &MacroBox, m: &Macro, was: &[openecraft_parts::Shared<Macro>], held: &BTreeSet<u64>) -> Result<(), String> {
     if !m.is_class() {
         replace(prj, pi, b, m);
-        prj.component_classes.retain(|k| k.name != m.name);
+        // Unless it is that of the project itself, kept for a configuration, or the same one.
+        prj.component_classes.retain(|k| k.name != m.name || lib.get(&k.name).is_none_or(|l| crate::macros::as_kept(l) == **k));
         return Ok(());
     }
     // The macro the box was placed from, unless the project took a newer one since.

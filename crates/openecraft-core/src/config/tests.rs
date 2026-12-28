@@ -28,7 +28,7 @@ fn rule(m: &str, variant: &str, values: &str, condition: &str) -> Rule {
 
 #[test]
 fn conditions() {
-    let cfg = Configuration { options: vec![option("STARTER", &["DOL", "SD"], "SD"), option("LINE", &[], "2")], rules: vec![] };
+    let cfg = Configuration { options: vec![option("STARTER", &["DOL", "SD"], "SD"), option("LINE", &[], "2")], ..Default::default() };
     assert_eq!(cfg.holds(""), Ok(true));
     assert_eq!(cfg.holds("STARTER=SD"), Ok(true));
     assert_eq!(cfg.holds("STARTER=DOL"), Ok(false));
@@ -50,6 +50,7 @@ fn generation_follows_the_options_and_replaces_its_pages() {
             rule("Motor", "B", "NAME=Conveyor {LINE}", "STARTER=SD"),
             rule("Control", "", "", ""),
         ],
+        ..Default::default()
     };
     let g = generate(&mut prj, &lib).unwrap();
     assert_eq!((g.removed, g.pages.len()), (0, 2));
@@ -79,14 +80,14 @@ fn generation_follows_the_options_and_replaces_its_pages() {
 fn problems_stop_the_generation() {
     let lib = library();
     let mut prj = Project::new_default();
-    prj.configuration = Configuration { options: vec![option("STARTER", &["DOL", "SD"], "Y-D")], rules: vec![rule("Motor", "C", "", ""), rule("Pump", "", "", "X=1")] };
+    prj.configuration = Configuration { options: vec![option("STARTER", &["DOL", "SD"], "Y-D")], rules: vec![rule("Motor", "C", "", ""), rule("Pump", "", "", "X=1")], ..Default::default() };
     let p = problems(&prj.configuration, &lib);
     assert_eq!(p, vec!["Rule 1: Motor has no variant C", "Rule 2: no macro Pump", "Rule 2: Unknown option X", "Option STARTER: Y-D is not one of its choices"]);
     let before = prj.clone();
     assert!(generate(&mut prj, &lib).is_err());
     assert_eq!(prj, before);
     // Released generated pages are not thrown away.
-    prj.configuration = Configuration { options: vec![], rules: vec![rule("Control", "", "", "")] };
+    prj.configuration = Configuration { options: vec![], rules: vec![rule("Control", "", "", "")], ..Default::default() };
     generate(&mut prj, &lib).unwrap();
     prj.pages[1].locked = true;
     assert!(generate(&mut prj, &lib).unwrap_err().contains("released"));
@@ -94,7 +95,7 @@ fn problems_stop_the_generation() {
 
 #[test]
 fn a_doubled_equals_sign_is_a_syntax_error() {
-    let cfg = Configuration { options: vec![ConfigOption { name: "STARTER".into(), value: "DOL".into(), ..Default::default() }], rules: Vec::new() };
+    let cfg = Configuration { options: vec![ConfigOption { name: "STARTER".into(), value: "DOL".into(), ..Default::default() }], ..Default::default() };
     assert!(cfg.holds("STARTER == DOL").unwrap_err().contains("needs OPTION=value"));
     assert!(cfg.holds("STARTER=DOL").unwrap());
 }
@@ -102,7 +103,7 @@ fn a_doubled_equals_sign_is_a_syntax_error() {
 /// The start page, then the pages of a motor rule that reads LINE and of a control rule that reads nothing.
 fn two_rules(lib: &MacroLibrary) -> Project {
     let mut prj = Project::new_default();
-    prj.configuration = Configuration { options: vec![option("LINE", &[], "L1")], rules: vec![rule("Motor", "", "NAME=Pump {LINE}", ""), rule("Control", "", "", "")] };
+    prj.configuration = Configuration { options: vec![option("LINE", &[], "L1")], rules: vec![rule("Motor", "", "NAME=Pump {LINE}", ""), rule("Control", "", "", "")], ..Default::default() };
     let g = generate(&mut prj, lib).unwrap();
     assert_eq!((g.removed, g.kept, g.pages.len()), (0, 0, 2));
     prj

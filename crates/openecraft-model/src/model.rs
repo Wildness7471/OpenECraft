@@ -352,7 +352,8 @@ pub struct Project {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub collected_files: Vec<document::Document>,
     /// The macros with parameters the project uses (roadmap 2.49, library kind `component_class`), as the library they
-    /// were inserted from had them: a placed one can be updated without that library.
+    /// were inserted from had them: a placed one can be updated without that library. Also every macro a configuration
+    /// can contain ([`config::ConfigInstance`]), with parameters or not.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub component_classes: Vec<openecraft_parts::Shared<macros::Macro>>,
     /// The kinds of the records of plugins (roadmap 2.47), by their key `<plugin>.<name>`.
