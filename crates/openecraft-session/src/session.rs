@@ -1267,7 +1267,11 @@ impl Session {
         self.close_branch();
         self.on_branch = None;
         let from = self.drawings.take();
+        let away = self.stored.is_none();
         self.attach(from, None, Vec::new());
+        if away {
+            self.replay_left();
+        }
     }
 
     /// [`Session::attach_store`]; `from`: the folder the project was saved to before (none for a

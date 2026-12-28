@@ -21,8 +21,14 @@ use openecraft_core::store::{journal, journal_history, layout, local, replay, sh
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_jobs::Runner;
 use std::collections::{BTreeMap, VecDeque};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
+
+/// Whether the manifest `file` is in the folder of one of `manifests`, however their paths are written.
+fn in_one_folder(file: &Path, manifests: &[Option<PathBuf>]) -> bool {
+    let folder = |manifest: &Path| manifest.parent().map(|dir| std::fs::canonicalize(dir).unwrap_or_else(|_| dir.to_path_buf()));
+    layout::is_manifest(file) && manifests.iter().flatten().filter(|own| layout::is_manifest(own)).any(|own| folder(own) == folder(file))
+}
 
 /// The host a session follows ([`Session::follows_host`]).
 pub(crate) struct Joined {
@@ -407,12 +413,18 @@ impl Session {
     }
 
     /// Whether this session writes the project folder of the manifest `file`, as its host or
-    /// a guest, saves the project to it ([`Session::saving_to`]), or shows a branch of it (it goes back to the folder then). A front end opens such a folder in this session's window instead of in a
-    /// second session of the same program, which would follow this one as a guest.
+    /// a guest, saves the project to it ([`Session::saving_to`]), or shows a branch of it (it
+    /// goes back to the folder then). A front end opens such a folder in this session's window
+    /// instead of in a second session of the same program, which would follow this one as a guest.
     pub fn has_folder_of(&self, file: &Path) -> bool {
-        let folder = |manifest: &Path| manifest.parent().map(|dir| std::fs::canonicalize(dir).unwrap_or_else(|_| dir.to_path_buf()));
-        let own = [self.branches_manifest(), self.saving_to().map(Path::to_path_buf)];
-        layout::is_manifest(file) && own.iter().flatten().any(|own| folder(own) == folder(file))
+        in_one_folder(file, &[self.branches_manifest(), self.saving_to().map(Path::to_path_buf)])
+    }
+
+    /// Whether the project folder of the manifest `file` is that of this project, also while the session does not write it
+    /// ([`Session::has_folder_of`]): its files could not be read when the host left, or a drive was away and is back. A save
+    /// there replaces no other project: journal lines no fold wrote may be missing here and stay to be replayed.
+    pub fn is_own_folder(&self, file: &Path) -> bool {
+        self.has_folder_of(file) || in_one_folder(file, &[self.stored_at.clone(), self.file_name.as_ref().map(PathBuf::from)])
     }
 
     /// Whether this session follows another program that hosts its folder.
@@ -837,6 +849,32 @@ impl Session {
         if report.changed() {
             self.replay_notes.push(tr_fmt!("{} changes of the operation journal were not in the files yet: they were replayed", report.applied + report.merged));
         }
+    }
+
+    /// The session writes a folder it did not write before ([`Session::attach_store`]): one it could not read or reach
+    /// ([`Session::is_own_folder`]) may have lines of a program that ended. They are replayed as on opening; the next fold
+    /// would count them as written otherwise. A project replaced or a new folder has none.
+    pub(super) fn replay_left(&mut self) {
+        // Those of a share taken over are replayed ([`Session::replay_taken_over`]); a host has them for its guest.
+        if self.journal.is_none() || self.guest.is_some() || !self.replayed.is_empty() {
+            return;
+        }
+        let Some(dir) = self.stored_at.as_deref().and_then(Path::parent).map(Path::to_path_buf) else { return };
+        let Ok(pending) = replay::pending(&*self.file_system(), &dir) else { return };
+        if pending.is_empty() {
+            return;
+        }
+        let report = self.replay_pending(&pending);
+        self.unfolded_since = Some(0);
+        if report.changed() {
+            self.replay_notes.push(tr_fmt!("{} changes of the operation journal were not in the files yet: they were replayed", report.applied + report.merged));
+        }
+    }
+
+    /// The file name of the project when `path` is in its folder, however it is written (another case, a mapped drive).
+    pub fn own_name(&self, path: &Path) -> Option<&str> {
+        let own = self.file_name.as_deref()?;
+        in_one_folder(path, &[Some(own.into())]).then_some(own)
     }
 
     /// Wakes the front end when another program asks something (a repaint), so that

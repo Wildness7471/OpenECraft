@@ -1064,7 +1064,9 @@ impl Session {
                 if own && self.runs_again {
                     store = store.as_read();
                 }
-                let written = store.save_with(prj, Some(&mut self.writer));
+                // The journal lines another project left there are not replayed over this one.
+                let same = own || self.path.as_deref().is_some_and(|p| same_file(p, &path));
+                let written = if same { store.save_with(prj, Some(&mut self.writer)) } else { store.save_over(prj, Some(&mut self.writer)) };
                 if own && !written.as_ref().err().is_some_and(|e| says_nothing_is_written(e)) {
                     self.runs_again = false;
                 }

@@ -541,6 +541,11 @@ pub struct Saved {
 /// over gives its library revisions to `writer` (`store::history`), as a `save`. A project file another program changed
 /// since `seen` is written over only with `overwrite` ([`openecraft_core::seen_file::write`]).
 pub fn write_project(path: &str, prj: &Project, tracked: &mut Option<Tracked>, seen: &mut Option<SeenFile>, overwrite: bool, writer: Option<&mut Writer>) -> Result<Saved, String> {
+    write_project_at(path, prj, tracked, seen, overwrite, writer, false)
+}
+
+/// [`write_project`]; `replaces`: a project folder there has another project ([`ProjectFolderStore::replace_at`]).
+pub fn write_project_at(path: &str, prj: &Project, tracked: &mut Option<Tracked>, seen: &mut Option<SeenFile>, overwrite: bool, writer: Option<&mut Writer>, replaces: bool) -> Result<Saved, String> {
     if layout::is_manifest(Path::new(path)) {
         let file = Path::new(path);
         let mut writer = writer;
@@ -551,7 +556,8 @@ pub fn write_project(path: &str, prj: &Project, tracked: &mut Option<Tracked>, s
             w.command = "save".into();
         }
         // A manifest that is not there yet makes a project folder.
-        let saved = ProjectFolderStore::save_to(file, prj, writer)?;
+        let save = if replaces { ProjectFolderStore::replace_at } else { ProjectFolderStore::save_to };
+        let saved = save(file, prj, writer)?;
         Ok(Saved { foreign: saved.foreign, note: None })
     } else {
         write_file(path, prj, tracked, seen, overwrite, || Ok(()))

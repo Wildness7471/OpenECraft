@@ -628,6 +628,10 @@ impl App {
         if let Some(name) = self.session.branch_name().filter(|_| self.session.has_folder_of(std::path::Path::new(&path))) {
             return Err(tr_fmt!("The branch {} is written as you edit; go back to the project to save it", name));
         }
+        // The own folder written in another way is the own place: a Save.
+        if let Some(own) = self.session.own_name(std::path::Path::new(&path)) {
+            return Ok(own.to_string());
+        }
         self.session.retry_drawings();
         Ok(path)
     }
@@ -651,7 +655,8 @@ impl App {
         // Changes made while the place was picked may be written to the folder of before.
         self.session.finish_fold();
         let before = self.session.id_for_save(path);
-        let written = io::write_project(path, &self.session.prj, &mut self.session.tracked, &mut self.session.seen_file, overwrite, Some(&mut self.session.writer));
+        let replaces = !self.session.is_own_folder(std::path::Path::new(path));
+        let written = io::write_project_at(path, &self.session.prj, &mut self.session.tracked, &mut self.session.seen_file, overwrite, Some(&mut self.session.writer), replaces);
         if written.is_err() {
             self.session.take_project_id(before);
         }

@@ -946,6 +946,40 @@ fn taken_over_in_the_sleep(manifest: &Path) -> (Session, Session, String) {
     (first, third, session)
 }
 
+/// A share: the new host replays the lines at once, before anything is opened again.
+#[test]
+fn a_project_saved_over_one_whose_host_on_a_share_died_gets_none_of_its_steps() {
+    let (dir, manifest) = project_folder("share-replaced");
+    let mut first = open_on_share(&manifest);
+    first.edit(Origin::Editor, "rename", |p| p.pages[0].name = "Left".into());
+    let journal = first.journal.as_mut().unwrap();
+    journal.flush().unwrap();
+    journal.release_live();
+    // Its last heartbeat was long ago.
+    let sessions = manifest.with_file_name(local::SESSION_DIR);
+    for file in std::fs::read_dir(sessions).unwrap().flatten().map(|e| e.path()).filter(|p| p.is_file()) {
+        let Ok(mut lease) = serde_json::from_slice::<serde_json::Value>(&std::fs::read(&file).unwrap()) else { continue };
+        if lease.get("heartbeat").is_some() {
+            lease["heartbeat"] = 0.into();
+            std::fs::write(&file, lease.to_string()).unwrap();
+        }
+    }
+    let own = dir.join("own").join("own.oecproj");
+    ProjectFolder::create(own.parent().unwrap(), &demo_project()).unwrap();
+    let own = std::fs::read_dir(own.parent().unwrap()).unwrap().flatten().map(|e| e.path()).find(|p| layout::is_manifest(p)).unwrap();
+    let mut s = open_on_share_with(&own, after_the_lease);
+    s.set_runner(Some(openecraft_jobs::Runner::new(|work| drop(std::thread::spawn(work)), || {})));
+    s.edit(Origin::Editor, "rename", |p| p.pages[1].name = "Ours".into());
+    assert!(s.save_as_beside(manifest.to_str().unwrap()));
+    assert!(s.finish_save_as());
+    assert_eq!(s.take_saved_as(), Some(Ok(manifest.display().to_string())));
+    let names = |p: &Project| [p.pages[0].name.clone(), p.pages[1].name.clone()];
+    let ours = [demo_project().pages[0].name.clone(), "Ours".to_string()];
+    assert!(s.is_host() && names(&s.prj) == ours, "{:?}", names(&s.prj));
+    drop(s);
+    assert_eq!(names(&ProjectFolder::open(&manifest).unwrap().load().unwrap().project), ours);
+}
+
 #[test]
 fn a_host_on_a_share_that_lost_the_lease_and_closes_before_it_noticed_writes_nothing_and_sends_its_last_steps() {
     let (_dir, manifest) = project_folder("share-closed-late");

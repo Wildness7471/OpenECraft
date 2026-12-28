@@ -551,6 +551,26 @@ fn files_of_another_program_leave_the_consent_to_the_newest_format() {
 }
 
 #[test]
+fn a_project_saved_over_another_one_gets_no_step_of_its_journal() {
+    let file = demo_folder(&temp_dir("hosting-replaced"));
+    let mut dead = mcp_on(&file);
+    rename_in_run(&mut dead, "Left in the journal").unwrap();
+    dead.kill_host();
+    drop(dead);
+    assert_ne!(stored(&file).info.name, "Left in the journal");
+    let mut s = session();
+    let mut ours = openecraft_core::sample::demo_project();
+    ours.pages[0].name = "Ours".into();
+    s.replace(ours, None);
+    s.save(Some(file.to_str().unwrap())).unwrap();
+    drop(s);
+    let mut next = session();
+    next.open(file.to_str().unwrap()).unwrap();
+    let prj = next.project().unwrap();
+    assert_eq!((prj.info.name.as_str(), prj.pages[0].name.as_str()), (openecraft_core::sample::demo_project().info.name.as_str(), "Ours"));
+}
+
+#[test]
 fn a_folder_another_program_has_open_is_not_converted_in_place() {
     let file = demo_folder(&temp_dir("hosting-convert"));
     let mut other = mcp_on(&file);
