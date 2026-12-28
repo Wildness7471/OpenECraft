@@ -3913,6 +3913,7 @@ section {}	Abschnitt {}	section {}	sección {}
 shield clamp ({} mm away)	Schirmklemme ({} mm entfernt)	collier de blindage (à {} mm)	abrazadera de pantalla (a {} mm)
 silver	silber	argent	plata
 starts with	beginnt mit	commence par	empieza por
+strip {} mm	abisolieren {} mm	dénuder {} mm	pelar {} mm
 suction	Saug	aspiration	aspiración
 supply	Versorgung	alimentation	alimentación
 terminals {} – {}	Klemmen {} – {}	bornes {} – {}	bornas {} – {}

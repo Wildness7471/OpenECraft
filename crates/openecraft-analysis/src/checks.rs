@@ -1698,7 +1698,7 @@ fn check_harnesses(prj: &Project, an: &dyn Wired) -> Vec<Issue> {
             v.push(named(openecraft_core::issue!(Severity::Info, None, "Harness {} has no wires", h.tag), Some(h.id)));
         }
         use openecraft_core::harness::topology::Problem;
-        for p in openecraft_core::harness::topology::problems(prj, an, h) {
+        for p in openecraft_core::harness::topology::problems_in(prj, h, &an.harness_wires(prj, h), &an.harness_topology(prj, h)) {
             v.push(named(match p {
                 Problem::DuplicateId(id) => openecraft_core::issue!(Severity::Error, None, "Harness {}: the id {} is used more than once", h.tag, id),
                 Problem::UnknownNode(seg, node) => openecraft_core::issue!(Severity::Error, None, "Harness {}: segment {} ends at node {}, which does not exist", h.tag, seg, node),

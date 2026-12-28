@@ -236,8 +236,8 @@ fn reads(k: ReportKind) -> Option<(Vec<Area>, Arc<ReadsFn>)> {
                 Ok(openecraft_core::frame::with_column_offsets(&prj, || hose_list(&prj, rd.open())))
             }),
         )),
-        // The lengths come from the virtual wiring, those of a stored topology from the 3D routing.
-        ReportKind::HarnessData => Some((vec![Pages, Rest, Connections, Wiring, Routing, Ends], Arc::new(move |rd: &Reader| Ok(harness_data(&rd.view(&project), rd, rd.ends()))))),
+        // The lengths come from the virtual wiring or a stored topology.
+        ReportKind::HarnessData => Some((vec![Pages, Rest, Connections, Wiring, Ends], Arc::new(move |rd: &Reader| Ok(harness_data(&rd.view(&project), rd, rd.ends()))))),
         // Those that run from the formats of their definition.
         _ => None,
     }
@@ -1318,6 +1318,21 @@ fn revision_overview(prj: &Project) -> Table {
     t
 }
 
+/// The end treatment of the wire end `at` of the harness wire to `other`: the terminal and the stripping length set in
+/// the harness, each where it is not set as the panel wiring treats the end. Empty when neither is known.
+fn harness_end(prj: &Project, h: &openecraft_core::harness::Harness, ends: &openecraft_core::production::Ends, at: &(String, String), other: &(String, String), cross_section: &str) -> String {
+    use openecraft_core::harness::{end_of, joined};
+    let set = end_of(h, &at.0, &at.1);
+    let otherwise = ends.end(prj, &joined(at), &joined(other), cross_section);
+    let what = set.map(|e| e.terminal.clone()).filter(|t| !t.is_empty()).or_else(|| otherwise.map(|e| e.describe()));
+    let strip = set.map(|e| e.strip).filter(|s| *s > 0.0).or_else(|| otherwise.map(|e| e.strip)).map(|s| format!("{s:.0}"));
+    match (strip, what) {
+        (Some(strip), Some(what)) => tr_fmt!("strip {} mm, {}", strip, what),
+        (Some(strip), None) => tr_fmt!("strip {} mm", strip),
+        (None, what) => what.unwrap_or_default(),
+    }
+}
+
 /// Harness data: per harness its wires with lengths and end treatment, and a
 /// summary row (wires, connectors, total length, bundle diameter).
 fn harness_data(prj: &Project, an: &dyn openecraft_core::harness::Wired, ends: &openecraft_core::production::Ends) -> Table {
@@ -1332,18 +1347,11 @@ fn harness_data(prj: &Project, an: &dyn openecraft_core::harness::Wired, ends: &
         (tr_const!("End treatment"), 1.6),
     ]);
     for h in &prj.harnesses {
-        let ws = openecraft_core::harness::wires(prj, an, &h.tag);
-        for w in &ws {
-            let fmt_end = |e: &(String, String)| if e.1.is_empty() { e.0.clone() } else { format!("{}:{}", e.0, e.1) };
-            let end = [(&w.from, &w.to), (&w.to, &w.from)]
-                .map(|(at, other)| {
-                    ends.end(prj, &fmt_end(at), &fmt_end(other), &w.cross_section)
-                        .map(|e| tr_fmt!("strip {} mm, {}", format!("{:.0}", e.strip), e.describe()))
-                        .unwrap_or_default()
-                })
-                .join(" / ");
+        let ws = an.harness_wires(prj, h);
+        for w in ws.iter() {
+            let end = [(&w.from, &w.to), (&w.to, &w.from)].map(|(at, other)| harness_end(prj, h, ends, at, other, &w.cross_section)).join(" / ");
             let length = if w.length > 0.0 { format!("{:.0}{}", w.length, if w.routed { "" } else { " *" }) } else { "?".into() };
-            let fmt = |e: &(String, String)| if e.1.is_empty() { e.0.clone() } else { format!("{}:{}", e.0, e.1) };
+            let fmt = openecraft_core::harness::joined;
             t.push(vec![h.tag.clone(), w.number.clone(), fmt(&w.from), fmt(&w.to), w.color.clone(), w.cross_section.clone(), length, end], w.target);
         }
         let total: f32 = ws.iter().map(|w| w.length).sum();

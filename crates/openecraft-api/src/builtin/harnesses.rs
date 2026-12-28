@@ -7,7 +7,7 @@ use crate::params::{optional, param, Args, Kind, Param};
 use crate::{Ctx, Info, Plugin, Registry};
 use super::{add_ctx_commands, info, CtxSpec};
 use openecraft_core::harness::topology::{self, Problem};
-use openecraft_core::harness::{self, End, ExtraPart, Fixing, FixingKind, Harness, PartKind, Protection, ProtectionKind};
+use openecraft_core::harness::{self, End, ExtraPart, Fixing, FixingKind, Harness, PartKind, Protection, ProtectionKind, Wired};
 use openecraft_core::model::harness::{Node, Segment};
 use openecraft_core::model::Project;
 use openecraft_i18n::{tr, tr_const, tr_fmt};
@@ -151,8 +151,7 @@ fn list_harnesses(prj: &Project, _: &Args) -> Result<Value, String> {
         .harnesses
         .iter()
         .map(|h| {
-            let ws = harness::wires(prj, &an, &h.tag);
-            let t = topology::build(prj, &an, h, &ws);
+            let (ws, t) = (an.harness_wires(prj, h), an.harness_topology(prj, h));
             json!({
                 "tag": h.tag, "description": h.description, "part": h.part, "wires": ws.len(), "connectors": harness::connectors(&ws).len(),
                 "lines": prj.cables.iter().filter(|c| h.lines.contains(&c.id)).map(|c| c.tag.as_str()).collect::<Vec<_>>(),
@@ -187,8 +186,7 @@ fn harness_topology(prj: &Project, a: &Args) -> Result<Value, String> {
     let tag = a.req("harness").trim().to_string();
     let an = openecraft_analysis::checked_analysis(prj);
     let h = prj.harnesses.iter().find(|h| h.tag == tag).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No harness {}", tag)))?;
-    let ws = harness::wires(prj, &an, &tag);
-    let t = topology::build(prj, &an, h, &ws);
+    let (ws, t) = (an.harness_wires(prj, h), an.harness_topology(prj, h));
     let point = |q: [f32; 3]| json!([round(q[0]), round(q[1]), round(q[2])]);
     let nodes: Vec<Value> = t.nodes.iter().map(|n| json!({ "id": n.id, "position": point(n.pos), "connectors": n.connectors, "bend_radius_mm": round(n.bend_radius) })).collect();
     let segments: Vec<Value> = t
@@ -213,7 +211,7 @@ fn harness_topology(prj: &Project, a: &Args) -> Result<Value, String> {
             })
         })
         .collect();
-    let problems: Vec<Value> = topology::problems(prj, &an, h).iter().map(problem_json).collect();
+    let problems: Vec<Value> = topology::problems_in(prj, h, &ws, &t).iter().map(problem_json).collect();
     Ok(json!({ "harness": tag, "source": t.source.key(), "length_mm": round(t.length()), "nodes": nodes, "segments": segments, "routes": routes, "problems": problems }))
 }
 

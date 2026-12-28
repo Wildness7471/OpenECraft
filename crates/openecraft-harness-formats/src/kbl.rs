@@ -13,7 +13,7 @@
 use openecraft_core::production::FerruleCodeExt;
 use crate::analysis::Analysis;
 use crate::harness::topology;
-use crate::harness::{self, Harness, HarnessWire};
+use crate::harness::{self, Harness, HarnessWire, Wired};
 use crate::model::{natural_cmp, Project};
 use crate::parts::{FnKind, Part};
 use openecraft_parts::vec3::{cross, norm, V3};
@@ -296,9 +296,8 @@ struct WireEnd<'a> {
 /// The KBL container of one harness.
 #[allow(clippy::too_many_lines)]
 pub fn container(prj: &Project, an: &Analysis, h: &Harness) -> String {
-    let ws = harness::wires(prj, an, &h.tag);
+    let (ws, topo) = (an.harness_wires(prj, h), an.harness_topology(prj, h));
     let cons = harness::connectors(&ws);
-    let topo = topology::build(prj, an, h, &ws);
     let mut points = Points::default();
     let mut wires_cat = Catalog::new("GW");
     let mut housings = Catalog::new("CH");
@@ -317,7 +316,7 @@ pub fn container(prj: &Project, an: &Analysis, h: &Harness) -> String {
     // ------------------------------------------------------------ wires and cables
     let general_key = |w: &HarnessWire| format!("{} {}", w.cross_section, w.color).trim().to_string();
     let mut cables: Vec<&str> = Vec::new();
-    for w in &ws {
+    for w in ws.iter() {
         if w.cable.is_empty() {
             wires_cat.id(&general_key(w));
         } else if !cables.contains(&w.cable.as_str()) {

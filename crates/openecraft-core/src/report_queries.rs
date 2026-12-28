@@ -234,6 +234,11 @@ impl<'a> Reader<'a> {
         view
     }
 
+    /// The analysis, for its kept results; the caller names the areas they read ([`Reader::project`]).
+    pub(crate) fn analysis(&self) -> &'a Analysis {
+        self.an
+    }
+
     /// The netlist of the analysis.
     pub fn netlist(&self) -> &'a Netlist {
         self.read(Area::Netlist);

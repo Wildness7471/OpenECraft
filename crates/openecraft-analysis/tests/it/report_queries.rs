@@ -690,6 +690,47 @@ fn the_last_reports_that_read_everything_are_kept_by_what_they_do_not_read_and_f
     }
 }
 
+#[test]
+fn the_harness_data_shows_what_the_harness_sets_and_otherwise_what_the_panel_wiring_has() {
+    use openecraft_core::model::harness::End;
+    use openecraft_core::model::panel::{Termination, WireTermination};
+    let reports = builtin();
+    let mut prj = openecraft_core::sample::demo_project();
+    let mut cache = QueryDb::default();
+    let mut before = analysis(&prj, &mut cache, &reports).report(&prj, ReportKind::HarnessData).unwrap();
+    let row = before.rows.iter().position(|r| r[2].starts_with("-S1:")).unwrap();
+    let (at, to) = (before.rows[row][2].clone(), before.rows[row][3].clone());
+    let ring = |strip: &str| format!("strip {strip} mm, Ring terminal red / ");
+    let end = |terminal: &str, strip: f32| End { device: "-S1".into(), terminal: terminal.into(), strip, ..Default::default() };
+    // A termination chosen for this wire alone, and what the harness sets for its device, each value on its own.
+    let chosen = WireTermination { at: at.as_str().into(), to: to.as_str().into(), kind: Termination::Ring, sleeve: 0.0, cut: 0.0 };
+    prj.layout.terminations.retain(|t| !(t.at == chosen.at && t.to == chosen.to));
+    prj.layout.terminations.push(chosen);
+    let mut shown = |prj: &Project| {
+        let an = analysis(prj, &mut cache, &reports);
+        let after = an.report(prj, ReportKind::HarnessData).unwrap();
+        assert_ne!(before.rows, after.rows);
+        same_as_the_function(prj, &an, &reports, &[ReportKind::HarnessData], "the end treatment");
+        before = after;
+        before.rows[row][7].clone()
+    };
+    let text = shown(&prj);
+    let strip = text.strip_prefix("strip ").and_then(|t| t.split_once(' ')).unwrap().0.to_string();
+    assert!(text.starts_with(&ring(&strip)) && strip != "4", "{text}");
+    prj.harnesses[0].ends = vec![end("", 4.0)];
+    let text = shown(&prj);
+    assert!(text.starts_with(&ring("4")), "{text}");
+    prj.harnesses[0].ends = vec![end("RING-M4", 0.0)];
+    let text = shown(&prj);
+    assert!(text.starts_with(&format!("strip {strip} mm, RING-M4 / ")), "{text}");
+    prj.harnesses[0].ends = vec![end("RING-M4", 4.0)];
+    let text = shown(&prj);
+    assert!(text.starts_with("strip 4 mm, RING-M4 / "), "{text}");
+    // The other end follows the ferrules of the layout.
+    prj.layout.ferrules = !prj.layout.ferrules;
+    shown(&prj);
+}
+
 /// The demo with its cabinet and its motor placed in a plant, joined by a tray.
 fn with_a_plant() -> Project {
     use openecraft_core::model::field::{Node, Place, Segment, SegmentKind};
