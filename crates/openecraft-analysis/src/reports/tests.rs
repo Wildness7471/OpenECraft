@@ -595,7 +595,8 @@ fn board_overview_names_the_cables_leaving_the_board() {
         page: None,
     };
     let prj = Project::default();
-    assert_eq!(electrical_reports::outgoing_cables(&prj, &[], &Default::default(), "-F1", Some(&c)), ["-W1 NYM-J 3x1.5"]);
+    let turned = openecraft_core::sizing::fed_at_even(&prj, &openecraft_core::netlist::Netlist::build(&prj, true));
+    assert_eq!(electrical_reports::outgoing_cables(&prj, &[], &turned, "-F1", Some(&c)), ["-W1 NYM-J 3x1.5"]);
 }
 
 /// The devices below the residual current device they are fed from, and what a breaker

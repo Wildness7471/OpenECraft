@@ -8,6 +8,8 @@ mod assembly;
 mod bar_drawing;
 mod building_services;
 mod by_device;
+mod cable_loads;
+mod cable_table;
 mod check_queries;
 mod climate;
 mod cross_select_probe;

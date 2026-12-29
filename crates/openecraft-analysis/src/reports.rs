@@ -1450,20 +1450,28 @@ fn cable_sizing(prj: &Project, conns: &[Connection]) -> Table {
         (tr_const!("Voltage drop (V)"), 0.8),
         (tr_const!("Voltage drop (%)"), 0.8),
         (tr_const!("Current capacity (A)"), 0.9),
+        (tr_const!("Result"), 0.7),
+        (tr_const!("Missing data"), 1.6),
     ]);
+    let limit = openecraft_core::rules::limits(prj).voltage_drop;
     let num = |v: Option<f32>, digits: usize| v.map(|x| format!("{x:.digits$}")).unwrap_or_else(|| "–".into());
     for d in openecraft_core::sizing::cable_drops(prj, conns) {
+        // A cable without a load of a known current has nothing to compare.
+        let result = d.verdict(limit).map_or("–", |v| v.title()).to_string();
+        let missing = d.missing().iter().map(|t| t.text()).collect::<Vec<_>>().join("; ");
         t.push(
             vec![
                 d.cable,
                 format!("{:.1}", d.length),
                 d.cross_section,
-                d.load,
+                d.idle.map_or(d.load, |i| i.title().to_string()),
                 num(d.current, 1),
                 num(d.voltage, 0),
                 num(d.drop.map(|x| x.0), 2),
                 num(d.drop.map(|x| x.1), 2),
                 num(d.ampacity, 1),
+                result,
+                missing,
             ],
             None,
         );
