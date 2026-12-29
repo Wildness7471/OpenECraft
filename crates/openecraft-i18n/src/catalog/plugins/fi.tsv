@@ -2399,6 +2399,7 @@ The plugin program did not answer within {} s and was stopped	Laajennusohjelma e
 The plugin program failed: {}	Laajennusohjelma epäonnistui: {}
 The plugins could not be read	Laajennuksia ei voitu lukea
 The point cannot be moved there	Pistettä ei voi siirtää sinne
+The point is the active one of its safety channel pair	Piste on turvakanavaparinsa aktiivinen piste
 The points of its centre line in the floor plan of the room (x, z in mm), from the start to the exit; without: from the middle of the room to its door	Sen keskilinjan pisteet tilan pohjapiirroksessa (x, z mm:nä), alusta uloskäynnille; ilman: tilan keskeltä sen ovelle
 The potential continues through the poles (1 to 2, 3 to 4, N to N'): the wires after them take its colour and cross-section; without it as the function template has it	Potentiaali jatkuu napojen läpi (1 ja 2, 3 ja 4, N ja N'): niiden jälkeiset johdot saavat sen värin ja poikkipinta-alan; ilman arvoa kuten toimintomallissa
 The profile as JSON: name, exporter (list_exports), language, options (parameter names and values as text), charset (extra, replacement, unicode, max_len, no_leading_digit, collapse)	Profiili JSON-muodossa: name, exporter (list_exports), language, options (parametrien nimet ja arvot tekstinä), charset (extra, replacement, unicode, max_len, no_leading_digit, collapse)

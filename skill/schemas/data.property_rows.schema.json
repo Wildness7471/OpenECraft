@@ -8527,6 +8527,27 @@
           "description": "Macro: name",
           "title": "page.macro_name"
         },
+        "0.545": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "bool": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "bool"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "Active channel of a safety pair",
+          "title": "plc.active_channel"
+        },
         "0.76": {
           "anyOf": [
             {

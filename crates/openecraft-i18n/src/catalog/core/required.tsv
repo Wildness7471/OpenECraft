@@ -219,6 +219,7 @@ Accuracy	Genauigkeit	Précision	Precisión
 Accuracy class	Genauigkeitsklasse	Classe de précision	Clase de precisión
 Activate option {} first: it hides content of these pages	Aktivieren Sie zuerst die Option {}: Sie blendet Inhalt dieser Seiten aus	Activez d'abord l'option {} : elle masque du contenu de ces pages	Active primero la opción {}: oculta contenido de estas páginas
 Activate option {} in the target project first	Aktivieren Sie zuerst die Option {} im Zielprojekt	Activez d'abord l'option {} dans le projet cible	Active primero la opción {} en el proyecto de destino
+Active channel of a safety pair	Aktiver Kanal eines Sicherheitskanalpaars	Canal actif d'une paire de canaux de sécurité	Canal activo de un par de canales de seguridad
 Active representation types	Aktive Darstellungsarten	Types de représentation actifs	Tipos de representación activos
 Actuated by	Betätigt durch	Actionné par	Accionado por
 Actuation	Betätigung	Actionnement	Accionamiento
@@ -2713,6 +2714,8 @@ Safe torque off (STO)	Sicher abgeschaltetes Moment (STO)	Suppression sûre du co
 Safety	Sicherheit	Sécurité	Seguridad
 Safety and security	Sicherheit und Schutz	Sécurité et sûreté	Seguridad y protección
 Safety category	Sicherheitskategorie	Catégorie de sécurité	Categoría de seguridad
+Safety channel pair {} of card {} has no active point	Sicherheitskanalpaar {} der Karte {} hat keinen aktiven Anschlusspunkt	La paire de canaux de sécurité {} de la carte {} n'a aucun point actif	El par de canales de seguridad {} de la tarjeta {} no tiene ningún punto activo
+Safety channel pair {} of card {} has {} active points	Sicherheitskanalpaar {} der Karte {} hat {} aktive Anschlusspunkte	La paire de canaux de sécurité {} de la carte {} a {} points actifs	El par de canales de seguridad {} de la tarjeta {} tiene {} puntos activos
 Safety function {} has no subsystems	Sicherheitsfunktion {} hat keine Teilsysteme	La fonction de sécurité {} n'a pas de sous-systèmes	La función de seguridad {} no tiene subsistemas
 Safety function {} not verified: {}	Sicherheitsfunktion {} nicht nachgewiesen: {}	Fonction de sécurité {} non vérifiée : {}	Función de seguridad {} no verificada: {}
 Safety function {} reaches PL d by the simplified procedure, PL e is required; a PFHd calculated in detail (annex K, SISTEMA) may show e for {}: enter it at the parts of the devices	Sicherheitsfunktion {} erreicht nach dem vereinfachten Verfahren PL d, PL e ist gefordert; ein genau berechneter PFHd (Anhang K, SISTEMA) kann für {} e ergeben: bei den Artikeln der Betriebsmittel eintragen	La fonction de sécurité {} atteint PL d par la procédure simplifiée, PL e est requis ; un PFHd calculé en détail (annexe K, SISTEMA) peut donner e pour {} : l'indiquer aux articles des appareils	La función de seguridad {} alcanza PL d por el procedimiento simplificado, se requiere PL e; un PFHd calculado en detalle (anexo K, SISTEMA) puede dar e para {}: indíquelo en los artículos de los dispositivos

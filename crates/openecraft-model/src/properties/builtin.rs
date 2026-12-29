@@ -649,4 +649,6 @@ pub(super) const ROWS: &[Row] = &[
     // A macro project and the page macros it generates (roadmap 4.3; EPLAN's project type and property 11008).
     r("project.macro_project", tr_const!("Macro project"), Project, General, Bool, ""),
     r("page.macro_name", tr_const!("Macro: name"), Page, General, Text, ""),
+    // The point of a safety channel pair that is active (F10.2, E-10-020): one of the pair has it.
+    r("plc.active_channel", tr_const!("Active channel of a safety pair"), PlcPoint, Safety, Bool, ""),
 ];
