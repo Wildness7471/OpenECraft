@@ -111,6 +111,7 @@ pub enum Cmd {
     InsertMacro,
     SaveSelectionAsMacro,
     SavePageAsMacro,
+    GenerateMacros,
     LineTool,
     RectTool,
     CircleTool,
@@ -792,6 +793,8 @@ pub static ALL: &[Def] = &[
     d(C::InsertMacro, "insert_macro", tr_const!("Macro…"), I::Macro),
     d(C::SaveSelectionAsMacro, "save_selection_as_macro", tr_const!("Save selection as macro…"), I::Save),
     d(C::SavePageAsMacro, "save_page_as_macro", tr_const!("Save page as macro…"), I::Save),
+    d(C::GenerateMacros, "generate_macros", tr_const!("Generate macros"), I::Macro)
+        .tip(tr_const!("Generate macros: every macro box and page macro of the macro project into the macro library")),
     d(C::LineTool, "line_tool", tr_const!("Line"), I::Line),
     d(C::RectTool, "rectangle_tool", tr_const!("Rectangle"), I::Rect),
     d(C::CircleTool, "circle_tool", tr_const!("Circle"), I::Circle),

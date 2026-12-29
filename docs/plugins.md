@@ -1294,6 +1294,15 @@ macro's own items; a mounting layout or a segment refuses it. The answer's
 with a type added from items of a page (`ids`), panel items of a mounting layout or the
 planned devices of a `segment`, without changing the project.
 
+In a macro project (project property `project.macro_project` set to `true`),
+`define_macro_box` makes items of a drawing page (`ids`) a macro box with `name`,
+`variant` and `representation` (`multi_line` or `single_line`, default that of the page),
+and `generate_macros` returns the macros of the project without changing it: every box a
+window macro, every page with `page.macro_name` a page macro, boxes of one name its
+variants and representation types (`macros`, `files`, `library`). The order and the
+content are the same for the same project. The command line tool `generate_macro_files`
+writes the files into `folder`.
+
 A macro with parameters takes them in `values` too, as strings, numbers or booleans, and
 `preset` names one of its value sets. Values that no combination of the macro has fail
 before any edit, as do names it does not know. `define_macro` gives a macro its

@@ -1371,6 +1371,15 @@ oder ein Segment lehnt es ab. `representation` der Antwort nennt die platzierte 
 einer Seite (`ids`), Elementen eines Montageplans oder den geplanten Betriebsmitteln
 eines `segment` zurück, ohne das Projekt zu ändern.
 
+In einem Makroprojekt (Projekteigenschaft `project.macro_project` auf `true`) macht
+`define_macro_box` Elemente einer Zeichnungsseite (`ids`) zu einem Makrokasten mit
+`name`, `variant` und `representation` (`multi_line` oder `single_line`, Standard die der
+Seite), und `generate_macros` gibt die Makros des Projekts zurück, ohne es zu ändern:
+jeder Makrokasten ein Fenstermakro, jede Seite mit `page.macro_name` ein Seitenmakro,
+Makrokästen eines Namens seine Varianten und Darstellungsarten (`macros`, `files`,
+`library`). Reihenfolge und Inhalt sind für dasselbe Projekt gleich. Das
+Kommandozeilenwerkzeug `generate_macro_files` schreibt die Dateien in `folder`.
+
 Ein Makro mit Parametern nimmt auch sie in `values` an, als Zeichenketten, Zahlen oder
 Wahrheitswerte, und `preset` nennt einen seiner Wertesätze. Werte, die keine Kombination des
 Makros hat, schlagen vor jeder Bearbeitung fehl, ebenso Namen, die es nicht kennt.

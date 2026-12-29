@@ -1370,6 +1370,16 @@ respuesta nombra el tipo colocado. `set_macro_representation` devuelve la macro 
 tipo añadido a partir de elementos de una página (`ids`), elementos de una distribución
 de montaje o los equipos planificados de un `segment`, sin cambiar el proyecto.
 
+En un proyecto de macros (propiedad de proyecto `project.macro_project` a `true`),
+`define_macro_box` convierte elementos de una página de dibujo (`ids`) en una caja de
+macro con `name`, `variant` y `representation` (`multi_line` o `single_line`, por
+defecto el de la página), y `generate_macros` devuelve las macros del proyecto sin
+cambiarlo: cada caja una macro de ventana, cada página con `page.macro_name` una macro
+de página, las cajas de un mismo nombre sus variantes y tipos de representación
+(`macros`, `files`, `library`). El orden y el contenido son los mismos para el mismo
+proyecto. La herramienta de línea de comandos `generate_macro_files` escribe los
+archivos en `folder`.
+
 Una macro con parámetros los toma también en `values`, como cadenas, números o booleanos, y
 `preset` nombra uno de sus conjuntos de valores. Los valores que ninguna combinación de la
 macro tiene fallan antes de cualquier edición, igual que los nombres que no conoce.

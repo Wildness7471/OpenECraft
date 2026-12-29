@@ -1822,6 +1822,8 @@ Gather windows	Programmfenster einsammeln	Rassembler les fenêtres	Reunir las ve
 Gemini subscription (Gemini CLI)	Gemini-Abo (Gemini CLI)	Abonnement Gemini (Gemini CLI)	Suscripción de Gemini (Gemini CLI)
 General supply meter	Zähler Allgemeinstrom	Compteur des services généraux	Contador de servicios comunes
 Generate all	Alle erzeugen	Tout générer	Generar todo
+Generate macros	Makros erzeugen	Générer les macros	Generar macros
+Generate macros: every macro box and page macro of the macro project into the macro library	Makros erzeugen: jeden Makrokasten und jedes Seitenmakro des Makroprojekts in die Makrobibliothek	Générer les macros : chaque boîte de macro et chaque macro de page du projet de macros dans la bibliothèque de macros	Generar macros: cada caja de macro y cada macro de página del proyecto de macros en la biblioteca de macros
 Generate pages	Seiten erzeugen	Générer les pages	Generar páginas
 Generate pages from macros by options and rules	Seiten aus Makros nach Optionen und Regeln erzeugen	Générer des pages à partir de macros selon des options et des règles	Generar páginas a partir de macros según opciones y reglas
 Generate report pages per strip, plug, cable or device	Auswertungsseiten je Leiste, Stecker, Kabel oder Gerät erzeugen	Générer des pages de rapport par bornier, connecteur, câble ou appareil	Generar páginas de informe por regleta, conector, cable o equipo
@@ -5741,6 +5743,7 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {} m: {} m east, {} m north, {}° from north	{} m: {} m nach Osten, {} m nach Norden, {}° von Norden	{} m : {} m vers l'est, {} m vers le nord, {}° depuis le nord	{} m: {} m al este, {} m al norte, {}° desde el norte
 {} machine translations into {} to review	{} maschinelle Übersetzungen ins {} zu prüfen	{} traductions automatiques en {} à vérifier	{} traducciones automáticas al {} por revisar
 {} macro boxes updated	{} Makrokästen aktualisiert	{} boîtes de macro mises à jour	{} cajas de macro actualizadas
+{} macros generated into the library	{} Makros in die Bibliothek erzeugt	{} macros générées dans la bibliothèque	{} macros generadas en la biblioteca
 {} markers	{} Markierer	{} repères	{} marcadores
 {} meter places	{} Zählerplätze	{} emplacements de compteur	{} puestos de contador
 {} meter places, {} cabinets	{} Zählerplätze, {} Schränke	{} emplacements de compteur, {} armoires	{} puestos de contador, {} armarios
