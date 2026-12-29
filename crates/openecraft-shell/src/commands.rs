@@ -263,6 +263,7 @@ pub enum Cmd {
     FieldWiring,
     Buildings,
     Revisions,
+    History,
     Compare,
     ChangeRequests,
     Branches,
@@ -1016,6 +1017,9 @@ pub static ALL: &[Def] = &[
         .tool(ToolPane::FieldWiring)
         .tip(tr_const!("Plant layout, route network, field cable planning, equipotential bonding and cable accessories")),
     d(C::Revisions, "revisions", tr_const!("Revisions"), I::Clock).tool(ToolPane::Revisions).tip(tr_const!("Revisions, approval and release")),
+    d(C::History, "history", tr_const!("Change history"), I::Clock)
+        .tool(ToolPane::History)
+        .tip(tr_const!("Who changed what and when: the history of the project folder by author, object, page and revision")),
     d(C::Compare, "compare", tr_const!("Compare and checkpoints"), I::Compare)
         .tool(ToolPane::Compare)
         .tip(tr_const!("Compare with a revision, a checkpoint or another project file and take differences over")),
