@@ -1129,6 +1129,17 @@ done before it is, a bad text merge, or a project copied while it is open. Again
   discards (they wait for the newest file format, or a fold failed) leave the journal when the project is closed or
   replaced (`Session::discard_unfolded`, `journal::discard`): the lines of the session and those this client replayed,
   never those of another client, nor the steps of other programs the session had confirmed (PR 5).
+  Which steps may still go in: changes made again on files another program changed (a fold that kept foreign files, a
+  replay on open or at a takeover, a merge of git) are judged step by step by the project as it is then
+  (`store::redo`): released pages (`model::released::changed`), protection, sections held by branches, rights, and for
+  the step of a program the sign-off rules (`signoff::gate`, given to the store, which lies below). A step that may not go in is left out whole, and so is one that builds on
+  it. That of a person becomes a conflict with its reason (`engine::replay::LeftOut`), that of a program is refused and
+  named. A guest whose confirmed step is left out hears it with the answer that makes it read the files again
+  (`Answer::Gap`, `left_out`; a program before it reads the answer without the field). The conflicts not decided are
+  in `journal/undecided.json` (`store::undecided`), written before the fold that counts their lines as done and
+  rewritten when they are decided; the lines `undecided_conflicts` earlier versions left in the journal are read as
+  conflicts and never applied. A version before the file ignores it. An undo or redo never changes a page that is
+  released before and after it (`History::undo`).
   Built (3.26 PR 4): before a fold or a replay drops a segment of `journal/`, its lines go to the history
   (`store::journal_history::keep`), `history/<client>/<date>-<session>.jsonl`, by the client, session and day (UTC) of
   each line, in the order of their numbers; a line at or below the highest number of its segment is there already
