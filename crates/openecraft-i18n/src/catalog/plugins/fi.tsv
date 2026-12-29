@@ -2426,6 +2426,7 @@ The replacement table {} is used by the format of {}: after this change no stand
 The report definition {} is used by {}: after this change no standard of the project would have it	Raporttimääritystä {} käyttävät {}: tämän muutoksen jälkeen millään projektin standardilla ei olisi sitä
 The report has no column {}	Raportissa ei ole saraketta {}
 The report scheme {} is used by {}: after this change no standard of the project would have it	Raporttimallia {} käyttävät {}: tämän muutoksen jälkeen millään projektin standardilla ei olisi sitä
+The report {} has no column with device tags	Raportissa {} ei ole laitetunnusten saraketta
 The report {} has no graphical form	Raportilla {} ei ole graafista muotoa
 The report's tree (e.g. the devices below the residual current device they are fed from) instead of a plain table	Raportin puurakenne (esim. laitteet niitä syöttävän vikavirtasuojan alla) tavallisen taulukon sijaan
 The results are an object of fields and values	Tulokset ovat kenttien ja arvojen objekti

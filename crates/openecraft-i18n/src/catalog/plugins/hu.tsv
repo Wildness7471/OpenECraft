@@ -1520,6 +1520,7 @@ The regions that contain a point or a symbol, innermost first, and the structure
 The replacement table {} is used by the format of {}: after this change no standard of the project would have it	A(z) {} helyettesítési táblázatot ezek formátuma használja: {}. A módosítás után a projekt egyik szabványában sem lenne meg
 The report definition {} is used by {}: after this change no standard of the project would have it	A(z) {} kimutatásdefiníciót ezek használják: {}. A módosítás után a projekt egyik szabványában sem lenne meg
 The report scheme {} is used by {}: after this change no standard of the project would have it	A(z) {} kimutatássémát ezek használják: {}. A módosítás után a projekt egyik szabványában sem lenne meg
+The report {} has no column with device tags	A(z) {} jelentésnek nincs készülékazonosítókat tartalmazó oszlopa
 The rotation must be 0, 90, 180 or 270	Az elforgatás csak 0, 90, 180 vagy 270 lehet
 The scheme names columns the report does not have: {}	A séma olyan oszlopokat nevez meg, amelyek nincsenek a kimutatásban: {}
 The segments in their order: objects with a key (a segment points is compared with the connection points of the item), a name shown for it (default: that of the shipped segment of the key) and the step of new numbers (default 1)	A szegmensek sorrendben: objektumok key kulccsal (a points szegmenst az elem csatlakozási pontjaival veti össze), megjelenített name névvel (alapértelmezés: az adott kulcsú szállított szegmensé) és az új számok step lépésközével (alapértelmezés: 1)

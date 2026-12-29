@@ -1521,6 +1521,7 @@ The regions that contain a point or a symbol, innermost first, and the structure
 The replacement table {} is used by the format of {}: after this change no standard of the project would have it	La tabella di sostituzione {} è usata dal formato di {}: dopo questa modifica nessuna norma del progetto la avrebbe
 The report definition {} is used by {}: after this change no standard of the project would have it	La definizione di report {} è usata da {}: dopo questa modifica nessuna norma del progetto la avrebbe
 The report scheme {} is used by {}: after this change no standard of the project would have it	Lo schema di report {} è usato da {}: dopo questa modifica nessuna norma del progetto lo avrebbe
+The report {} has no column with device tags	Il report {} non ha colonne con sigle dei dispositivi
 The rotation must be 0, 90, 180 or 270	La rotazione deve essere 0, 90, 180 o 270
 The scheme names columns the report does not have: {}	Lo schema indica colonne che il report non ha: {}
 The segments in their order: objects with a key (a segment points is compared with the connection points of the item), a name shown for it (default: that of the shipped segment of the key) and the step of new numbers (default 1)	I segmenti nel loro ordine: oggetti con una chiave key (un segmento points è confrontato con i punti di connessione dell'elemento), un nome mostrato name (predefinito: quello del segmento fornito con la chiave) e il passo step dei nuovi numeri (predefinito 1)

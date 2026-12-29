@@ -1520,6 +1520,7 @@ The regions that contain a point or a symbol, innermost first, and the structure
 The replacement table {} is used by the format of {}: after this change no standard of the project would have it	Tabelul de înlocuire {} este folosit de formatul pentru {}: după această modificare niciun standard al proiectului nu l-ar mai avea
 The report definition {} is used by {}: after this change no standard of the project would have it	Definiția de raport {} este folosită de {}: după această modificare niciun standard al proiectului nu ar mai avea-o
 The report scheme {} is used by {}: after this change no standard of the project would have it	Schema de raport {} este folosită de {}: după această modificare niciun standard al proiectului nu ar mai avea-o
+The report {} has no column with device tags	Raportul {} nu are nicio coloană cu identificatori de dispozitiv
 The rotation must be 0, 90, 180 or 270	Rotația trebuie să fie 0, 90, 180 sau 270
 The scheme names columns the report does not have: {}	Schema numește coloane pe care raportul nu le are: {}
 The segments in their order: objects with a key (a segment points is compared with the connection points of the item), a name shown for it (default: that of the shipped segment of the key) and the step of new numbers (default 1)	Segmentele în ordinea lor: obiecte cu o cheie key (un segment points este comparat cu punctele de conexiune ale elementului), un nume afișat name (implicit: cel al segmentului livrat cu această cheie) și pasul step al numerelor noi (implicit 1)

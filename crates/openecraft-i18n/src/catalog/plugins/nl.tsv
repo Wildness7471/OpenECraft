@@ -1521,6 +1521,7 @@ The regions that contain a point or a symbol, innermost first, and the structure
 The replacement table {} is used by the format of {}: after this change no standard of the project would have it	De vervangingstabel {} wordt gebruikt door de opmaak van {}: na deze wijziging zou geen norm van het project deze hebben
 The report definition {} is used by {}: after this change no standard of the project would have it	De rapportdefinitie {} wordt gebruikt door {}: na deze wijziging zou geen norm van het project deze hebben
 The report scheme {} is used by {}: after this change no standard of the project would have it	Het rapportschema {} wordt gebruikt door {}: na deze wijziging zou geen norm van het project het hebben
+The report {} has no column with device tags	Het rapport {} heeft geen kolom met apparaataanduidingen
 The rotation must be 0, 90, 180 or 270	De draaiing moet 0, 90, 180 of 270 zijn
 The scheme names columns the report does not have: {}	Het schema noemt kolommen die het rapport niet heeft: {}
 The segments in their order: objects with a key (a segment points is compared with the connection points of the item), a name shown for it (default: that of the shipped segment of the key) and the step of new numbers (default 1)	De segmenten in hun volgorde: objecten met een sleutel key (een segment points wordt vergeleken met de aansluitpunten van het item), een getoonde naam name (standaard: die van het meegeleverde segment met de sleutel) en de stap step van nieuwe nummers (standaard 1)
