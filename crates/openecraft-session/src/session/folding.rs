@@ -483,6 +483,10 @@ impl Session {
                 self.commit(true);
             }
             self.take_outcome();
+            if self.save_as_due.is_some() {
+                // It starts once the folder is taken over, which only the frames go on with.
+                self.finish_taking();
+            }
             if !self.save_due && self.save_as_due.is_none() && self.folding.is_none() {
                 if !self.finish_naming(saving_as::STAYING) {
                     return;

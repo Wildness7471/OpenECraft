@@ -1681,6 +1681,16 @@ it runs at once on the calling thread; the command line and the servers do not u
   a fold that failed it runs and refuses with the reason (`Session::fold_settled`). The panes grey out what waits. The state of
   the repository is read once the last edits are in the files. A Save while the files of a split project are read is
   made after the read (`Session::save_after_read`), or not at all when they cannot be read.
+- **The takeover** of a folder whose host went (`session/taking.rs`, `Session::take_over_beside`) runs as a job: the claim of the
+  lock or the lease, or the connection to the program that was faster, then the read of the files, of the lines the old host left,
+  of the history and of the conflicts not decided, and whether another program changed files, for which the window judges the
+  steps (`store::redo`). The session stays a guest without a host meanwhile: it writes nothing, keeps its steps, and what others ask
+  the new host waits in its listener. The window puts the result in place once no edit is open, with the steps made since, whose
+  numbers come after all it saw. Where the folder cannot be had it asks again after half a second (`RETAKE`). A session that could
+  neither host nor join a share tries again the same way (`Session::retry_beside`). Leaving the project waits for the job in the
+  frames. A Save as asked for meanwhile starts after it; what waits for the folds on the window's thread (`Session::finish_fold`)
+  then waits for the job too, but not the store of the state of the app (`Session::keep_committed`), whose copy has the steps. A program that ends in between has changed no file: the lines of the old host are replayed at the next open. A session
+  without a runner does all of it at once (`Session::take_over`).
 - **The lease of a share** is read by a job before the steps of guests are taken (`Session::lease_read`); they wait for it. It is
   a second old at most, else it is read again: what fences a confirmation is the check after the flush, as before.
 - **Save as of a branch** takes any of these ways. The branch is written as ever while the job runs, has every step made
@@ -1736,11 +1746,9 @@ What still runs on the window's thread:
   of git is asked to stop;
 - the read of a master library, which may be on a slow share;
 - the second try of a Save whose job failed for another reason than the lock;
-- a session that takes the place of a host that went (`Session::take_over`): the claim of the lease, the connection to the
-  next host and the read of the folder. Between the claim and the end of the read the session would be the host with a
-  project that lacks the last steps of the host before, and its own steps could get no numbers yet: in a job, that needs a
-  state in which steps, requests and folds wait. A host that closes writes the open cache, so the read mostly comes from
-  that (188 ms at 1,000 pages, about 1 s at 5,000, measured for an open, below).
+- the claim of the folder, or the connection to its host, as a project is opened, and by a host on a share that lost its lease
+  while the computer slept: it looks for the new host once on this thread, then beside the window;
+- putting what a takeover read in place: the steps the files lack are made on the project and its undo steps.
 
 While the user works, the window is to wait for no write. Leaving the project and closing the window wait for the last one,
 so that nothing is lost, in the frames: the window goes on being drawn, also when a share stops answering during a write.

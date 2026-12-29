@@ -248,7 +248,8 @@ impl Session {
 
     /// Starts the Save as asked for once no fold is written and no edit is open.
     pub(super) fn start_save_as(&mut self) {
-        if self.folding.is_some() || self.has_open_ops() {
+        // The project leaves the folder once it is taken over.
+        if self.folding.is_some() || self.taking.is_some() || self.has_open_ops() {
             return;
         }
         let Some(mut due) = self.save_as_due.take() else { return };
