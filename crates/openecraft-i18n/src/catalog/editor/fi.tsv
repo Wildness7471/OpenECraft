@@ -4086,6 +4086,7 @@ The macro {} uses {} property definitions the project does not have:	Makro {} k�
 The main project is closed: nothing can be copied into it.	Pääprojekti on suljettu: siihen ei voi kopioida mitään.
 The master library could not be read: {}	Pääkirjastoa ei voitu lukea: {}
 The master library has newer library items: check them before you synchronize	Pääkirjastossa on uudempia kirjastokohteita: tarkista ne ennen synkronointia
+The merge or update of a branch of {} needs your answer in the Project branches pane	Projektin {} haaran yhdistäminen tai päivitys odottaa vastaustasi paneelissa Project branches
 The messages are those of an earlier state: check the project again before exporting them	Viestit ovat aiemmasta tilasta: tarkista projekti uudelleen ennen niiden vientiä
 The messages of the project check go along with the request	Projektin tarkistuksen viestit lähetetään pyynnön mukana
 The middle of the view on the page in mm from the top left corner of the drawing area; otherwise beside the other views	Näkymän keskikohta sivulla millimetreinä piirustusalueen vasemmasta yläkulmasta; muuten muiden näkymien vieressä
@@ -4544,6 +4545,8 @@ What it may do	Mitä se saa tehdä
 What its devices are for (IEC 81346-2): gives them the letters of the project's scheme and lets the check compare their tags	Mihin sen laitteet ovat (IEC 81346-2): antaa niille projektin skeeman kirjaimet ja antaa tarkistuksen verrata niiden tunnuksia
 What should be checked or changed?	Mitä pitäisi tarkistaa tai muuttaa?
 What the copy holds	Mitä kopio sisältää
+What waited for the files of the project was not done: another project or branch is shown there now	Projektin tiedostoja odottanutta toimintoa ei tehty: siinä näytetään nyt toista projektia tai haaraa
+What waited for the files of the project was not done: the window closes	Projektin tiedostoja odottanutta toimintoa ei tehty: ikkuna suljetaan
 What's new in OpenECraft {}	Uutta OpenECraftissa {}
 Wheel and touch	Rulla ja kosketus
 Wheel source	Vierityslähde
