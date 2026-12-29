@@ -40,6 +40,7 @@ mod csv;
 pub mod dashboard;
 pub mod discrepancy;
 mod eplan;
+pub mod eplan_variants;
 mod filter;
 mod graphics;
 pub mod mechanics;

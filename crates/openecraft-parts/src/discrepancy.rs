@@ -71,6 +71,7 @@ pub fn part_json_keys() -> &'static BTreeSet<String> {
             eplan_macro: "m".into(),
             native_macro: Some(crate::Shared::new(serde_json::json!({}))),
             eplan_variants: vec![crate::Shared::new(serde_json::json!({}))],
+            eplan_choices: crate::eplan_variants::EplanChoices { default: "k".into(), ..Default::default() },
             picture: "p".into(),
             required_accessories: vec!["a".into()],
             accessory: true,
