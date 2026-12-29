@@ -3586,3 +3586,20 @@ fn a_shape_of_a_page_is_filled_in_its_own_colour_with_or_without_its_outline() {
     assert_eq!(drawn(&Shape { no_stroke: true, ..own.clone() }, Ink::Color(red)), [("fill", 0.0, Ink::Color(blue))]);
     assert_eq!(drawn(&Shape { no_stroke: true, fill: false, ..own }, Ink::Color(red)), [outline], "without a fill the outline stays");
 }
+
+#[test]
+fn a_contact_with_a_symbol_of_the_project_is_no_reserve_as_well() {
+    use crate::parts::{FnKind, FunctionTemplate, Part};
+    let mut prj = Project::default();
+    let sym = |id: u64, key: &str, x: f32, pins: [&str; 2]| SymbolInst { id, sym: key.into(), pos: p(x, 100.0), tag: "-K1".into(), pins: pins.map(String::from).to_vec(), ..Default::default() };
+    prj.pages[0].symbols.extend([sym(1, "coil", 200.0, ["A1", "A2"]), sym(2, "no", 40.0, ["13", "14"])]);
+    let functions = [(FnKind::Coil, "A1 A2"), (FnKind::No, "13 14"), (FnKind::No, "33 34")].map(|(kind, pins)| FunctionTemplate::new(kind, pins));
+    prj.parts.push(Part { number: "K".into(), functions: functions.to_vec(), ..Default::default() });
+    prj.devices.entry("-K1".into()).or_default().parts.push(crate::model::PartRef { number: "K".into(), count: 1, ..Default::default() });
+    let rows = |prj: &Project| image_of(prj, 1).unwrap().rows.into_iter().map(|r| (r.left, r.reference.is_some())).collect::<Vec<_>>();
+    let expected = [("13".to_string(), true), ("33".to_string(), false)];
+    assert_eq!(rows(&prj), expected);
+    prj.symbols.push(crate::symlib::UserSymbol { key: "user:contact".into(), func: Func::Aux(ContactKind::No), pins: vec![Default::default(); 2], ..Default::default() });
+    prj.pages[0].symbols[1].sym = "user:contact".into();
+    assert_eq!(rows(&prj), expected);
+}
