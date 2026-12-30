@@ -856,9 +856,16 @@ fn command(dir: &Path, program: &Path, args: &[String]) -> std::process::Command
         .env("PYTHONIOENCODING", "utf-8")
         // Its cache files would change the folder of the plugin.
         .env("PYTHONDONTWRITEBYTECODE", "1")
+        // The language of the editor: the command line takes its own from here (`openecraft_i18n::system_lang`),
+        // so that a plugin that runs it, or reads the variable itself, answers in the language of the editor.
+        .env("LC_MESSAGES", openecraft_i18n::lang().code())
         .stdin(std::process::Stdio::piped())
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped());
+    // It goes before `LC_MESSAGES`: as `LANG` it holds for all but the language.
+    if let Some(all) = std::env::var_os("LC_ALL").filter(|v| !v.is_empty()) {
+        c.env("LANG", all).env_remove("LC_ALL");
+    }
     c
 }
 

@@ -474,7 +474,7 @@ Una empresa elige plugins para todos sus equipos en el archivo `plugins.json`, j
 
 Para cada petición OpenECraft inicia el programa (`run`, en la carpeta del plugin), escribe
 un objeto JSON en su stdin y lee un objeto JSON de su stdout, ambos en UTF-8
-(Python se inicia con `PYTHONUTF8=1` y `PYTHONIOENCODING=utf-8`; donde `python3` no está
+(`LC_MESSAGES` contiene el idioma del editor, por ejemplo `de`; Python se inicia con `PYTHONUTF8=1` y `PYTHONIOENCODING=utf-8`; donde `python3` no está
 instalado, como en Windows, se inicia `python` en su lugar). Cada petición
 tiene `"api": 2`, un `method` y `lang`, el código del idioma en el que el host escribe sus textos (`en`, `de`, `fr`, …), para los textos que un plugin escribe en el idioma del usuario. Una respuesta `{"error": "message"}` (o un código de salida
 distinto de cero, con el mensaje en stderr) es un error. Una respuesta de error puede nombrar el tipo del error con un `code` opcional, uno de los códigos de la [línea de comandos](command-line.md#códigos-de-error-y-archivo-de-registro) (`{"error": "No pump P9", "code": "not_found"}`); el host lo pasa a la línea de comandos, al servidor MCP y al editor, y un código desconocido o ausente es `failed`. Un plugin en Rust lo nombra con `openecraft_api::coded(ErrorKind::NotFound, message)`, una interfaz lo lee con `openecraft_api::kind_of`; `API_VERSION` no cambia. `project` es el proyecto como en
