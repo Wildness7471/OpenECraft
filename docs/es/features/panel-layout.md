@@ -1819,6 +1819,11 @@ Los puntos de paso de antes y después son suyos. Uno en el tramo junto al otro 
 pone fin al seguimiento: conserva su camino como puntos de paso. Un hilo o un cable a la
 puerta puede seguir a otro en la puerta, en el armario o en ambos.
 
+Los recorridos tendidos a mano se quedan donde están: cuando uno de ellos se tiende de otra
+manera, recibe otros puntos de paso o vuelve al enrutado automático, los demás conservan su camino
+y el cambiado se aparta de ellos. Cuando se mueve un dispositivo, solo lo siguen los extremos de
+los hilos que llegan a él. El archivo del proyecto guarda estos caminos.
+
 Comandos: `add_control_point` y `move_control_point` admiten `face` (y `z`, cuánto está
 separado el punto de ella) o `duct` y `side`, `add_control_point` también `before` y `slant`; `set_route_slant`
 cambia un tramo, `follow_route` tiende un recorrido junto a su `leader`, en todo su

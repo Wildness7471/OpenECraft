@@ -1823,6 +1823,11 @@ davor und danach sind ihre eigenen. Einer auf dem Stück neben der anderen Verle
 beendet das Folgen: Sie behält ihren Weg als Stützpunkte. Eine Leitung oder ein Kabel
 zur Tür kann einer anderen Verlegung auf der Tür folgen, im Schrank oder beides.
 
+Von Hand verlegte Wege bleiben, wo sie liegen: Wird einer davon anders verlegt, bekommt er andere
+Stützpunkte oder geht er zurück an die Automatik, behalten die übrigen ihren Weg, und der geänderte
+weicht ihnen aus. Wird ein Gerät verschoben, gehen nur die Enden der Leitungen daran mit.
+Die Projektdatei bewahrt diese Wege auf.
+
 Befehle: `add_control_point` und `move_control_point` nehmen `face` (und `z`, wie weit
 der Punkt von ihr abgehoben ist) oder `duct` und `side`, `add_control_point` auch `before` und `slant`;
 `set_route_slant` ändert ein Teilstück, `follow_route` legt eine Verlegung neben ihren

@@ -1611,6 +1611,11 @@ them are its own. One added on the stretch beside the other route ends the follo
 keeps its way as control points. A wire or cable to the door can follow another one along the
 door, in the cabinet or both.
 
+Routes laid by hand stay where they lie: when one of them is laid another way, gets other
+control points or goes back to the automatic routing, the others keep their ways and the one
+changed gives way to them. When a device is moved, only the ends of the wires at it go along.
+The project file keeps these ways.
+
 Commands: `add_control_point` and `move_control_point` take `face` (and `z`, how far the
 point is lifted off it) or `duct` and `side`, `add_control_point` also `before` and `slant`; `set_route_slant`
 changes a stretch, `follow_route` lays a route beside its `leader`, all its way or `from` and

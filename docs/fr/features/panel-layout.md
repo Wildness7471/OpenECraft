@@ -1867,6 +1867,11 @@ passage placés avant et après sont les siens. Un point placé sur le tronçon 
 l'autre parcours met fin au suivi : il garde son chemin sous forme de points de passage. Un
 fil ou un câble vers la porte peut en suivre un autre sur la porte, dans l'armoire ou les deux.
 
+Les parcours posés à la main restent où ils sont : quand l'un d'eux est posé autrement, reçoit
+d'autres points de passage ou revient au routage automatique, les autres gardent leur chemin et
+celui qui a changé s'en écarte. Quand un appareil est déplacé, seules les extrémités des fils qui
+y arrivent suivent. Le fichier du projet conserve ces chemins.
+
 Commandes : `add_control_point` et `move_control_point` acceptent `face` (et `z`, de
 combien le point en est écarté) ou `duct` et `side`, `add_control_point` aussi `before` et `slant` ;
 `set_route_slant` change un tronçon, `follow_route` pose un parcours à côté de son
