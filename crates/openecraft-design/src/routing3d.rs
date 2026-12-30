@@ -1040,6 +1040,8 @@ pub fn analyse_with(prj: &Project, wiring: &mut [RoutedWire], conns: &[Connectio
 pub struct Cache {
     /// Shared with the copies of this one, which are made for every edit.
     last: Option<Arc<Last>>,
+    /// The project of `last` ([`without_drawn`]), or a later one it holds for too ([`reads_alike`]).
+    project: Option<Arc<Project>>,
     /// What the jobs of `last` were made of.
     seen: Option<Seen>,
     /// How often the jobs were listed.
@@ -1094,7 +1096,7 @@ impl Cache {
     }
 }
 
-/// What [`jobs`] reads beside the wiring and what [`Last`] holds of the project. While it is as it was the jobs are the
+/// What [`jobs`] reads beside the wiring and what [`Cache`] holds of the project. While it is as it was the jobs are the
 /// same and are not listed again.
 #[derive(Clone)]
 struct Seen {
@@ -1130,11 +1132,10 @@ impl Seen {
 
 #[derive(Clone)]
 struct Last {
-    /// The project without its pages, which the routing takes only through the jobs, and its harnesses, which it does
-    /// not read.
-    prj: Project,
     lang: openecraft_i18n::Lang,
     jobs: Vec<Job>,
+    /// The solids the routes keep clear of that come from the pages ([`strips_on_bars`]).
+    strips: StripsOnBars,
     /// The wiring before and after the routing.
     wiring: Vec<RoutedWire>,
     routed: Vec<RoutedWire>,
@@ -1164,7 +1165,8 @@ pub fn analyse_cached(prj: &Project, wiring: &mut [RoutedWire], conns: &Arc<Vec<
                 }
                 None => cache.queries.routing(prj, wiring, jobs.clone(), progress),
             };
-            cache.last = Some(Arc::new(Last { prj: without_drawn(prj), lang, jobs, wiring: before, routed: wiring.to_vec(), routing: routing.clone() }));
+            cache.project = Some(Arc::new(without_drawn(prj)));
+            cache.last = Some(Arc::new(Last { lang, jobs, strips: strips_on_bars(prj), wiring: before, routed: wiring.to_vec(), routing: routing.clone() }));
             cache.seen = Some(Seen::new(prj, conns, open));
             routing
         }
@@ -1177,16 +1179,68 @@ pub fn kept(prj: &Project, wiring: &mut [RoutedWire], conns: &Arc<Vec<Connection
     lookup(prj, wiring, conns, open, cache).ok()
 }
 
-/// The project as [`Last`] holds it: without its pages and harnesses.
+/// The terminals of the strips across busbars by enclosure and item, each a solid of its own.
+type StripsOnBars = Vec<HashMap<u64, Vec<PanelItem>>>;
+
+/// What the router reads from the pages beside its jobs ([`grid::item_parts`]): a terminal stands on a bar whether or not
+/// anything is connected to it.
+fn strips_on_bars(prj: &Project) -> StripsOnBars {
+    prj.layout.enclosures.iter().map(|e| grid::item_parts(prj, e)).collect()
+}
+
+/// The project as [`Cache`] holds it: without its pages, which the routing takes only through the jobs and the
+/// [`strips_on_bars`], and its harnesses, which it does not read.
 fn without_drawn(prj: &Project) -> Project {
     Project { pages: Default::default(), harnesses: Vec::new(), ..prj.clone() }
 }
 
+/// How the project `now` stands to `was`, the one the routing `last` was made of (both [`without_drawn`]).
+#[derive(Clone, Copy, PartialEq)]
+enum Reads {
+    /// The same.
+    Same,
+    /// Other devices, or the counter of new ids: nothing the router reads. What is to be routed may be different.
+    Alike,
+    Other,
+}
+
+/// The router looks up the rows and the ids of devices by their tags only: those of the panel layout, of the fluid devices,
+/// which stand where their group or the device they belong to stands, and of the ends of its jobs. Any other device may
+/// come, go, change or get another tag. All other fields of the project count, so that a new one does too.
+fn reads_alike(was: &Project, now: &mut Project, last: &Last) -> Reads {
+    if *was == *now {
+        return Reads::Same;
+    }
+    let (names, devices, next_id) = (now.names.clone(), now.devices.clone(), now.next_id);
+    (now.names, now.devices, now.next_id) = (was.names.clone(), was.devices.clone(), was.next_id);
+    let same = *was == *now;
+    (now.names, now.devices, now.next_id) = (names, devices, next_id);
+    if !same {
+        return Reads::Other;
+    }
+    let placed = now.layout.enclosures.iter().flat_map(|e| [&e.device_tag, &e.owner_device].into_iter().chain(e.items.iter().flat_map(|i| [&i.tag, &i.owner_device]))).map(String::as_str);
+    let groups = now.fluid.groups.iter().flat_map(|g| std::iter::once(&g.tag).chain(&g.members));
+    let links = now.fluid.links.iter().flat_map(|(tag, linked)| std::iter::once(tag).chain(linked));
+    let ends = last.jobs.iter().flat_map(|j| &j.ends).map(|e| e.tag.as_str());
+    let read: HashSet<&str> = placed.chain(groups.chain(links).map(|t| t.as_str())).chain(ends).collect();
+    if read.into_iter().all(|tag| was.names.get(tag) == now.names.get(tag) && was.devices.get(tag) == now.devices.get(tag)) { Reads::Alike } else { Reads::Other }
+}
+
 /// The kept routing, or the jobs where they had to be listed to tell that it is another one.
 fn lookup(prj: &Project, wiring: &mut [RoutedWire], conns: &Arc<Vec<Connection>>, open: &Arc<Netlist>, cache: &mut Cache) -> Result<Routing, Option<Vec<Job>>> {
-    let same = |l: &Arc<Last>| l.lang == openecraft_i18n::lang() && l.wiring == *wiring && l.prj == without_drawn(prj);
-    let Some(last) = cache.last.clone().filter(same) else { return Err(None) };
-    if !cache.seen.as_ref().is_some_and(|s| s.holds(prj, conns, open)) {
+    let same = |l: &Arc<Last>| l.lang == openecraft_i18n::lang() && l.wiring == *wiring;
+    let (Some(last), Some(was)) = (cache.last.clone().filter(same), cache.project.clone()) else { return Err(None) };
+    let mut now = without_drawn(prj);
+    let reads = reads_alike(&was, &mut now, &last);
+    if reads == Reads::Other {
+        return Err(None);
+    }
+    // The jobs and the strips on busbars read more devices than the router looks up, and the pages. Pages that hold the same
+    // devices ([`Seen::holds`]) have the same terminals.
+    if reads == Reads::Alike || !cache.seen.as_ref().is_some_and(|s| s.holds(prj, conns, open)) {
+        if last.strips != strips_on_bars(prj) {
+            return Err(None);
+        }
         cache.listed += 1;
         let listed = jobs(prj, wiring, conns, open);
         if listed != last.jobs {
@@ -1194,6 +1248,9 @@ fn lookup(prj: &Project, wiring: &mut [RoutedWire], conns: &Arc<Vec<Connection>>
         }
         // Other inputs, the same jobs: the next edit is compared with these.
         cache.seen = Some(Seen::new(prj, conns, open));
+        if reads == Reads::Alike {
+            cache.project = Some(Arc::new(now));
+        }
     }
     wiring.clone_from_slice(&last.routed);
     Ok(last.routing.clone())
@@ -1652,9 +1709,10 @@ fn route_straight_out_reach(prj: &Project, wiring: &mut [RoutedWire], mut jobs: 
 /// stands in for until that is done; `None` where more than control points changed.
 pub fn rerouted(prj: &Project, wiring: &mut [RoutedWire], conns: &[Connection], open: &Netlist, cache: &Cache) -> Option<Routing> {
     let last = cache.last.as_deref().filter(|l| l.lang == openecraft_i18n::lang() && l.wiring.len() == wiring.len())?;
+    let was = cache.project.as_deref()?;
     // (A layer in the ducts changes no way.)
     let set = |controls: &[RouteControl], key: &str| controls.iter().find(|c| c.key == key && (c.leads() || c.strip != [None; 2])).map(|c| RouteControl { layer: 0, ..c.clone() });
-    let (now, then) = (&prj.layout.laid(), &last.prj.layout.laid());
+    let (now, then) = (&prj.layout.laid(), &was.layout.laid());
     let mut changed: Vec<String> = now.iter().chain(then).map(|c| c.key.to_string()).filter(|k| set(now, k) != set(then, k)).collect();
     changed.sort();
     changed.dedup();
@@ -1665,13 +1723,13 @@ pub fn rerouted(prj: &Project, wiring: &mut [RoutedWire], conns: &[Connection], 
     }
     let mut layout = prj.layout.clone();
     // The rules of cable ducts and paths are the same, in the same order.
-    if !layout.route_rules.iter().filter(|r| !r.lays()).eq(last.prj.layout.route_rules.iter().filter(|r| !r.lays())) {
+    if !layout.route_rules.iter().filter(|r| !r.lays()).eq(was.layout.route_rules.iter().filter(|r| !r.lays())) {
         return None;
     }
-    layout.controls = last.prj.layout.controls.clone();
-    layout.route_rules = last.prj.layout.route_rules.clone();
+    layout.controls = was.layout.controls.clone();
+    layout.route_rules = was.layout.route_rules.clone();
     // (The first point of a route makes a rule, which takes an ID.)
-    if (Project { pages: Default::default(), harnesses: Vec::new(), layout, next_id: last.prj.next_id, ..prj.clone() }) != last.prj {
+    if (Project { pages: Default::default(), harnesses: Vec::new(), layout, next_id: was.next_id, ..prj.clone() }) != *was {
         return None;
     }
     let all = jobs(prj, wiring, conns, open);
