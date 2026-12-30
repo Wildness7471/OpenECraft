@@ -819,6 +819,7 @@ Description of the page's function (structure management)	Beschreibung der Funkt
 Description of the page's location (structure management)	Beschreibung des Orts der Seite (Strukturkennzeichenverwaltung)	Description de l'emplacement de la page (gestion de structure)	Descripción de la ubicación de la página (gestión de estructura)
 Designer	Konstrukteur	Concepteur	Proyectista
 Desk	Schreibtisch	Bureau	Escritorio
+Determine symbolic addresses of PLC points by target tracking	Symbolische Adressen von SPS-Anschlusspunkten durch Zielverfolgung ermitteln	Déterminer les adresses symboliques des points de connexion API par suivi de cible	Determinar las direcciones simbólicas de los puntos de conexión PLC por seguimiento de destino
 Developed length (mm)	Gestreckte Länge (mm)	Longueur développée (mm)	Longitud desarrollada (mm)
 Device connection box	Geräteanschlussdose	Boîte de raccordement d'appareil	Caja de conexión de aparato
 Device connection box three-phase	Geräteanschlussdose dreiphasig	Boîte de raccordement d'appareil triphasée	Caja de conexión de aparato trifásica
@@ -3932,6 +3933,7 @@ Unused connection points	Nicht belegte Anschlusspunkte	Points de connexion non u
 Upper limit of the setting range	Obergrenze des Einstellbereichs	Limite supérieure de la plage de réglage	Límite superior del rango de ajuste
 Upstream	Vorgeschaltet	Amont	Aguas arriba
 Use drawn wire targets	Gezeichnete Drahtziele verwenden	Utiliser les destinations des fils dessinés	Usar los destinos de los hilos dibujados
+Use the PLC address when the symbolic address search finds nothing	SPS-Adresse verwenden, wenn die Suche nach der symbolischen Adresse nichts findet	Utiliser l'adresse API quand la recherche de l'adresse symbolique ne trouve rien	Usar la dirección PLC cuando la búsqueda de la dirección simbólica no encuentra nada
 User defined	Benutzerdefiniert	Défini par l'utilisateur	Definido por el usuario
 User symbols	Benutzersymbole	Symboles utilisateur	Símbolos de usuario
 Utilisation (%)	Auslastung (%)	Utilisation (%)	Utilización (%)
@@ -4066,6 +4068,7 @@ Within a suite, wall mounted, roof covered	Innerhalb einer Reihe, Wandmontage, D
 Without a bit width the start bit is one of the bits of a byte, 0 to 7, not {}	Ohne Bitbreite ist das Startbit eines der Bits eines Bytes, 0 bis 7, nicht {}	Sans largeur de bits, le bit de départ est l'un des bits d'un octet, de 0 à 7, et non {}	Sin ancho de bits, el bit inicial es uno de los bits de un byte, de 0 a 7, no {}
 Without a branch a commit would belong to none and get lost: switch to a branch with git, then commit here	Ohne Zweig gehört ein Commit zu keinem und geht verloren: Wechseln Sie mit git auf einen Zweig, dann committen Sie hier	Sans branche, un commit n'appartiendrait à aucune et se perdrait : passez sur une branche avec git, puis faites le commit ici	Sin rama, un commit no pertenecería a ninguna y se perdería: cambie a una rama con git y después haga el commit aquí
 Without a branch there is no pull request: create a branch first	Ohne Zweig gibt es keinen Pull Request: Erzeugen Sie zuerst einen Zweig	Sans branche, il n'y a pas de pull request : créez d'abord une branche	Sin una rama no hay pull request: cree primero una rama
+Without sensor / actuator search	Ohne Sensor-/Aktorsuche	Sans recherche de capteur / actionneur	Sin búsqueda de sensor / actuador
 Word document	Word-Dokument	Document Word	Documento de Word
 Working line	Arbeitsleitung	Conduite de travail	Línea de trabajo
 Working sections are changed only by users whose rights are not limited to one	Arbeitsabschnitte ändern nur Benutzer, deren Rechte nicht auf einen beschränkt sind	Les sections de travail ne sont modifiées que par des utilisateurs dont les droits ne sont pas limités à l'une d'elles	Solo cambian las secciones de trabajo los usuarios cuyos derechos no están limitados a una de ellas
