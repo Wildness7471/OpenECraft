@@ -4446,6 +4446,7 @@ yellow	gelb	jaune	amarillo
 {} must be at least 1	{} muss mindestens 1 sein	{} doit être au moins 1	{} debe ser al menos 1
 {} needs a set of objects	{} braucht eine Menge von Objekten	{} requiert un ensemble d'objets	{} necesita un conjunto de objetos
 {} needs a set or a list	{} braucht eine Menge oder eine Liste	{} requiert un ensemble ou une liste	{} necesita un conjunto o una lista
+{} nodes, segments, protections and fixings of harnesses given IDs	{} Knoten, Segmente, Schutzelemente und Befestigungen von Kabelbäumen mit IDs versehen	{} nœuds, segments, protections et fixations de faisceaux dotés d'identifiants	{} nodos, segmentos, protecciones y fijaciones de mazos de cables con ID asignado
 {} objects of a kind that is not known	{} Objekte einer unbekannten Art	{} objets d'un type inconnu	{} objetos de un tipo desconocido
 {} of {} is bound twice	{} von {} ist zweimal gebunden	{} de {} est lié deux fois	{} de {} está enlazada dos veces
 {} of {} passed	{} von {} bestanden	{} sur {} conformes	{} de {} aprobados

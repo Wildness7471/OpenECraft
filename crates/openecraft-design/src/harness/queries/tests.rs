@@ -1,6 +1,6 @@
 use super::*;
 use crate::harness::wires as wires_of;
-use crate::model::harness::{Node, Segment};
+use crate::model::harness::{Node, Place, Segment};
 use crate::model::{Page, PageKind, SymbolInst};
 use crate::netlist::{connection_key, Connection, Netlist, PinRef};
 use crate::panel::RoutedWire;
@@ -48,8 +48,8 @@ fn harnesses(n: u64) -> (Project, Conns) {
             page.symbols.push(SymbolInst { id: 10_000 + page.symbols.len() as u64, sym: "coil".into(), tag: tag(if i < 200 { i % 20 } else { (i * 7 + 3) % 20 }), ..Default::default() });
         }
         conns.extend((0..200).map(|i| (h, first + i, first + 200 + i)));
-        let node = |i: usize| Node { id: format!("N{i}"), pos: [i as f32 * 100.0, 0.0, 0.0], connectors: if i.is_multiple_of(3) && i < 60 { vec![tag(i / 3).into()] } else { Vec::new() }, bend_radius: 0.0 };
-        let segment = |i: usize| Segment { id: format!("S{i}"), start: format!("N{i}"), end: format!("N{}", i + 1), ..Default::default() };
+        let node = |i: usize| Node { id: 1000 + i as u64, name: format!("N{i}"), pos: [i as f32 * 100.0, 0.0, 0.0], connectors: if i.is_multiple_of(3) && i < 60 { vec![tag(i / 3).into()] } else { Vec::new() }, bend_radius: 0.0 };
+        let segment = |i: usize| Segment { id: 2000 + i as u64, name: format!("S{i}"), start: Place::Id(1000 + i as u64), end: Place::Id(1001 + i as u64), ..Default::default() };
         prj.harnesses.push(Harness { id: h + 1, tag: format!("-WH{h}"), nodes: (0..61).map(node).collect(), segments: (0..60).map(segment).collect(), ..Default::default() });
     }
     prj.pages = vec![page].into();

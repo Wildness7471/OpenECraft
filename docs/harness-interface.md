@@ -37,10 +37,18 @@ stored topology (the sum of the formboard lengths of their segments).
 
 Protections (tape, tube, corrugated tube, braided sleeve, heat shrink) cover a part
 of one segment (`start` … `end`, 0 … 1) or all segments; fixings (clip, cable tie,
-grommet, bracket) sit at a location of a segment. The check *Harnesses* reports ids
+grommet, bracket) sit at a location of a segment. The check *Harnesses* reports names
 used twice, segments at unknown nodes, protections and fixings on unknown segments,
 connectors at no node, wires without a way and bend radii below the smallest bend
 radius of the bundle (layout setting *bend radius of wires* × bundle diameter).
+
+The nodes, segments, protections and fixings have a name (`N1`, `S1`, `P1`, `F1`), unique in the
+harness, which the commands, this interface and KBL call their `id`. In the project each also has a
+number as its ID, by which a protection, a fixing or a part refers to its segment or node. Stored
+again, the topology keeps the ID and the name of a node with the same connectors and of a segment
+between the same nodes. A protection or fixing whose segment was removed covers nothing, shows
+`#` and the number as its segment and is reported. A protection or fixing put on a single segment of a
+derived topology (`set_harness_protection`, `set_harness_fixing`) stores the topology first.
 
 ## Harness interface (JSON)
 

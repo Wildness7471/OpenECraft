@@ -36,9 +36,11 @@ fn the_topology_is_stored_and_edited() {
     assert_eq!(sx["points"].as_array().unwrap().len(), 4);
     assert!(t["problems"].as_array().unwrap().iter().all(|p| p["problem"] != "unknown_node"), "{t}");
     let prj = s.project().unwrap();
-    let nx = prj.harnesses[0].nodes.iter().find(|n| n.id == "NX").unwrap();
+    let nx = prj.harnesses[0].nodes.iter().find(|n| n.name == "NX").unwrap();
     assert_eq!((nx.pos, nx.bend_radius), ([10.0, 20.0, 30.0], 25.0));
-    assert!(prj.harnesses[0].segments.iter().any(|x| x.start == start && x.end == "NX"));
+    let first = prj.harnesses[0].nodes.iter().find(|n| n.name == start).unwrap();
+    let nx = Place::Id(nx.id);
+    assert!(prj.harnesses[0].segments.iter().any(|x| x.start == Place::Id(first.id) && x.end == nx));
     // Wrong input.
     assert!(run(&mut s, "set_harness_segment", json!({ "harness": "-WH1", "id": "SY", "start": "NX" })).is_err());
     assert!(run(&mut s, "set_harness_segment", json!({ "harness": "-WH1", "id": "SX", "start": "NOPE" })).unwrap_err().contains("No node"));
@@ -50,7 +52,7 @@ fn the_topology_is_stored_and_edited() {
     let prj = s.project().unwrap();
     assert_eq!(prj.harnesses[0].nodes.iter().filter(|n| n.connectors.contains(&dev)).count(), 1);
     run(&mut s, "set_harness_node", json!({ "harness": "-WH1", "id": "NX", "remove": true })).unwrap();
-    assert!(!s.project().unwrap().harnesses[0].segments.iter().any(|x| x.start == "NX" || x.end == "NX"));
+    assert!(!s.project().unwrap().harnesses[0].segments.iter().any(|x| x.start == nx || x.end == nx));
     assert!(run(&mut s, "set_harness_node", json!({ "harness": "-WH1", "id": "NX", "remove": true })).is_err());
     let cleared = run(&mut s, "clear_harness_topology", json!({ "harness": "-WH1" })).unwrap();
     assert_eq!(cleared["cleared"], true);
@@ -96,7 +98,7 @@ fn the_harness_commands_make_typed_steps_that_undo() {
     let on = |tag: &str, prj: &Project| prj.harnesses.iter().find(|h| h.tag == tag).unwrap().clone();
     let prj = step(&p, &prj, "store_harness_topology", json!({ "harness": "-WH1" }), true, &[]);
     let prj = step(&p, &prj, "set_harness_node", json!({ "harness": "-WH1", "id": "NX", "x": 10.0, "y": 20.0, "z": 30.0, "bend_radius": 25.0 }), true, &[]);
-    let end = on("-WH1", &prj).nodes[0].id.clone();
+    let end = on("-WH1", &prj).nodes[0].name.clone();
     let prj = step(&p, &prj, "set_harness_segment", json!({ "harness": "-WH1", "id": "SX", "start": "NX", "end": end, "points": "10,20,100; 50,20,100" }), true, &[]);
     let prj = step(&p, &prj, "set_harness_protection", json!({ "harness": "-WH1", "id": "P1", "kind": "corrugated_tube", "part": "NW10", "start": 0.1 }), true, &[]);
     let prj = step(&p, &prj, "set_harness_fixing", json!({ "harness": "-WH1", "id": "F1", "kind": "cable_tie", "segment": "SX" }), true, &[]);
@@ -275,4 +277,36 @@ fn a_connection_a_line_carries_takes_the_line_along() {
     assert_eq!((of(&s).lines, of(&s).wires), (vec![line.id], vec![]));
     run(&mut s, "assign_harness", json!({ "harness": "", "connections": key.to_string() })).unwrap();
     assert!(of(&s).lines.is_empty());
+}
+
+#[test]
+fn a_clip_on_one_segment_stores_the_topology_and_refers_to_the_segment_by_id() {
+    let mut s = demo_session();
+    // One on all segments needs no stored topology.
+    run(&mut s, "set_harness_protection", json!({ "harness": "-WH1", "id": "P1", "segment": "" })).unwrap();
+    assert!(s.project().unwrap().harnesses[0].nodes.is_empty());
+    let f = run(&mut s, "set_harness_fixing", json!({ "harness": "-WH1", "id": "F1", "segment": "S1" })).unwrap();
+    assert_eq!((&f["id"], &f["segment"]), (&json!("F1"), &json!("S1")));
+    let h = s.project().unwrap().harnesses[0].clone();
+    let segment = h.segments.iter().find(|s| s.name == "S1").unwrap().id;
+    assert_eq!((&h.fixings[0].segment, &h.protections[0].segment), (&Place::Id(segment), &Place::Unset));
+    let ids: std::collections::BTreeSet<u64> = h.record_ids().collect();
+    assert_eq!(ids.len(), h.nodes.len() + h.segments.len() + 2);
+    // Changed again it keeps its ID; stored again the topology keeps the segment.
+    let f = run(&mut s, "set_harness_fixing", json!({ "harness": "-WH1", "id": "F1", "location": 0.75 })).unwrap();
+    assert_eq!((&f["segment"], &f["location"]), (&json!("S1"), &json!(0.75)));
+    run(&mut s, "store_harness_topology", json!({ "harness": "-WH1" })).unwrap();
+    let again = &s.project().unwrap().harnesses[0];
+    assert_eq!((again.fixings[0].id, &again.fixings[0].segment), (h.fixings[0].id, &Place::Id(segment)));
+    assert_eq!(again.record_ids().collect::<std::collections::BTreeSet<_>>(), ids);
+    // Its segment removed, the clip names it no more, also when another gets its name.
+    run(&mut s, "set_harness_segment", json!({ "harness": "-WH1", "id": "S1", "remove": true })).unwrap();
+    let t = run(&mut s, "harness_topology", json!({ "harness": "-WH1" })).unwrap();
+    assert!(t["problems"].as_array().unwrap().iter().any(|p| p["problem"] == "unknown_segment" && p["segment"] == format!("#{segment}")), "{t}");
+    // A part names a node by name and keeps it by ID.
+    let node = t["nodes"][0]["id"].clone();
+    let part = run(&mut s, "set_harness_part", json!({ "harness": "-WH1", "part": "LABEL", "node": node })).unwrap();
+    assert_eq!(part["node"], node);
+    let h = &s.project().unwrap().harnesses[0];
+    assert_eq!(h.parts[0].node, Place::Id(h.nodes[0].id));
 }

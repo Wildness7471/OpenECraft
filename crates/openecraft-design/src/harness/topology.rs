@@ -7,7 +7,7 @@
 
 use super::{bundle_diameter, HarnessWire};
 use crate::harness::Wired;
-use crate::model::harness::{Harness, Node as StoredNode, Segment as StoredSegment};
+use crate::model::harness::{Harness, Node as StoredNode, Place, Segment as StoredSegment};
 use crate::model::{natural_cmp, Project};
 use openecraft_parts::vec3::{add, dist, norm, sub, V3};
 use std::collections::{BTreeMap, BTreeSet, BinaryHeap};
@@ -63,7 +63,9 @@ impl Source {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Node {
-    pub id: String,
+    /// The ID of the stored node; 0: of a derived topology.
+    pub id: u64,
+    pub name: String,
     pub pos: V3,
     /// Device tags of the connectors at the node.
     pub connectors: Vec<String>,
@@ -72,7 +74,9 @@ pub struct Node {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Segment {
-    pub id: String,
+    /// The ID of the stored segment; 0: of a derived topology.
+    pub id: u64,
+    pub name: String,
     /// Node indices.
     pub start: usize,
     pub end: usize,
@@ -103,12 +107,27 @@ impl Topology {
         self.nodes.iter().position(|n| n.connectors.iter().any(|c| c == device))
     }
 
-    pub fn node_index(&self, id: &str) -> Option<usize> {
-        self.nodes.iter().position(|n| n.id == id)
+    pub fn node_index(&self, node: &Place) -> Option<usize> {
+        node.find(self.nodes.iter().map(|n| (n.id, n.name.as_str())))
     }
 
-    pub fn segment_index(&self, id: &str) -> Option<usize> {
-        self.segments.iter().position(|s| s.id == id)
+    pub fn segment_index(&self, segment: &Place) -> Option<usize> {
+        segment.find(self.segments.iter().map(|s| (s.id, s.name.as_str())))
+    }
+
+    /// The indices of the segments a protection on `segment` covers: all of them when it names none.
+    pub fn covered(&self, segment: &Place) -> Vec<usize> {
+        if *segment == Place::Unset { (0..self.segments.len()).collect() } else { self.segment_index(segment).into_iter().collect() }
+    }
+
+    /// The name of what `node` names.
+    pub fn node_name(&self, node: &Place) -> String {
+        node.shown(self.nodes.iter().map(|n| (n.id, n.name.as_str())))
+    }
+
+    /// The name of what `segment` names.
+    pub fn segment_name(&self, segment: &Place) -> String {
+        segment.shown(self.segments.iter().map(|s| (s.id, s.name.as_str())))
     }
 
     /// Length of a wire along its segments, mm.
@@ -176,24 +195,102 @@ pub fn build(prj: &Project, an: &dyn Wired, h: &Harness, wires: &[HarnessWire]) 
 }
 
 /// Stores the derived topology in the harness for editing; returns the number of
-/// nodes and segments (`None`: no harness with the tag).
+/// nodes and segments (`None`: no harness with the tag). Over a stored one, a node with the same connectors, a branch
+/// point at the same place or between the same nodes, and a segment between the same nodes keep their IDs and names.
 pub fn store(prj: &mut Project, an: &dyn Wired, tag: &str) -> Option<(usize, usize)> {
     let ws = super::wires(prj, an, tag);
     let t = derive(prj, an, &ws);
-    let h = prj.harnesses.iter_mut().find(|h| h.tag == tag)?;
-    h.nodes = t.nodes.iter().map(|n| StoredNode { id: n.id.clone(), pos: n.pos.map(round), connectors: n.connectors.iter().map(|d| d.as_str().into()).collect(), bend_radius: n.bend_radius }).collect();
-    h.segments = t
-        .segments
-        .iter()
-        .map(|s| StoredSegment {
-            id: s.id.clone(),
-            start: t.nodes[s.start].id.clone(),
-            end: t.nodes[s.end].id.clone(),
-            points: s.points[1..s.points.len() - 1].iter().map(|q| q.map(round)).collect(),
-            length: 0.0,
+    let at = prj.harnesses.iter().position(|h| h.tag == tag)?;
+    let (old_nodes, old_segments) = (prj.harnesses[at].nodes.clone(), prj.harnesses[at].segments.clone());
+    let kept = same_nodes(&old_nodes, &old_segments, &t);
+    let mut nodes: Vec<StoredNode> = Vec::new();
+    for (n, kept) in t.nodes.iter().zip(&kept) {
+        let id = kept.map_or_else(|| prj.new_id(), |k| old_nodes[k].id);
+        let name = kept.map(|k| old_nodes[k].name.clone()).unwrap_or_default();
+        nodes.push(StoredNode { id, name, pos: n.pos.map(round), connectors: n.connectors.iter().map(|d| d.as_str().into()).collect(), bend_radius: n.bend_radius });
+    }
+    let taken: Vec<Option<String>> = nodes.iter().map(|n| (!n.name.is_empty()).then(|| n.name.clone())).collect();
+    nodes.iter_mut().zip(free_names("N", t.nodes.iter().map(|n| &n.name), &taken)).for_each(|(n, name)| n.name = name);
+    let mut left: Vec<&StoredSegment> = old_segments.iter().collect();
+    let mut segments: Vec<StoredSegment> = Vec::new();
+    for s in &t.segments {
+        let (start, end) = (nodes[s.start].id, nodes[s.end].id);
+        let mut new = StoredSegment { id: 0, start: Place::Id(start), end: Place::Id(end), points: s.points[1..s.points.len() - 1].iter().map(|q| q.map(round)).collect(), ..Default::default() };
+        // Of several between the same nodes the one of the length nearest to it.
+        let length = |old: &StoredSegment| {
+            let pos = |p: &Place| p.find(old_nodes.iter().map(|n| (n.id, n.name.as_str()))).map(|i| old_nodes[i].pos);
+            let points: Vec<V3> = pos(&old.start).into_iter().chain(old.points.iter().copied()).chain(pos(&old.end)).collect();
+            (polyline_length(&points) - s.physical).abs()
+        };
+        let joins = |old: &StoredSegment, a: u64, b: u64| old.start == Place::Id(a) && old.end == Place::Id(b);
+        let same = (0..left.len()).filter(|&i| joins(left[i], start, end) || joins(left[i], end, start)).min_by(|&a, &b| length(left[a]).total_cmp(&length(left[b])));
+        match same.map(|i| left.remove(i)) {
+            Some(old) => {
+                (new.id, new.name) = (old.id, old.name.clone());
+                // It keeps its direction: a place along it is measured from its start.
+                if !joins(old, start, end) {
+                    std::mem::swap(&mut new.start, &mut new.end);
+                    new.points.reverse();
+                }
+            }
+            None => new.id = prj.new_id(),
+        }
+        segments.push(new);
+    }
+    let taken: Vec<Option<String>> = segments.iter().map(|s| (!s.name.is_empty()).then(|| s.name.clone())).collect();
+    segments.iter_mut().zip(free_names("S", t.segments.iter().map(|s| &s.name), &taken)).for_each(|(s, name)| s.name = name);
+    let h = &mut prj.harnesses[at];
+    (h.nodes, h.segments) = (nodes, segments);
+    h.bind_places();
+    Some((h.nodes.len(), h.segments.len()))
+}
+
+/// The stored node each node of the derived topology `t` is: the one with the same connectors, for a branch point the
+/// one at the same place, else the one joined to the same nodes.
+fn same_nodes(nodes: &[StoredNode], segments: &[StoredSegment], t: &Topology) -> Vec<Option<usize>> {
+    let sorted = |mut v: Vec<String>| {
+        v.sort();
+        v
+    };
+    let connectors: Vec<Vec<String>> = nodes.iter().map(|n| sorted(n.connectors.iter().map(|c| c.to_string()).collect())).collect();
+    let mut kept: Vec<Option<usize>> = vec![None; t.nodes.len()];
+    let free = |kept: &[Option<usize>], i: usize| nodes[i].id != 0 && !kept.contains(&Some(i));
+    for (k, n) in t.nodes.iter().enumerate() {
+        let own = sorted(n.connectors.clone());
+        let found = (0..nodes.len()).find(|&i| free(&kept, i) && connectors[i] == own && (!own.is_empty() || dist(nodes[i].pos, n.pos.map(round)) < 0.15));
+        kept[k] = found;
+    }
+    // A branch point the user moved: its neighbours, all of them found above, tell it (a segment of it may be gone).
+    let at = |p: &Place| p.find(nodes.iter().map(|n| (n.id, n.name.as_str())));
+    let joined = |i: usize| -> BTreeSet<Option<usize>> { segments.iter().filter_map(|s| Some((at(&s.start)?, at(&s.end)?))).filter(|(a, b)| *a == i || *b == i).map(|(a, b)| Some(if a == i { b } else { a })).collect() };
+    let found: Vec<(usize, usize)> = (0..t.nodes.len())
+        .filter(|&k| kept[k].is_none() && t.nodes[k].connectors.is_empty())
+        .filter_map(|k| {
+            let around: BTreeSet<Option<usize>> = t.segments.iter().filter(|s| s.start == k || s.end == k).map(|s| kept[if s.start == k { s.end } else { s.start }]).collect();
+            let mut same = (0..nodes.len()).filter(|&i| free(&kept, i) && connectors[i].is_empty() && !around.contains(&None) && !joined(i).is_empty() && joined(i).is_subset(&around));
+            Some((k, same.next().filter(|_| same.next().is_none())?))
         })
         .collect();
-    Some((h.nodes.len(), h.segments.len()))
+    for (k, i) in found {
+        if !kept.contains(&Some(i)) {
+            kept[k] = Some(i);
+        }
+    }
+    kept
+}
+
+/// The names of the records: those that have one (`taken`) keep it, the others get theirs of the derived topology or,
+/// where it is taken, the next free number.
+fn free_names<'a>(prefix: &str, derived: impl Iterator<Item = &'a String>, taken: &[Option<String>]) -> Vec<String> {
+    let mut used: BTreeSet<String> = taken.iter().flatten().cloned().collect();
+    let names = derived.zip(taken).map(|(name, own)| {
+        own.clone().unwrap_or_else(|| {
+            let name = std::iter::once(name.clone()).chain((1..).map(|i| format!("{prefix}{i}"))).find(|n| !used.contains(n)).unwrap_or_default();
+            used.insert(name.clone());
+            name
+        })
+    });
+    names.collect()
 }
 
 fn round(v: f32) -> f32 {
@@ -205,8 +302,7 @@ pub fn clear(prj: &mut Project, tag: &str) -> bool {
     match prj.harnesses.iter_mut().find(|h| h.tag == tag) {
         Some(h) => {
             let had = !h.nodes.is_empty() || !h.segments.is_empty();
-            h.nodes.clear();
-            h.segments.clear();
+            h.drop_topology();
             had
         }
         None => false,
@@ -223,8 +319,8 @@ fn finish(source: Source, nodes: Vec<Node>, mut segments: Vec<Segment>, routes: 
 }
 
 pub(super) fn stored(h: &Harness, wires: &[HarnessWire]) -> Topology {
-    let nodes: Vec<Node> = h.nodes.iter().map(|n| Node { id: n.id.clone(), pos: n.pos, connectors: n.connectors.iter().map(|d| d.to_string()).collect(), bend_radius: n.bend_radius }).collect();
-    let at = |id: &str| nodes.iter().position(|n| n.id == id);
+    let nodes: Vec<Node> = h.nodes.iter().map(|n| Node { id: n.id, name: n.name.clone(), pos: n.pos, connectors: n.connectors.iter().map(|d| d.to_string()).collect(), bend_radius: n.bend_radius }).collect();
+    let at = |node: &Place| node.find(nodes.iter().map(|n| (n.id, n.name.as_str())));
     let segments: Vec<Segment> = h
         .segments
         .iter()
@@ -232,7 +328,7 @@ pub(super) fn stored(h: &Harness, wires: &[HarnessWire]) -> Topology {
             let (a, b) = (at(&s.start)?, at(&s.end)?);
             let points: Vec<V3> = std::iter::once(nodes[a].pos).chain(s.points.iter().copied()).chain(std::iter::once(nodes[b].pos)).collect();
             let physical = polyline_length(&points);
-            Some(Segment { id: s.id.clone(), start: a, end: b, physical, length: if s.length > 0.0 { s.length } else { physical }, points, wires: Vec::new(), diameter: 0.0 })
+            Some(Segment { id: s.id, name: s.name.clone(), start: a, end: b, physical, length: if s.length > 0.0 { s.length } else { physical }, points, wires: Vec::new(), diameter: 0.0 })
         })
         .collect();
     let node_of = |dev: &str| nodes.iter().position(|n| n.connectors.iter().any(|c| c == dev));
@@ -430,7 +526,7 @@ pub(super) fn along(grid: f32, polys: &[Option<Vec<V3>>], wires: &[HarnessWire])
             Some(&n) => nodes[n].connectors.push(d.clone()),
             None => {
                 node_at.insert(k, nodes.len());
-                nodes.push(Node { id: String::new(), pos: pos[i], connectors: vec![d.clone()], bend_radius: 0.0 });
+                nodes.push(Node { id: 0, name: String::new(), pos: pos[i], connectors: vec![d.clone()], bend_radius: 0.0 });
             }
         }
     }
@@ -439,11 +535,11 @@ pub(super) fn along(grid: f32, polys: &[Option<Vec<V3>>], wires: &[HarnessWire])
         let through = n.len() == 2 && edges[&edge(*k, *n[0])] == edges[&edge(*k, *n[1])];
         if !through && !node_at.contains_key(k) {
             node_at.insert(*k, nodes.len());
-            nodes.push(Node { id: String::new(), pos: k.map(|c| c as f32 * cell), connectors: Vec::new(), bend_radius: 0.0 });
+            nodes.push(Node { id: 0, name: String::new(), pos: k.map(|c| c as f32 * cell), connectors: Vec::new(), bend_radius: 0.0 });
         }
     }
     for (i, n) in nodes.iter_mut().enumerate() {
-        n.id = format!("N{}", i + 1);
+        n.name = format!("N{}", i + 1);
     }
     // Segments: the chains of cells between two nodes.
     let mut seg_of: BTreeMap<(Key, Key), usize> = BTreeMap::new();
@@ -473,7 +569,7 @@ pub(super) fn along(grid: f32, polys: &[Option<Vec<V3>>], wires: &[HarnessWire])
             let inner = chain[1..chain.len() - 1].iter().map(|c| c.map(|v| v as f32 * cell));
             let points = simplify(std::iter::once(nodes[n].pos).chain(inner).chain(std::iter::once(nodes[end].pos)).collect());
             let physical = polyline_length(&points);
-            segments.push(Segment { id: format!("S{}", si + 1), start: n, end, points, physical, length: physical, wires: Vec::new(), diameter: 0.0 });
+            segments.push(Segment { id: 0, name: format!("S{}", si + 1), start: n, end, points, physical, length: physical, wires: Vec::new(), diameter: 0.0 });
         }
     }
     let routes = keys
@@ -495,17 +591,17 @@ pub(super) fn along(grid: f32, polys: &[Option<Vec<V3>>], wires: &[HarnessWire])
 
 /// The star of the nailboard: a branch from the common node to every connector.
 fn star(devices: &[String], pos: &[V3], hub: V3, wires: &[HarnessWire]) -> Topology {
-    let mut nodes: Vec<Node> = devices.iter().zip(pos).map(|(d, p)| Node { id: String::new(), pos: *p, connectors: vec![d.clone()], bend_radius: 0.0 }).collect();
+    let mut nodes: Vec<Node> = devices.iter().zip(pos).map(|(d, p)| Node { id: 0, name: String::new(), pos: *p, connectors: vec![d.clone()], bend_radius: 0.0 }).collect();
     let common = devices.len();
-    nodes.push(Node { id: String::new(), pos: hub, connectors: Vec::new(), bend_radius: 0.0 });
+    nodes.push(Node { id: 0, name: String::new(), pos: hub, connectors: Vec::new(), bend_radius: 0.0 });
     for (i, n) in nodes.iter_mut().enumerate() {
-        n.id = format!("N{}", i + 1);
+        n.name = format!("N{}", i + 1);
     }
     let segments: Vec<Segment> = (0..devices.len())
         .map(|i| {
             let points = vec![hub, pos[i]];
             let physical = polyline_length(&points);
-            Segment { id: format!("S{}", i + 1), start: common, end: i, points, physical, length: physical, wires: Vec::new(), diameter: 0.0 }
+            Segment { id: 0, name: format!("S{}", i + 1), start: common, end: i, points, physical, length: physical, wires: Vec::new(), diameter: 0.0 }
         })
         .collect();
     let at = |d: &str| devices.iter().position(|x| x == d).unwrap_or(0);
@@ -559,10 +655,10 @@ fn merge_short(mut nodes: Vec<Node>, mut segments: Vec<Segment>, mut routes: Vec
         }
     }
     for (i, n) in nodes.iter_mut().enumerate() {
-        n.id = format!("N{}", i + 1);
+        n.name = format!("N{}", i + 1);
     }
     for (i, s) in segments.iter_mut().enumerate() {
-        s.id = format!("S{}", i + 1);
+        s.name = format!("S{}", i + 1);
     }
     (nodes, segments, routes)
 }
@@ -590,7 +686,7 @@ pub fn simplify(points: Vec<V3>) -> Vec<V3> {
 /// A problem of a stored topology or of the parts on its segments.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Problem {
-    /// Two nodes, segments, protections or fixings have the same id.
+    /// Two nodes, segments, protections or fixings have the same name.
     DuplicateId(String),
     /// A segment ends at a node that does not exist: (segment, node).
     UnknownNode(String, String),
@@ -617,22 +713,23 @@ pub fn problems(prj: &Project, an: &dyn Wired, h: &Harness) -> Vec<Problem> {
 pub fn problems_in(prj: &Project, h: &Harness, ws: &[HarnessWire], t: &Topology) -> Vec<Problem> {
     let mut v = Vec::new();
     let mut ids: BTreeSet<&str> = BTreeSet::new();
-    for id in h.nodes.iter().map(|n| &n.id).chain(h.segments.iter().map(|s| &s.id)).chain(h.protections.iter().map(|p| &p.id)).chain(h.fixings.iter().map(|f| &f.id)) {
+    for id in h.nodes.iter().map(|n| &n.name).chain(h.segments.iter().map(|s| &s.name)).chain(h.protections.iter().map(|p| &p.name)).chain(h.fixings.iter().map(|f| &f.name)) {
         if !id.is_empty() && !ids.insert(id) {
             v.push(Problem::DuplicateId(id.clone()));
         }
     }
     for s in &h.segments {
         for n in [&s.start, &s.end] {
-            if !h.nodes.iter().any(|x| x.id == *n) {
-                v.push(Problem::UnknownNode(s.id.clone(), n.clone()));
+            let nodes = || h.nodes.iter().map(|x| (x.id, x.name.as_str()));
+            if n.find(nodes()).is_none() {
+                v.push(Problem::UnknownNode(s.name.clone(), n.shown(nodes())));
             }
         }
     }
-    let on_segment = h.protections.iter().map(|p| (&p.id, &p.segment, vec![p.start, p.end])).chain(h.fixings.iter().map(|f| (&f.id, &f.segment, vec![f.location])));
+    let on_segment = h.protections.iter().map(|p| (&p.name, &p.segment, vec![p.start, p.end])).chain(h.fixings.iter().map(|f| (&f.name, &f.segment, vec![f.location])));
     for (id, seg, at) in on_segment {
-        if !seg.is_empty() && t.segment_index(seg).is_none() {
-            v.push(Problem::UnknownSegment(id.clone(), seg.clone()));
+        if *seg != Place::Unset && t.segment_index(seg).is_none() {
+            v.push(Problem::UnknownSegment(id.clone(), t.segment_name(seg)));
         }
         if at.iter().any(|x| !(0.0..=1.0).contains(x)) {
             v.push(Problem::OutOfRange(id.clone()));
@@ -655,7 +752,7 @@ pub fn problems_in(prj: &Project, h: &Harness, ws: &[HarnessWire], t: &Topology)
     for (i, n) in t.nodes.iter().enumerate().filter(|(_, n)| n.bend_radius > 0.0) {
         let d = t.segments.iter().filter(|s| s.start == i || s.end == i).map(|s| s.diameter).fold(0.0, f32::max);
         if n.bend_radius + 1e-3 < factor * d {
-            v.push(Problem::BendRadius(n.id.clone(), n.bend_radius, factor * d));
+            v.push(Problem::BendRadius(n.name.clone(), n.bend_radius, factor * d));
         }
     }
     v
