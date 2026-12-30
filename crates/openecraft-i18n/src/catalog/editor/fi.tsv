@@ -2414,6 +2414,7 @@ Macro {} saved	Makro {} tallennettu
 Macros (JSON, EMA, EDZ)	Makrot (JSON, EMA, EDZ)
 Macros ({})	Makrot ({})
 Macros inserted from now on are recorded as macro boxes.	Tästä lähtien lisätyt makrot tallennetaan makrolaatikoina.
+Macros not read ({})	Lukematta jääneet makrot ({})
 Macros placed on the pages (not printed)	Sivuille sijoitetut makrot (ei tulosteta)
 Macro…	Makro…
 Made the pull request #{}	Luotiin pull request #{}
@@ -3708,6 +3709,7 @@ Report page	Raporttisivu
 Report with all harness wires	Raportti kaikista johtosarjan johdoista
 Reports, the bill of materials and exports take the prices from the list of this currency; empty: each part in its own. Prices are never converted: a part without a price in this currency is shown with ?.	Raportit, osaluettelo ja viennit ottavat hinnat tämän valuutan luettelosta; tyhjä: kukin osa omassaan. Hintoja ei koskaan muunneta: osa, jolla ei ole hintaa tässä valuutassa, näytetään merkillä ?.
 Representation	Esitystapa
+Representation type {}	Esitystyyppi {}
 Representation {} added to macro {}	Esitystapa {} lisätty makroon {}
 Representation {} of macro {} replaced	Makron {1} esitystapa {0} korvattu
 Representations	Esitystavat
@@ -4482,6 +4484,7 @@ Target folder	Kohdekansio
 Target languages	Kohdekielet
 Target: {}	Kohdekansio: {}
 Task area on it	Tehtäväalue sen päällä
+Technical notes of the import	Tuonnin tekniset huomautukset
 Tell me of new releases, install them when I say so	Kerro uusista versioista, asenna ne, kun sanon
 Temperature rating of the insulation	Eristyksen lämpötilaluokitus
 Temperature rating of the terminals	Liittimien lämpötilaluokitus
@@ -5068,6 +5071,7 @@ This project was made before text sizes were heights of the capitals (ISO 3098):
 This repository names programs itself that git can run for a commit. Nothing was committed yet:	Tämä tietovarasto nimeää itse ohjelmia, joita git voi suorittaa commitin yhteydessä. Mitään ei ole vielä commitoitu:
 This repository names programs itself that git can run for this step. Nothing was changed or sent yet:	Tämä tietovarasto nimeää itse ohjelmia, joita git voi suorittaa tätä vaihetta varten. Mitään ei ole vielä muutettu tai lähetetty:
 This repository names programs itself that git runs for later steps, such as a commit. Nothing was set up yet:	Tämä tietovarasto nimeää itse ohjelmia, joita git suorittaa myöhemmissä vaiheissa, kuten commitissa. Mitään ei ole vielä määritetty:
+This representation has no drawing to place	Tällä esityksellä ei ole sijoitettavaa piirustusta
 This server cannot validate a saved sign-in. Sign in with your password.	Tämä palvelin ei voi tarkistaa tallennettua kirjautumista. Kirjaudu salasanalla.
 This stretch runs straight at any angle instead of in right angles	Tämä osuus kulkee suorana missä tahansa kulmassa suorien kulmien sijaan
 This terminal	Tämä riviliitin
@@ -5238,6 +5242,7 @@ Valve terminals, service units and manifolds: their fluid devices in slot order,
 Variable	Muuttuja
 Variable of the program	Ohjelman muuttuja
 Variables	Muuttujat
+Variant {}	Muunnelma {}
 Variant {} of macro {} replaced	Makron {1} muunnelma {0} korvattu
 Variant {} of macro {} saved	Makron {1} muunnelma {0} tallennettu
 Vault	Vault
