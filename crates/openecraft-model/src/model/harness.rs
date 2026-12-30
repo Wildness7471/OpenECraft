@@ -291,6 +291,9 @@ pub struct Segment {
     /// The nodes of both ends.
     pub start: Place,
     pub end: Place,
+    /// No wire is laid through it.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub closed: bool,
     /// Points of the centre curve between the two nodes, mm.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub points: Vec<V3>,

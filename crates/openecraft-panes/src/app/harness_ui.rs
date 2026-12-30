@@ -514,8 +514,8 @@ pub fn topology_section(ui: &mut egui::Ui, view: &mut usize, h: &mut Harness, t:
             }
         });
         ui.separator();
-        egui::Grid::new("hsegments").striped(true).num_columns(6).show(ui, |ui| {
-            for head in [tr("Segment"), tr("Nodes"), tr("Formboard length"), tr("Centre curve"), tr("Bundle Ø"), tr("Wires")] {
+        egui::Grid::new("hsegments").striped(true).num_columns(7).show(ui, |ui| {
+            for head in [tr("Segment"), tr("Nodes"), tr("Formboard length"), tr("Centre curve"), tr("Bundle Ø"), tr("Wires"), ""] {
                 ui.label(RichText::new(head).strong());
             }
             ui.end_row();
@@ -533,6 +533,9 @@ pub fn topology_section(ui: &mut egui::Ui, view: &mut usize, h: &mut Harness, t:
                 ui.label(format!("{:.0} mm", s.physical));
                 ui.label(format!("{:.1} mm", s.diameter));
                 ui.label(s.wires.len().to_string());
+                if let Some(x) = h.segments.get_mut(i).filter(|x| editable && x.id == s.id) {
+                    ui.checkbox(&mut x.closed, tr("Closed: nothing is routed along it"));
+                }
                 ui.end_row();
             }
         });

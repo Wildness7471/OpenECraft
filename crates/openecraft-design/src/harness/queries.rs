@@ -17,6 +17,7 @@
 //! routes it changed. The functions themselves stay as the oracle of the equality tests, and for a harness that cannot
 //! be told from another one by its id and its tag (an older file).
 
+use super::rules::{self, WireSteps};
 use super::topology::{self, Topology};
 use super::{joined, listed, measured, Harness, HarnessWire, Wired};
 use crate::model::Project;
@@ -41,13 +42,13 @@ type Ways = Vec<Option<Vec<V3>>>;
 
 fn wires(db: &Db, id: u64) -> Result<Vec<HarnessWire>, Error> {
     let listed = db.input::<u64, Vec<HarnessWire>>("harness_listed", &id)?;
-    Ok(measured(&db.input::<u64, Bundle>("harness", &id)?.0, Vec::clone(&listed)))
+    Ok(measured(&db.input::<u64, Bundle>("harness", &id)?.0, &db.input::<u64, Vec<WireSteps>>("harness_steps", &id)?, Vec::clone(&listed)))
 }
 
 fn topology(db: &Db, id: u64) -> Result<Topology, Error> {
     let (h, wires) = (db.input::<u64, Bundle>("harness", &id)?, db.get(&WIRES, id)?);
     if !h.0.nodes.is_empty() {
-        return Ok(topology::stored(&h.0, &wires));
+        return Ok(topology::stored(&h.0, &wires, &db.input::<u64, Vec<WireSteps>>("harness_steps", &id)?));
     }
     Ok(topology::along(*db.input::<(), f32>("harness_grid", &())?, &db.input::<u64, Ways>("harness_ways", &id)?, &wires))
 }
@@ -155,7 +156,7 @@ impl HarnessQueries {
             self.taken.clear();
             self.ways.clear();
             let gone: Vec<u64> = self.held.iter().copied().filter(|id| prj.harnesses.iter().all(|x| x.id != *id)).collect();
-            for name in ["harness", "harness_listed", "harness_ways"] {
+            for name in ["harness", "harness_listed", "harness_steps", "harness_ways"] {
                 self.db.remove_inputs(name, &gone);
             }
             gone.iter().for_each(|id| {
@@ -170,6 +171,8 @@ impl HarnessQueries {
             self.ways.remove(&h.id);
             self.db.set_input("harness_listed", &h.id, self.places.listed(prj, an, &h.tag), Durability::Low);
         }
+        let listed = self.db.input::<u64, Vec<HarnessWire>>("harness_listed", &h.id).ok()?;
+        self.db.set_input("harness_steps", &h.id, rules::steps(prj, h, &listed), Durability::Low);
         Some(())
     }
 }

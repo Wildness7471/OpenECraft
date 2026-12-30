@@ -310,3 +310,23 @@ fn a_clip_on_one_segment_stores_the_topology_and_refers_to_the_segment_by_id() {
     let h = &s.project().unwrap().harnesses[0];
     assert_eq!(h.parts[0].node, Place::Id(h.nodes[0].id));
 }
+
+#[test]
+fn a_segment_is_closed_and_named_in_a_routing_rule_by_the_commands() {
+    let mut s = demo_session();
+    let t = run(&mut s, "store_harness_topology", json!({ "harness": "-WH1" })).and_then(|_| run(&mut s, "harness_topology", json!({ "harness": "-WH1" }))).unwrap();
+    let (short, wire) = t["routes"].as_array().unwrap().iter().find_map(|r| Some((r["segments"][0].as_str()?.to_string(), format!("{}|{}", r["from"].as_str()?, r["to"].as_str()?)))).unwrap();
+    let old = t["segments"].as_array().unwrap().iter().find(|x| x["id"] == short.as_str()).unwrap().clone();
+    assert_eq!(old["closed"], false);
+    run(&mut s, "set_harness_segment", json!({ "harness": "-WH1", "id": "SX", "start": old["start"], "end": old["end"], "length": 99_999 })).unwrap();
+    let rule = run(&mut s, "add_route_rule", json!({ "wire": wire, "through": "-WH1:SX" })).unwrap();
+    assert_eq!((&rule["steps"][0]["harness"], &rule["steps"][0]["name"], &rule["steps"][0]["take"]), (&json!("-WH1"), &json!("SX"), &json!("through")));
+    let of = |t: &Value| t["routes"].as_array().unwrap().iter().filter(|r| r["segments"].as_array().is_some_and(|s| s.iter().any(|x| x == "SX"))).map(|r| format!("{}|{}", r["from"].as_str().unwrap(), r["to"].as_str().unwrap())).collect::<Vec<_>>();
+    let t = run(&mut s, "harness_topology", json!({ "harness": "-WH1" })).unwrap();
+    assert!(!of(&t).is_empty() && of(&t).iter().all(|w| *w == wire), "{:?}", of(&t));
+    let t = run(&mut s, "set_harness_segment", json!({ "harness": "-WH1", "id": "SX", "closed": true })).unwrap();
+    assert!(of(&t).is_empty());
+    let rules = run(&mut s, "list_route_rules", json!({})).unwrap();
+    assert!(rules["problems"][0].as_str().unwrap().contains("is closed"), "{rules}");
+    assert!(run(&mut s, "add_route_rule", json!({ "wire": wire, "avoid": "-WH1:S99" })).unwrap_err().contains("No segment"));
+}

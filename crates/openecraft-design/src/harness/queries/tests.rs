@@ -1,6 +1,7 @@
 use super::*;
 use crate::harness::wires as wires_of;
 use crate::model::harness::{Node, Place, Segment};
+use crate::model::routing3d::{RouteRule, RouteStep, RuleTarget, Take};
 use crate::model::{Page, PageKind, SymbolInst};
 use crate::netlist::{connection_key, Connection, Netlist, PinRef};
 use crate::panel::RoutedWire;
@@ -113,6 +114,19 @@ fn an_edit_of_one_harness_computes_no_other_one() {
     let gone = prj.harnesses.remove(0);
     assert_eq!(ask(&mut q, &prj, &an, 6), (8, 8));
     assert!(!q.held.contains(&gone.id) && q.db.memos() == 4);
+}
+
+#[test]
+fn a_changed_routing_rule_shows_with_the_same_analysis() {
+    let (mut prj, an) = harnesses(1);
+    let mut q = HarnessQueries::default();
+    assert_eq!(ask(&mut q, &prj, &an, 1), (1, 1));
+    prj.layout.route_rules.push(RouteRule { id: 1, applies_to: RuleTarget::Wires, steps: vec![RouteStep::Segment { take: Take::Avoid, segment: 2005 }], ..Default::default() });
+    assert_eq!(ask(&mut q, &prj, &an, 1), (2, 2));
+    assert!(!q.topology(&prj, &an, 1, &prj.harnesses[0]).unwrap().skipped.is_empty(), "the line has no other way");
+    // A rule that names no segment is none of these results.
+    prj.layout.route_rules.push(RouteRule { id: 2, applies_to: RuleTarget::Wires, ..Default::default() });
+    assert_eq!(ask(&mut q, &prj, &an, 1), (2, 2));
 }
 
 #[test]

@@ -5,12 +5,16 @@
 //! the panel layout, and connectors outside the layout are placed around the common
 //! node like on the nailboard (branch lengths fitted to the wire lengths).
 
+use super::rules::{self, WireSteps};
 use super::{bundle_diameter, HarnessWire};
 use crate::harness::Wired;
 use crate::model::harness::{Harness, Node as StoredNode, Place, Segment as StoredSegment};
 use crate::model::{natural_cmp, Project};
+use crate::panel::network::Steps;
+use crate::panel::route_rules::{follow, Ruled, Step};
+use crate::shortest::{reach, Edge, Reached};
 use openecraft_parts::vec3::{add, dist, norm, sub, V3};
-use std::collections::{BTreeMap, BTreeSet, BinaryHeap};
+use std::collections::{BTreeMap, BTreeSet};
 
 /// Branch length used when no wire of a connector has a length, mm.
 pub const DEFAULT_BRANCH: f32 = 300.0;
@@ -80,6 +84,8 @@ pub struct Segment {
     /// Node indices.
     pub start: usize,
     pub end: usize,
+    /// No wire is laid through it.
+    pub closed: bool,
     /// Centre curve from the start node to the end node, mm.
     pub points: Vec<V3>,
     /// Length of the centre curve, mm.
@@ -100,6 +106,9 @@ pub struct Topology {
     /// Per harness wire the segments from its first to its second end; `None`: the
     /// wire cannot be routed (an end has no node, the nodes are not connected).
     pub routes: Vec<Option<Vec<usize>>>,
+    /// The steps of routing rules a wire (by its index) does not follow, with the rule that overrules one (`None`: there
+    /// is no such way).
+    pub skipped: Vec<(usize, Step, Option<u64>)>,
 }
 
 impl Topology {
@@ -191,7 +200,7 @@ pub fn of(prj: &Project, an: &dyn Wired, tag: &str) -> Option<Topology> {
 }
 
 pub fn build(prj: &Project, an: &dyn Wired, h: &Harness, wires: &[HarnessWire]) -> Topology {
-    if h.nodes.is_empty() { derive(prj, an, wires) } else { stored(h, wires) }
+    if h.nodes.is_empty() { derive(prj, an, wires) } else { stored(h, wires, &rules::steps(prj, h, wires)) }
 }
 
 /// Stores the derived topology in the harness for editing; returns the number of
@@ -226,7 +235,7 @@ pub fn store(prj: &mut Project, an: &dyn Wired, tag: &str) -> Option<(usize, usi
         let same = (0..left.len()).filter(|&i| joins(left[i], start, end) || joins(left[i], end, start)).min_by(|&a, &b| length(left[a]).total_cmp(&length(left[b])));
         match same.map(|i| left.remove(i)) {
             Some(old) => {
-                (new.id, new.name) = (old.id, old.name.clone());
+                (new.id, new.name, new.closed) = (old.id, old.name.clone(), old.closed);
                 // It keeps its direction: a place along it is measured from its start.
                 if !joins(old, start, end) {
                     std::mem::swap(&mut new.start, &mut new.end);
@@ -315,10 +324,11 @@ fn finish(source: Source, nodes: Vec<Node>, mut segments: Vec<Segment>, routes: 
         let own: Vec<HarnessWire> = s.wires.iter().map(|&w| wires[w].clone()).collect();
         s.diameter = if own.is_empty() { 0.0 } else { bundle_diameter(&own) };
     }
-    Topology { source, nodes, segments, routes }
+    Topology { source, nodes, segments, routes, skipped: Vec::new() }
 }
 
-pub(super) fn stored(h: &Harness, wires: &[HarnessWire]) -> Topology {
+/// `steps`: of the routing rules for each wire ([`rules::steps`]).
+pub(super) fn stored(h: &Harness, wires: &[HarnessWire], steps: &[WireSteps]) -> Topology {
     let nodes: Vec<Node> = h.nodes.iter().map(|n| Node { id: n.id, name: n.name.clone(), pos: n.pos, connectors: n.connectors.iter().map(|d| d.to_string()).collect(), bend_radius: n.bend_radius }).collect();
     let at = |node: &Place| node.find(nodes.iter().map(|n| (n.id, n.name.as_str())));
     let segments: Vec<Segment> = h
@@ -328,67 +338,102 @@ pub(super) fn stored(h: &Harness, wires: &[HarnessWire]) -> Topology {
             let (a, b) = (at(&s.start)?, at(&s.end)?);
             let points: Vec<V3> = std::iter::once(nodes[a].pos).chain(s.points.iter().copied()).chain(std::iter::once(nodes[b].pos)).collect();
             let physical = polyline_length(&points);
-            Some(Segment { id: s.id, name: s.name.clone(), start: a, end: b, physical, length: if s.length > 0.0 { s.length } else { physical }, points, wires: Vec::new(), diameter: 0.0 })
+            Some(Segment { id: s.id, name: s.name.clone(), start: a, end: b, closed: s.closed, physical, length: if s.length > 0.0 { s.length } else { physical }, points, wires: Vec::new(), diameter: 0.0 })
         })
         .collect();
     let node_of = |dev: &str| nodes.iter().position(|n| n.connectors.iter().any(|c| c == dev));
-    let routes = wires.iter().map(|w| shortest(&nodes, &segments, node_of(&w.from.0)?, node_of(&w.to.0)?)).collect();
-    finish(Source::Stored, nodes, segments, routes, wires)
-}
-
-#[derive(PartialEq)]
-struct Visit(f32, usize);
-
-impl Eq for Visit {}
-
-impl PartialOrd for Visit {
-    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
-        Some(self.cmp(other))
+    let bundle = Bundle::new(nodes.len(), &segments);
+    let (mut routes, mut skipped) = (Vec::new(), Vec::new());
+    for (i, w) in wires.iter().enumerate() {
+        let (route, ruled) = match (node_of(&w.from.0), node_of(&w.to.0)) {
+            (Some(a), Some(b)) => bundle.led(a, b, steps.get(i)),
+            _ => (None, Ruled::default()),
+        };
+        routes.push(route);
+        skipped.extend(ruled.skipped.into_iter().map(|(step, by)| (i, step, by)));
     }
+    Topology { skipped, ..finish(Source::Stored, nodes, segments, routes, wires) }
 }
 
-impl Ord for Visit {
-    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
-        other.0.total_cmp(&self.0).then(other.1.cmp(&self.1))
+/// Whole micrometres: ways of the same length are equal in whatever order they are added up.
+fn micrometres(length: f32) -> u64 {
+    (f64::from(length.max(0.0)) * 1000.0).round() as u64
+}
+
+/// The segments as a network with `nodes` nodes ([`crate::shortest`]).
+pub struct Bundle<'a> {
+    segments: &'a [Segment],
+    /// The segments at each node.
+    at: Vec<Vec<usize>>,
+}
+
+impl<'a> Bundle<'a> {
+    pub fn new(nodes: usize, segments: &'a [Segment]) -> Bundle<'a> {
+        let mut at = vec![Vec::new(); nodes];
+        for (i, s) in segments.iter().enumerate().filter(|(_, s)| !s.closed) {
+            at[s.start].push(i);
+            at[s.end].push(i);
+        }
+        Bundle { segments, at }
     }
-}
 
-/// Segments of the shortest way between two nodes (Dijkstra).
-pub fn shortest(nodes: &[Node], segments: &[Segment], from: usize, to: usize) -> Option<Vec<usize>> {
-    let mut best = vec![f32::MAX; nodes.len()];
-    let mut via: Vec<Option<usize>> = vec![None; nodes.len()];
-    let mut heap = BinaryHeap::new();
-    best[from] = 0.0;
-    heap.push(Visit(0.0, from));
-    while let Some(Visit(d, n)) = heap.pop() {
-        if n == to {
-            break;
+    fn other_end(&self, segment: usize, node: usize) -> usize {
+        let s = &self.segments[segment];
+        if s.start == node { s.end } else { s.start }
+    }
+
+    fn reach(&self, seeds: &[(usize, u64)], stop: Option<usize>, without: &[usize]) -> Reached<u64, usize> {
+        let edges = |node: usize| self.at[node].iter().filter(move |i| !without.contains(i)).map(move |&i| Edge { to: self.other_end(i, node), length: micrometres(self.segments[i].length), by: i });
+        // Of two equal ways the one of the segment listed first. Not by the IDs: those given to an older file on reading are
+        // in no order, and its wires would change over to another segment.
+        reach(self.at.len(), seeds, stop, edges, |new, old| new < old)
+    }
+
+    /// The segments of the shortest way between two nodes that is led through and round the segments `steps` names by ID,
+    /// and its length, µm; `None`: there is none that runs through no segment twice.
+    pub fn way(&self, from: usize, to: usize, steps: &Steps) -> Option<(Vec<usize>, u64)> {
+        let index = |id: &u64| self.segments.iter().position(|s| s.id == *id);
+        let through: Vec<usize> = steps.through.iter().map(|id| index(id).filter(|&i| !self.segments[i].closed)).collect::<Option<_>>()?;
+        // No other stretch of the way may use up a segment it is led through.
+        let without: Vec<usize> = steps.avoid.iter().filter_map(index).chain(through.iter().copied()).collect();
+        let mut seeds = vec![(from, 0)];
+        let mut legs = Vec::new();
+        for &i in &through {
+            let r = self.reach(&seeds, None, &without);
+            let (s, length) = (&self.segments[i], micrometres(self.segments[i].length));
+            seeds = [(s.end, s.start), (s.start, s.end)].into_iter().filter(|(_, near)| r.length[*near] != u64::MAX).map(|(far, near)| (far, r.length[near].saturating_add(length))).collect();
+            legs.push((r, i));
         }
-        if d > best[n] {
-            continue;
-        }
-        for (si, s) in segments.iter().enumerate() {
-            let other = if s.start == n { s.end } else if s.end == n { s.start } else { continue };
-            let nd = d + s.length.max(0.0);
-            if nd < best[other] {
-                best[other] = nd;
-                via[other] = Some(si);
-                heap.push(Visit(nd, other));
+        let last = self.reach(&seeds, Some(to), &without);
+        let length = Some(last.length[to]).filter(|l| *l != u64::MAX)?;
+        let (mut route, mut node) = (Vec::new(), to);
+        let back = |r: &Reached<u64, usize>, node: &mut usize, route: &mut Vec<usize>| {
+            while let Some((before, segment)) = r.before[*node] {
+                route.push(segment);
+                *node = before;
             }
+        };
+        back(&last, &mut node, &mut route);
+        for (r, i) in legs.iter().rev() {
+            route.push(*i);
+            node = self.other_end(*i, node);
+            back(r, &mut node, &mut route);
         }
+        route.reverse();
+        let mut once = BTreeSet::new();
+        route.iter().all(|i| once.insert(*i)).then_some((route, length))
     }
-    if best[to] == f32::MAX {
-        return None;
+
+    /// The way of a wire by the rules for it, else the shortest, and the steps it does not keep.
+    fn led(&self, from: usize, to: usize, by: Option<&WireSteps>) -> (Option<Vec<usize>>, Ruled) {
+        let Some(by) = by.filter(|by| !by.steps.is_empty()) else { return (self.way(from, to, &Steps::default()).map(|w| w.0), Ruled::default()) };
+        let (led, ruled) = follow(&by.steps, true, |s| {
+            let turned = Steps { through: s.through.iter().rev().copied().collect(), avoid: s.avoid.clone() };
+            let turned = if by.either_way && s.through.len() > 1 { self.way(from, to, &turned) } else { None };
+            self.way(from, to, s).into_iter().chain(turned).min_by_key(|w| w.1).map(|w| w.0)
+        });
+        (led.or_else(|| self.way(from, to, &Steps::default()).map(|w| w.0)), ruled)
     }
-    let mut route = Vec::new();
-    let mut n = to;
-    while n != from {
-        let si = via[n]?;
-        route.push(si);
-        n = if segments[si].start == n { segments[si].end } else { segments[si].start };
-    }
-    route.reverse();
-    Some(route)
 }
 
 /// The 3D route of a harness wire in the panel layout, from its first to its second
@@ -569,7 +614,7 @@ pub(super) fn along(grid: f32, polys: &[Option<Vec<V3>>], wires: &[HarnessWire])
             let inner = chain[1..chain.len() - 1].iter().map(|c| c.map(|v| v as f32 * cell));
             let points = simplify(std::iter::once(nodes[n].pos).chain(inner).chain(std::iter::once(nodes[end].pos)).collect());
             let physical = polyline_length(&points);
-            segments.push(Segment { id: 0, name: format!("S{}", si + 1), start: n, end, points, physical, length: physical, wires: Vec::new(), diameter: 0.0 });
+            segments.push(Segment { id: 0, name: format!("S{}", si + 1), start: n, end, points, closed: false, physical, length: physical, wires: Vec::new(), diameter: 0.0 });
         }
     }
     let routes = keys
@@ -601,7 +646,7 @@ fn star(devices: &[String], pos: &[V3], hub: V3, wires: &[HarnessWire]) -> Topol
         .map(|i| {
             let points = vec![hub, pos[i]];
             let physical = polyline_length(&points);
-            Segment { id: 0, name: format!("S{}", i + 1), start: common, end: i, points, physical, length: physical, wires: Vec::new(), diameter: 0.0 }
+            Segment { id: 0, name: format!("S{}", i + 1), start: common, end: i, points, closed: false, physical, length: physical, wires: Vec::new(), diameter: 0.0 }
         })
         .collect();
     let at = |d: &str| devices.iter().position(|x| x == d).unwrap_or(0);

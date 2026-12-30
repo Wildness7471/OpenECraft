@@ -50,6 +50,14 @@ between the same nodes. A protection or fixing whose segment was removed covers 
 `#` and the number as its segment and is reported. A protection or fixing put on a single segment of a
 derived topology (`set_harness_protection`, `set_harness_fixing`) stores the topology first.
 
+A wire takes the shortest way through the stored segments, of two equal ones that of the segment listed first.
+A closed segment is not used. To send wires another way, a routing rule of the panel layout can name
+segments (`add_route_rule` with `through` or `avoid` and `-WH1:S1`): the rules apply in their order, for
+one wire, a potential, a class, all cables (their cores) or all wires, and hold for the wires that run in
+the harness. The check *Routing rules* reports a step whose segment is gone or closed, that no way of the
+wire keeps, or that names a segment of a harness in which nothing the rule applies to runs, and a cable
+duct for a wire that runs in a harness only.
+
 ## Harness interface (JSON)
 
 ```json
@@ -170,7 +178,7 @@ the `Specified_…` occurrences of assembly parts.
 | `harness_data` | the harness interface document (one or all harnesses) |
 | `harness_topology` | nodes, segments, the way of each wire, problems |
 | `store_harness_topology`, `clear_harness_topology` | store the derived topology for editing, drop it |
-| `set_harness_node`, `set_harness_segment` | add, change or remove nodes and segments (stores the derived topology first) |
+| `set_harness_node`, `set_harness_segment` | add, change or remove nodes and segments (stores the derived topology first); no wire is laid through a segment that is `closed` |
 | `set_harness_protection`, `set_harness_fixing` | protections and fixings |
 | `set_harness_end` | terminal, seal, cavity plug, stripping length and KBL usage of a connector or pin |
 | `set_harness_part` | accessories, co-pack parts, assemblies, components |

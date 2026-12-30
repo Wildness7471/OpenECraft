@@ -99,6 +99,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("end", Kind::Str, tr_const!("Node id at the end")),
             optional("points", Kind::Str, tr_const!("Points of the centre curve between the nodes: x,y,z separated by semicolons, mm")),
             optional("length", Kind::Num, tr_const!("Formboard length, mm (0: length of the centre curve)")),
+            optional("closed", Kind::Bool, tr_const!("Closed: nothing is routed along it")),
             REMOVE,
         ],
         run: set_segment,
@@ -328,7 +329,7 @@ fn harness_topology(prj: &Project, a: &Args) -> Result<Value, String> {
         .iter()
         .map(|s| {
             json!({
-                "id": s.name, "start": t.nodes[s.start].name, "end": t.nodes[s.end].name, "length_mm": round(s.length), "physical_length_mm": round(s.physical),
+                "id": s.name, "closed": s.closed, "start": t.nodes[s.start].name, "end": t.nodes[s.end].name, "length_mm": round(s.length), "physical_length_mm": round(s.physical),
                 "diameter_mm": round(s.diameter), "points": s.points.iter().map(|q| point(*q)).collect::<Vec<_>>(), "wires": s.wires.iter().map(|&w| ws[w].number.clone()).collect::<Vec<_>>(),
             })
         })
@@ -525,6 +526,9 @@ fn set_segment(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         }
         if let Some(l) = num_in(a, "length", 0.0, NO_MAX)? {
             s.length = l;
+        }
+        if let Some(closed) = a.value("closed").and_then(Value::as_bool) {
+            s.closed = closed;
         }
         h.bind_places();
         harness_topology(prj, a)

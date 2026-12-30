@@ -13,6 +13,7 @@ use std::sync::Arc;
 pub use crate::model::harness::{sort_ends, End, ExtraPart, Fixing, FixingKind, Harness, PartKind, Place, Protection, ProtectionKind};
 
 pub mod queries;
+pub mod rules;
 pub mod topology;
 
 /// KBL connector usages ([`End::usage`]).
@@ -256,6 +257,8 @@ pub struct HarnessWire {
     pub target: Option<(usize, u64)>,
     /// Potential of the wire.
     pub net: String,
+    /// Potential as the wiring shows it ([`crate::netlist::Connection::potential`]).
+    pub potential: String,
     /// Cable tag and core, if the wire is a cable core.
     pub cable: String,
     pub core: String,
@@ -287,7 +290,7 @@ pub fn wires(prj: &Project, an: &dyn Wired, tag: &str) -> Vec<HarnessWire> {
     let routed = |a: &str, b: &str| an.wiring().iter().find(|w| (w.from == a && w.to == b) || (w.from == b && w.to == a)).map(|w| w.length);
     let wires = listed(prj, an.connections().iter().filter(|c| c.harness == tag), &routed);
     match prj.harnesses.iter().find(|h| h.tag == tag) {
-        Some(h) => measured(h, wires),
+        Some(h) => measured(h, &rules::steps(prj, h, &wires), wires),
         None => wires,
     }
 }
@@ -309,6 +312,7 @@ fn listed<'a>(prj: &Project, conns: impl Iterator<Item = &'a crate::netlist::Con
                 routed: routed.is_some(),
                 target: Some((c.a.page, prj.pages[c.a.page].symbols[c.a.sym].id)),
                 net: c.net.clone(),
+                potential: c.potential.clone(),
                 cable: c.cable.clone(),
                 core: c.core.clone(),
                 key: c.key,
@@ -321,10 +325,10 @@ fn listed<'a>(prj: &Project, conns: impl Iterator<Item = &'a crate::netlist::Con
 
 /// The wires of the harness `h` with the lengths of those outside the panel layout: along the stored topology, if it
 /// routes them, otherwise the length of the harness.
-fn measured(h: &Harness, mut v: Vec<HarnessWire>) -> Vec<HarnessWire> {
+fn measured(h: &Harness, steps: &[rules::WireSteps], mut v: Vec<HarnessWire>) -> Vec<HarnessWire> {
     v.iter_mut().filter(|w| !w.routed).for_each(|w| w.length = h.length * 1000.0);
     if !h.nodes.is_empty() {
-        let t = topology::stored(h, &v);
+        let t = topology::stored(h, &v, steps);
         for (i, w) in v.iter_mut().enumerate().filter(|(_, w)| !w.routed) {
             if let Some(l) = t.wire_length(i).filter(|l| *l > 0.0) {
                 w.length = l;
