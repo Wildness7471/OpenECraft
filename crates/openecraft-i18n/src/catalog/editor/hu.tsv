@@ -3845,7 +3845,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (uncertain)	{} (bizonytalan)
 {} ({} open)	{} ({} nyitott)
 {} / {} mm  (column {})	{} / {} mm  ({}. oszlop)
-{} EPLAN symbol definitions read, {} not in the file. Import the parts again to use them.	{} EPLAN-szimbólumdefiníció beolvasva, {} nincs a fájlban. Importáld újra az alkatrészeket, hogy használják őket.
 {} PLC function texts updated	{} PLC-funkciószöveg frissítve
 {} Vault items found for the project parts	{} Vault-elem található a projektalkatrészekhez
 {} Vault items found: review the changes in the integration window	{} Vault-elem található: tekintse át a változásokat az integrációs ablakban
@@ -4019,6 +4018,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} pages, users: {}	{} oldal, felhasználók: {}
 {} pages; their names start with {}	{} oldal; nevük ezzel kezdődik: {}
 {} parts added to the database	{} alkatrész hozzáadva az adatbázishoz
+{} parts did not move into the parts folder as they were. Their original data is in {}.	{} alkatrész nem változatlanul került az alkatrészmappába. Az eredeti adataik helye: {}.
 {} parts of the database updated – synchronize the project parts in parts management	Az adatbázis {} alkatrésze frissítve – szinkronizálja a projektalkatrészeket az alkatrészkezelésben
 {} parts of the network	{} részhálózat
 {} parts were not imported completely	{} alkatrész nem lett teljesen importálva
