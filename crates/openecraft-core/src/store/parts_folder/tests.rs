@@ -29,12 +29,27 @@ fn a_folder_written_as_a_project_writes_its_parts_passes() {
 
 #[test]
 fn a_slash_in_the_part_number_is_kept_and_escaped_in_the_file_name() {
-    let numbers = ["TB.LNPG/M63", "ASS.A-MCSSP-80200/G", "WAGO.750-306/000-005"];
+    let numbers = [
+        "TB.LNPG/M63",
+        "ASS.A-MCSSP-80200/G",
+        "WAGO.750-306/000-005",
+        "PXC.0825670:/",
+        "PXC.IBS RBC-T/",
+        "PXC.SAC-4P-M12MS-M8FS SH BK/.../.",
+        "PXC.SAC-3P-M12Y-2XM12FR-2LB/.../..",
+        "TB.A//B",
+        "TB.A\\B",
+        "/TB.X",
+    ];
     let parts: Vec<Part> = numbers.iter().map(|n| part(n)).collect();
     let (fs, dir) = folder(&parts);
     assert!(fs.exists(&dir.join("parts/TB/LNPG%2FM63.json")));
     assert!(fs.exists(&dir.join("parts/ASS/A-MCSSP-80200%2FG.json")));
     assert!(fs.exists(&dir.join("parts/WAGO/750-306%2F000-005.json")));
+    assert!(fs.exists(&dir.join("parts/PXC/0825670%3A%2F.json")));
+    assert!(fs.exists(&dir.join("parts/TB/A%2F%2FB.json")));
+    assert!(fs.exists(&dir.join("parts/TB/A%5CB.json")));
+    assert!(fs.exists(&dir.join("parts/%2FTB/X.json")));
     assert!(!fs.exists(&dir.join("parts/TB/LNPG/M63.json")));
     let read = read(&fs, dir);
     let mut got: Vec<&str> = read.iter().map(|p| p.number.as_str()).collect();
@@ -50,6 +65,45 @@ fn a_slash_in_the_part_number_is_kept_and_escaped_in_the_file_name() {
     assert_eq!(check(&fs, dir, true), Vec::new());
 }
 
+fn example(number: &str, manufacturer: &str, order_number: &str, type_number: &str, description: &str) -> Part {
+    Part {
+        number: number.into(),
+        manufacturer: manufacturer.into(),
+        order_number: order_number.into(),
+        type_number: type_number.into(),
+        description: description.into(),
+        licence: format!("Datasheet of {manufacturer}"),
+        ..Default::default()
+    }
+}
+
+#[test]
+fn manufacturer_examples_with_dots_and_special_characters_round_trip_side_by_side() {
+    let parts = [
+        example("PXC.0825670", "Phoenix Contact", "0825670", "SD-WMS 3 (SY)R YE", "Wire marking tag"),
+        example("PXC.0825670:/", "Phoenix Contact", "0825670:/", "SD-WMS 3 (SY)R YE:/", "Wire marking tag labelled /"),
+        example("FES.5111184", "Festo", "5111184", "CMMT-AS-...-3A-...", "Servo drive"),
+        example("HAR.09140060313", "HARTING", "09140060313", "Han-Modular hinged frame 6B a..b", "Hinged frame"),
+        example("RIT.3584000", "Rittal", "3584000", "SV 3584.000", "Copper busbar"),
+        example("SLZ.10.01.29.00396", "Schmalz", "10.01.29.00396", "SNGi-AE 10 1.2 V 10 IOL", "Electric needle gripper"),
+    ];
+    assert_ne!(part_file::stem("PXC.0825670"), part_file::stem("PXC.0825670:/"));
+    let (fs, dir) = folder(&parts);
+    assert!(fs.exists(&dir.join("parts/PXC/0825670.json")));
+    assert!(fs.exists(&dir.join("parts/PXC/0825670%3A%2F.json")));
+    assert!(fs.exists(&dir.join("parts/FES/5111184.json")));
+    assert!(fs.exists(&dir.join("parts/HAR/09140060313.json")));
+    assert!(fs.exists(&dir.join("parts/RIT/3584000.json")));
+    assert!(fs.exists(&dir.join("parts/SLZ/10.01.29.00396.json")));
+    let read = read(&fs, dir);
+    let mut got: Vec<(&str, &str, &str)> = read.iter().map(|p| (p.number.as_str(), p.order_number.as_str(), p.type_number.as_str())).collect();
+    got.sort();
+    let mut want: Vec<(&str, &str, &str)> = parts.iter().map(|p| (p.number.as_str(), p.order_number.as_str(), p.type_number.as_str())).collect();
+    want.sort();
+    assert_eq!(got, want);
+    assert_eq!(check(&fs, dir, true), Vec::new());
+}
+
 #[test]
 fn a_malformed_part_number_and_an_unescaped_slash_path_are_errors() {
     let (fs, dir) = folder(&[part("ACME.K1"), part("TB.LNPG/M63")]);
@@ -59,10 +113,10 @@ fn a_malformed_part_number_and_an_unescaped_slash_path_are_errors() {
     fs.write(&dir.join("parts/TB/LNPG/M63.json"), &nested).unwrap();
     let found = checks(&fs, dir);
     assert!(found.iter().any(|(file, check)| file == "parts/TB/LNPG/M63.json" && *check == "file_name"), "{found:?}");
-    // Traversal-like numbers are refused by the gate even when a file can be written for them.
-    let bad = folder(&[part("TB.LNPG/../M63"), part("TB.LNPG\\M63"), part("/TB.LNPG"), part("TB.LNPG//M63")]);
+    // Control characters and blanks at the ends stay refused.
+    let bad = folder(&[part("TB.LNPG/\nM63"), part(" TB.LNPG"), part("TB.LNPG ")]);
     let found = check(&bad.0, bad.1, true);
-    assert!(found.iter().filter(|f| f.finding.check == "part").count() >= 4, "{found:?}");
+    assert!(found.iter().filter(|f| f.finding.check == "part").count() >= 3, "{found:?}");
 }
 
 #[test]
