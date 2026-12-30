@@ -1244,6 +1244,7 @@ yes	ja	oui	sí
 {} (spare)	{} (Reserve)	{} (réserve)	{} (reserva)
 {} ({})	{} ({})	{} ({})	{} ({})
 {} already has a mounting plane {}	{} hat bereits eine Montageebene {}	{} a déjà un plan de montage {}	{} ya tiene un plano de montaje {}
+{} and {} more	{} und {} weitere	{} et {} autres	{} y {} más
 {} cannot be changed for a function definition	{} kann nicht für eine Funktionsdefinition geändert werden	{} ne peut pas être modifié pour une définition de fonction	{} no se puede cambiar para una definición de función
 {} cannot be operated by hand	{} lässt sich nicht von Hand betätigen	{} ne peut pas être actionné à la main	{} no se puede accionar a mano
 {} changes of the operation journal were not in the files yet: they were replayed	{} Änderungen des Operationsjournals waren noch nicht in den Dateien: sie wurden erneut angewendet	{} modifications du journal des transactions n'étaient pas encore dans les fichiers : elles ont été rejouées	{} cambios del diario de operaciones aún no estaban en los archivos: se volvieron a aplicar

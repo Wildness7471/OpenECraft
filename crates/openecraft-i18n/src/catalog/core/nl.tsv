@@ -480,7 +480,6 @@ Cylinder, single-acting	Cilinder, enkelwerkend
 DC +	DC +
 DC -	DC -
 DC control circuits should be blue (IEC 60204-1, 13.2.4)	DC-stuurstroomkringen moeten bij voorkeur blauw zijn (IEC 60204-1, 13.2.4)
-DC control circuits should be blue (NFPA 79, 13.2.4)	DC-stuurstroomkringen moeten bij voorkeur blauw zijn (NFPA 79, 13.2.4)
 DC/DC converter	DC/DC-omvormer
 DGP {}	DGP {}
 DIN 40719-2 / IEC 61346-2 (older schematics)	DIN 40719-2 / IEC 61346-2 (oudere schema's)
@@ -973,7 +972,6 @@ Inductive sensor, 2-wire	Inductieve sensor, 2-draads
 Inductive sensor, 3-wire	Inductieve sensor, 3-draads
 Inductor	Spoel (inductor)
 Inductor, choke	Spoel, smoorspoel
-Industrial control panels for North America: listed components, AWG cross-sections, conductor colours	Industriële besturingskasten voor Noord-Amerika: componenten met listing, AWG-doorsneden, geleiderkleuren
 Info	Info
 Initial value	Beginwaarde
 Inner wall	Binnenwand

@@ -478,7 +478,6 @@ Cylinder, single-acting	Циліндр односторонньої дії
 DC +	DC +
 DC -	DC -
 DC control circuits should be blue (IEC 60204-1, 13.2.4)	Кола керування постійного струму мають бути синіми (IEC 60204-1, 13.2.4)
-DC control circuits should be blue (NFPA 79, 13.2.4)	Кола керування постійного струму мають бути синіми (NFPA 79, 13.2.4)
 DC/DC converter	Перетворювач DC/DC
 DGP {}	DGP {}
 DIN 40719-2 / IEC 61346-2 (older schematics)	DIN 40719-2 / IEC 61346-2 (старіші схеми)
@@ -971,7 +970,6 @@ Inductive sensor, 2-wire	Індуктивний датчик, 2-провідни
 Inductive sensor, 3-wire	Індуктивний датчик, 3-провідний
 Inductor	Котушка індуктивності
 Inductor, choke	Котушка індуктивності, дросель
-Industrial control panels for North America: listed components, AWG cross-sections, conductor colours	Промислові шафи керування для Північної Америки: внесені до переліку компоненти, перерізи AWG, кольори провідників
 Info	Інформація
 Initial value	Початкове значення
 Inner wall	Внутрішня стіна

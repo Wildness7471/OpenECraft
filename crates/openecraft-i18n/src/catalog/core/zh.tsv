@@ -449,7 +449,6 @@ Cylinder, single-acting	气缸，单作用
 DC +	DC +
 DC -	DC -
 DC control circuits should be blue (IEC 60204-1, 13.2.4)	直流控制电路应为蓝色 (IEC 60204-1, 13.2.4)
-DC control circuits should be blue (NFPA 79, 13.2.4)	直流控制电路应为蓝色 (NFPA 79, 13.2.4)
 DC/DC converter	DC/DC 变换器
 DGP {}	DGP {}
 DIN 40719-2 / IEC 61346-2 (older schematics)	DIN 40719-2 / IEC 61346-2（以前的原理图）
@@ -927,7 +926,6 @@ Inductive sensor, 2-wire	电感式传感器，2 线制
 Inductive sensor, 3-wire	电感式传感器，3 线制
 Inductor	电感器
 Inductor, choke	电感器、电抗器
-Industrial control panels for North America: listed components, AWG cross-sections, conductor colours	北美工业控制柜：列名元件、AWG 截面积、导体颜色
 Info	信息
 Initial value	初始值
 Inner wall	内墙

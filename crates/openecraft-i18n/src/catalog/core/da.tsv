@@ -480,7 +480,6 @@ Cylinder, single-acting	Cylinder, enkeltvirkende
 DC +	DC +
 DC -	DC -
 DC control circuits should be blue (IEC 60204-1, 13.2.4)	DC-styrekredse bør være blå (IEC 60204-1, 13.2.4)
-DC control circuits should be blue (NFPA 79, 13.2.4)	DC-styrekredse bør være blå (NFPA 79, 13.2.4)
 DC/DC converter	DC/DC-konverter
 DGP {}	DGP {}
 DIN 40719-2 / IEC 61346-2 (older schematics)	DIN 40719-2 / IEC 61346-2 (ældre diagrammer)
@@ -973,7 +972,6 @@ Inductive sensor, 2-wire	Induktiv sensor, 2-leder
 Inductive sensor, 3-wire	Induktiv sensor, 3-leder
 Inductor	Spole (induktans)
 Inductor, choke	Induktans, drosselspole
-Industrial control panels for North America: listed components, AWG cross-sections, conductor colours	Industrielle styretavler til Nordamerika: listede komponenter, AWG-tværsnit, lederfarver
 Info	Info
 Initial value	Startværdi
 Inner wall	Indervæg

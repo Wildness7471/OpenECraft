@@ -40,6 +40,7 @@
 0 = not given	0 = nicht angegeben	0 = non indiqué	0 = no indicado
 0 = not limited	0 = unbegrenzt	0 = illimité	0 = sin límite
 0 = rated diversity factor of IEC 61439-1, table 101	0 = Bemessungsbelastungsfaktor nach IEC 61439-1, Tabelle 101	0 = facteur de diversité assigné de l'IEC 61439-1, tableau 101	0 = factor de diversidad asignado de IEC 61439-1, tabla 101
+0 = three for each bunched circuit	0 = drei je gehäuftem Stromkreis	0 = trois par circuit groupé	0 = tres por circuito agrupado
 0 = typical value of the rated power	0 = typischer Wert der Bemessungsleistung	0 = valeur typique de la puissance assignée	0 = valor típico de la potencia asignada
 0: by the size of the room	0: nach der Größe des Raums	0 : selon la taille de la salle	0: según el tamaño de la sala
 0: no wrapping	0: kein Umbruch	0 : pas de retour à la ligne	0: sin ajuste
@@ -598,6 +599,8 @@ Bus topology	Bustopologie	Topologie de bus	Topología de bus
 Busbar systems in the duct and rail totals	Sammelschienensysteme in den Summen der Kanäle und Schienen	Systèmes de barres dans les totaux des goulottes et rails	Sistemas de pletinas en los totales de canaletas y carriles
 By placement: the end placed first	Nach Platzierung: das zuerst platzierte Ende	Par placement : l'extrémité placée en premier	Por colocación: el extremo colocado primero
 By tag order: the end whose device tag comes first	Nach BMK-Reihenfolge: das Ende, dessen BMK zuerst kommt	Par ordre des repères : l'extrémité dont le repère vient en premier	Por orden de identificación: el extremo cuya identificación va primero
+By the size (NFPA 70, 110.14(C))	Nach der Leitergröße (NFPA 70, 110.14(C))	Selon la section (NFPA 70, 110.14(C))	Según el tamaño (NFPA 70, 110.14(C))
+By the standard of the project	Nach der Norm des Projekts	Selon la norme du projet	Según la norma del proyecto
 Byte order mark	Byte-Order-Mark	Marque d'ordre des octets	Marca de orden de bytes
 CAD programs show a box in place of a picture, OpenECraft reads the picture back	CAD-Programme zeigen einen Kasten anstelle eines Bildes, OpenECraft liest das Bild wieder ein	Les logiciels de CAO affichent un cadre à la place d'une image, OpenECraft relit l'image	Los programas CAD muestran un recuadro en lugar de una imagen, OpenECraft vuelve a leer la imagen
 CAD programs show the pictures and can move them	CAD-Programme zeigen die Bilder und können sie verschieben	Les logiciels de CAO affichent les images et peuvent les déplacer	Los programas CAD muestran las imágenes y pueden moverlas
@@ -1129,6 +1132,8 @@ Current at maximum power	Strom bei maximaler Leistung	Courant à puissance maxim
 Current page only	Nur aktuelle Seite	Page actuelle seulement	Solo la página actual
 Current passes through	Strom fließt durch	Courant traversant	Corriente pasante
 Current-carrying capacity: {} × IEC 60204-1, table 6	Strombelastbarkeit: {} × IEC 60204-1, Tabelle 6	Courant admissible : {} × IEC 60204-1, tableau 6	Intensidad admisible: {} × IEC 60204-1, tabla 6
+Current-carrying capacity: {}. The values were read by software and not checked by a person against the standard.	Strombelastbarkeit: {}. Die Werte wurden von Software gelesen und von keinem Menschen mit der Norm verglichen.	Courant admissible : {}. Les valeurs ont été lues par un logiciel et aucune personne ne les a comparées à la norme.	Intensidad admisible: {}. Los valores fueron leídos por software y ninguna persona los ha comparado con la norma.
+Current-carrying conductors together	Stromführende Leiter zusammen	Conducteurs actifs groupés	Conductores activos agrupados
 Current: {} A	Strom: {} A	Courant : {} A	Corriente: {} A
 Customer rule sets	Kundenregelwerke	Jeux de règles client	Conjuntos de reglas de cliente
 Customer, plant or standard	Kunde, Werk oder Norm	Client, usine ou norme	Cliente, planta o norma
@@ -2577,6 +2582,7 @@ NC data (DWG)	NC-Daten (DWG)	Données CN (DWG)	Datos NC (DWG)
 NC data (DXF)	NC-Daten (DXF)	Données CN (DXF)	Datos NC (DXF)
 NC data of this face (DWG)	NC-Daten dieser Fläche (DWG)	Données CN de cette face (DWG)	Datos CN de esta cara (DWG)
 NC data of this face (DXF)	NC-Daten dieser Fläche (DXF)	Données CN de cette face (DXF)	Datos CN de esta cara (DXF)
+NFPA 70, table 310.17; NFPA 79 has no table for it	NFPA 70, Tabelle 310.17; NFPA 79 hat keine Tabelle dafür	NFPA 70, table 310.17 ; NFPA 79 n'a pas de table pour ce cas	NFPA 70, tabla 310.17; NFPA 79 no tiene tabla para ello
 Nailboard (SVG)…	Nagelbrett (SVG)…	Plan de clouage (SVG)…	Plano de clavos (SVG)…
 Name and cross reference	Name und Querverweis	Nom et renvoi	Nombre y referencia cruzada
 Name of the folder	Name des Ordners	Nom du dossier	Nombre de la carpeta
@@ -4205,6 +4211,7 @@ Simulation control	Simulationssteuerung	Commande de la simulation	Control de la 
 Simulation speed	Simulationsgeschwindigkeit	Vitesse de la simulation	Velocidad de la simulación
 Simulation with the PLC {}	Simulation mit der SPS {}	Simulation avec l'automate {}	Simulación con el PLC {}
 Simulation: click a push button or a switch to operate it, with Shift a push button stays pressed	Simulation: Taster oder Schalter anklicken, um ihn zu betätigen; mit Umschalt bleibt ein Taster gedrückt	Simulation : cliquez sur un bouton-poussoir ou un interrupteur pour l'actionner ; avec Maj, un bouton-poussoir reste enfoncé	Simulación: haga clic en un pulsador o un interruptor para accionarlo; con Mayús, un pulsador queda pulsado
+Single conductors in free air	Einzelne Leiter frei in Luft	Conducteurs isolés à l'air libre	Conductores individuales al aire libre
 Single step	Einzelschritt	Pas à pas	Paso a paso
 Single-line	Einpolig	Unifilaire	Unifilar
 Single-line symbols for the power devices of the schematic that have none yet, on a new overview page	Einpolige Symbole für die Leistungsgeräte des Stromlaufplans, die noch keine haben, auf einer neuen Übersichtsseite	Symboles unifilaires pour les appareils de puissance du schéma développé qui n'en ont pas encore, sur une nouvelle page de synoptique	Símbolos unifilares para los equipos de potencia del esquema desarrollado que aún no los tienen, en una nueva página de vista general
@@ -4212,6 +4219,7 @@ Single-phase circuits of a unit	Einphasige Stromkreise einer Einheit	Circuits mo
 Site plan, building {}	Lageplan, Gebäude {}	Plan de masse, bâtiment {}	Plano de situación, edificio {}
 Size {} × {} mm	Größe {} × {} mm	Taille {} × {} mm	Tamaño {} × {} mm
 Sizes at the scale of the page, {}	Größen im Maßstab der Seite, {}	Tailles à l'échelle de la page, {}	Tamaños a la escala de la página, {}
+Sizing tables	Bemessungstabellen	Tables de dimensionnement	Tablas de dimensionado
 Skip	Überspringen	Ignorer	Omitir
 Skip this version	Diese Version überspringen	Ignorer cette version	Omitir esta versión
 Sky	Himmel	Ciel	Cielo
@@ -4469,6 +4477,8 @@ Target languages	Zielsprachen	Langues cibles	Idiomas de destino
 Target: {}	Ziel: {}	Cible : {}	Destino: {}
 Task area on it	Sehaufgabe darauf	Zone de travail dessus	Área de tarea encima
 Tell me of new releases, install them when I say so	Neue Versionen melden, erst auf meinen Wunsch installieren	Me signaler les nouvelles versions, les installer quand je le décide	Avisarme de las nuevas versiones e instalarlas cuando yo lo diga
+Temperature rating of the insulation	Temperaturbeständigkeit der Isolierung	Température assignée de l'isolant	Temperatura nominal del aislamiento
+Temperature rating of the terminals	Temperaturbeständigkeit der Anschlussklemmen	Température assignée des bornes	Temperatura nominal de los bornes
 Temperature rise at the roof against the middle (IEC/TR 60890)	Temperaturerhöhung am Dach gegenüber der Mitte (IEC/TR 60890)	Échauffement au toit par rapport au milieu (CEI/TR 60890)	Aumento de temperatura en el techo respecto al centro (IEC/TR 60890)
 Template	Vorlage	Modèle	Plantilla
 Template parameters	Vorlagenparameter	Paramètres du modèle	Parámetros de plantilla
@@ -5555,6 +5565,7 @@ not in the schematic	nicht im Schaltplan	absent du schéma	no está en el esquem
 not merged	nicht zusammengeführt	non fusionné	sin fusionar
 not numbered	nicht nummeriert	non numéroté	sin numerar
 not on it any more	liegt nicht mehr darauf	n'y est plus	ya no está en él
+not set	nicht gesetzt	non définie	sin definir
 not through: {}	nicht durch: {}	sans passer par : {}	sin pasar por: {}
 not translated into {}	nicht übersetzt in {}	non traduit en {}	sin traducir al {}
 not trusted	nicht vertraut	pas de confiance	sin confianza
@@ -5665,7 +5676,6 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {} air-termination rods	{} Fangstangen	{} tiges captrices	{} puntas captadoras
 {} already exists on the project server.	{} gibt es auf dem Projektserver schon.	{} existe déjà sur le serveur de projets.	{} ya existe en el servidor de proyectos.
 {} and the shipped symbols	{} und die mitgelieferten Symbole	{} et les symboles fournis	{} y los símbolos suministrados
-{} and {} more	{} und {} weitere	{} et {} autres	{} y {} más
 {} are not project files: drop a project file (.oec, .oecz) to open one, a folder opens with File › Open	{} sind keine Projektdateien: Ziehen Sie eine Projektdatei (.oec, .oecz) hierher, um sie zu öffnen; einen Ordner öffnet Datei › Öffnen	{} ne sont pas des fichiers de projet : déposez un fichier de projet (.oec, .oecz) pour en ouvrir un ; un dossier s'ouvre avec Fichier › Ouvrir	{} no son archivos de proyecto: suelte un archivo de proyecto (.oec, .oecz) para abrir uno; una carpeta se abre con Archivo › Abrir
 {} are not projects: drop a project file or folder to open one	{} sind keine Projekte: Ziehen Sie eine Projektdatei oder einen Projektordner hierher, um das Projekt zu öffnen	{} ne sont pas des projets : déposez un fichier ou un dossier de projet pour en ouvrir un	{} no son proyectos: suelte un archivo o una carpeta de proyecto para abrir uno
 {} at {}, {}	{} um {}, {}	{} à {}, {}	{} a las {}, {}

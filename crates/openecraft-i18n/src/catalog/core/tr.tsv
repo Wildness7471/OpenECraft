@@ -480,7 +480,6 @@ Cylinder, single-acting	Silindir, tek etkili
 DC +	DC +
 DC -	DC -
 DC control circuits should be blue (IEC 60204-1, 13.2.4)	DC kumanda devreleri mavi olmalıdır (IEC 60204-1, 13.2.4)
-DC control circuits should be blue (NFPA 79, 13.2.4)	DC kumanda devreleri mavi olmalıdır (NFPA 79, 13.2.4)
 DC/DC converter	DC/DC dönüştürücü
 DGP {}	DGP {}
 DIN 40719-2 / IEC 61346-2 (older schematics)	DIN 40719-2 / IEC 61346-2 (eski şemalar)
@@ -976,7 +975,6 @@ Inductive sensor, 2-wire	Endüktif sensör, 2 telli
 Inductive sensor, 3-wire	Endüktif sensör, 3 telli
 Inductor	Endüktör
 Inductor, choke	Endüktör, şok bobini
-Industrial control panels for North America: listed components, AWG cross-sections, conductor colours	Kuzey Amerika için endüstriyel kumanda panoları: listeli bileşenler, AWG kesitleri, iletken renkleri
 Info	Bilgi
 Initial value	Başlangıç değeri
 Inner wall	İç duvar

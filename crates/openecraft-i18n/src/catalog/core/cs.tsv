@@ -480,7 +480,6 @@ Cylinder, single-acting	Válec, jednočinný
 DC +	DC +
 DC -	DC -
 DC control circuits should be blue (IEC 60204-1, 13.2.4)	Stejnosměrné řídicí obvody by měly být modré (IEC 60204-1, 13.2.4)
-DC control circuits should be blue (NFPA 79, 13.2.4)	Stejnosměrné řídicí obvody by měly být modré (NFPA 79, 13.2.4)
 DC/DC converter	Měnič DC/DC
 DGP {}	DGP {}
 DIN 40719-2 / IEC 61346-2 (older schematics)	DIN 40719-2 / IEC 61346-2 (starší schémata)
@@ -973,7 +972,6 @@ Inductive sensor, 2-wire	Indukční senzor, 2vodičový
 Inductive sensor, 3-wire	Indukční senzor, 3vodičový
 Inductor	Tlumivka (indukčnost)
 Inductor, choke	Induktor, tlumivka
-Industrial control panels for North America: listed components, AWG cross-sections, conductor colours	Průmyslové řídicí rozváděče pro Severní Ameriku: certifikované komponenty, průřezy AWG, barvy vodičů
 Info	Informace
 Initial value	Počáteční hodnota
 Inner wall	Vnitřní stěna

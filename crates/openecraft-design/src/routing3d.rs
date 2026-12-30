@@ -965,7 +965,7 @@ pub(crate) fn room_point(prj: &Project, pos: &[V3], k: usize, ri: usize, p: V3) 
 }
 
 /// The location of a device tag (`=F1+LOC-K1` → `LOC`), empty without one.
-fn location_of(tag: &str) -> &str {
+pub(crate) fn location_of(tag: &str) -> &str {
     let structure = tag.split('-').next().unwrap_or_default();
     structure.rsplit_once('+').map_or("", |(_, loc)| loc)
 }

@@ -451,7 +451,6 @@ Cylinder, single-acting	실린더, 단동식
 DC +	DC +
 DC -	DC -
 DC control circuits should be blue (IEC 60204-1, 13.2.4)	DC 제어 회로는 파란색이어야 합니다(IEC 60204-1, 13.2.4)
-DC control circuits should be blue (NFPA 79, 13.2.4)	DC 제어 회로는 파란색이어야 합니다(NFPA 79, 13.2.4)
 DC/DC converter	DC/DC 컨버터
 DGP {}	DGP {}
 DIN 40719-2 / IEC 61346-2 (older schematics)	DIN 40719-2 / IEC 61346-2(이전 회로도)
@@ -930,7 +929,6 @@ Inductive sensor, 2-wire	유도형 센서, 2선식
 Inductive sensor, 3-wire	유도형 센서, 3선식
 Inductor	인덕터
 Inductor, choke	인덕터, 초크
-Industrial control panels for North America: listed components, AWG cross-sections, conductor colours	북미용 산업 제어반: 등록 부품, AWG 단면적, 도체 색상
 Info	정보
 Initial value	초기값
 Inner wall	내벽

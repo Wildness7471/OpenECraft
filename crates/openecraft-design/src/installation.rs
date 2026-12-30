@@ -962,9 +962,10 @@ fn orient(legs: &mut [Leg], from: &str) {
 }
 
 /// The cross-section for a current of `need` A: the thinnest of the usual ones that
-/// carries it (1.5 mm² while the capacity is not known).
-fn size_for(prj: &Project, need: f32) -> f32 {
-    [1.5, 2.5, 4.0, 6.0, 10.0, 16.0].into_iter().find(|a| crate::sizing::capacity(prj, *a).is_none_or(|c| c + 0.01 >= need)).unwrap_or(16.0)
+/// carries it; `None` while the capacity is not known.
+fn size_for(prj: &Project, need: f32) -> Option<f32> {
+    let known: Vec<(f32, f32)> = [1.5, 2.5, 4.0, 6.0, 10.0, 16.0].into_iter().filter_map(|a| Some((a, crate::sizing::capacity(prj, a)?))).collect();
+    known.iter().find(|x| x.1 + 0.01 >= need).or(known.last()).map(|x| x.0)
 }
 
 /// The final circuits of the schematic with socket outlets, switches, lights or heating
@@ -1091,7 +1092,7 @@ pub fn problems(prj: &Project, nl: &Netlist, conns: &[Connection], routes: Route
             out.push(crate::issue!(Severity::Warning, None, "Circuit {}: protective device {} is in no distribution board of the layout", name, c.breaker));
         }
         if let (Some(rated), Some(cap), Some(mm2)) = (r.rated, r.ampacity, r.mm2) {
-            if cap < rated {
+            if crate::sizing::protects(prj, mm2, rated) == Some(false) {
                 out.push(crate::issue!(Severity::Error, None, "Circuit {}: {} mm² carry {} A, less than the {} A of its protective device", name, mm2, format!("{cap:.0}"), format!("{rated:.0}")));
             }
         }
@@ -1610,7 +1611,7 @@ fn draw_into(prj: &mut Project, breaker: &str, item: u64, opts: &Options) -> Res
     let ours: Vec<&str> = drawn.iter().map(|d| d.cable.as_str()).filter(|c| !(sized && *c == last)).collect();
     for c in prj.cables.iter_mut().filter(|c| ours.contains(&c.tag.as_str())) {
         let generated = c.cable_type.is_empty() || c.cable_type.starts_with("NYM-J ");
-        if generated && mm2_of(&c.cross_section).is_none_or(|a| a < mm2) {
+        if let Some(mm2) = mm2.filter(|mm2| generated && mm2_of(&c.cross_section).is_none_or(|a| a < *mm2)) {
             c.cross_section = format!("{mm2} mm²");
             c.cable_type = format!("NYM-J {}x{mm2}", c.core_list().len());
         }

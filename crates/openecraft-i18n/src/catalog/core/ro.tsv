@@ -479,7 +479,6 @@ Cylinder, single-acting	Cilindru cu simplu efect
 DC +	DC +
 DC -	DC -
 DC control circuits should be blue (IEC 60204-1, 13.2.4)	Circuitele de comandă în c.c. ar trebui să fie albastre (IEC 60204-1, 13.2.4)
-DC control circuits should be blue (NFPA 79, 13.2.4)	Circuitele de comandă în c.c. ar trebui să fie albastre (NFPA 79, 13.2.4)
 DC/DC converter	Convertor c.c./c.c.
 DGP {}	DGP {}
 DIN 40719-2 / IEC 61346-2 (older schematics)	DIN 40719-2 / IEC 61346-2 (scheme mai vechi)
@@ -972,7 +971,6 @@ Inductive sensor, 2-wire	Senzor inductiv, 2 fire
 Inductive sensor, 3-wire	Senzor inductiv, 3 fire
 Inductor	Bobină (inductanță)
 Inductor, choke	Inductanță, bobină de șoc
-Industrial control panels for North America: listed components, AWG cross-sections, conductor colours	Tablouri de comandă industriale pentru America de Nord: componente listate, secțiuni AWG, culori ale conductoarelor
 Info	Informație
 Initial value	Valoare inițială
 Inner wall	Perete interior

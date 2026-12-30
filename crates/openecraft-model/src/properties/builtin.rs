@@ -655,4 +655,7 @@ pub(super) const ROWS: &[Row] = &[
     r("plc.no_target_search", tr_const!("Without sensor / actuator search"), PlcPoint, Plc, Bool, ""),
     r("project.plc_symbolic_automatic", tr_const!("Determine symbolic addresses of PLC points by target tracking"), Project, General, Bool, "").setting(),
     r("project.plc_symbolic_fallback", tr_const!("Use the PLC address when the symbolic address search finds nothing"), Project, General, Bool, "").setting(),
+    // Read by the sizing after the NFPA (`sizing::together`): the netlist does not tell whether motors are interlocked.
+    r("device.motors_together", tr_const!("The motors behind it run together"), Device, Protection, Bool, ""),
+    r("project.motors_together", tr_const!("The motors behind a protective device run together"), Project, Electrical, Bool, ""),
 ];

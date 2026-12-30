@@ -478,7 +478,6 @@ Cylinder, single-acting	Henger, egyszeres működésű
 DC +	DC +
 DC -	DC -
 DC control circuits should be blue (IEC 60204-1, 13.2.4)	A DC vezérlőáramköröknek kéknek kell lenniük (IEC 60204-1, 13.2.4)
-DC control circuits should be blue (NFPA 79, 13.2.4)	A DC vezérlőáramköröknek kéknek kell lenniük (NFPA 79, 13.2.4)
 DC/DC converter	DC/DC átalakító
 DGP {}	DGP {}
 DIN 40719-2 / IEC 61346-2 (older schematics)	DIN 40719-2 / IEC 61346-2 (régebbi kapcsolási rajzok)
@@ -971,7 +970,6 @@ Inductive sensor, 2-wire	Induktív érzékelő, 2 vezetékes
 Inductive sensor, 3-wire	Induktív érzékelő, 3 vezetékes
 Inductor	Induktivitás
 Inductor, choke	Induktivitás, fojtótekercs
-Industrial control panels for North America: listed components, AWG cross-sections, conductor colours	Ipari vezérlőpanelek Észak-Amerikába: listázott alkatrészek, AWG-keresztmetszetek, vezetőszínek
 Info	Tájékoztatás
 Initial value	Kezdőérték
 Inner wall	Belső fal

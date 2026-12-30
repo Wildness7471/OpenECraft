@@ -628,7 +628,6 @@ Cylinder, single-acting	Sylinteri, yksitoiminen
 DC +	DC +
 DC -	DC -
 DC control circuits should be blue (IEC 60204-1, 13.2.4)	DC-ohjauspiirien tulisi olla sinisiä (IEC 60204-1, 13.2.4)
-DC control circuits should be blue (NFPA 79, 13.2.4)	DC-ohjauspiirien tulisi olla sinisiä (NFPA 79, 13.2.4)
 DC/DC converter	DC/DC-muuttaja
 DGP {}	DGP {}
 DIN 40719-2 / IEC 61346-2 (older schematics)	DIN 40719-2 / IEC 61346-2 (vanhemmat piirikaaviot)
@@ -1204,7 +1203,6 @@ Inductive sensor, 2-wire	Induktiivinen anturi, 2-johtiminen
 Inductive sensor, 3-wire	Induktiivinen anturi, 3-johtiminen
 Inductor	Induktori
 Inductor, choke	Induktori, kuristin
-Industrial control panels for North America: listed components, AWG cross-sections, conductor colours	Teollisuuden ohjauskeskukset Pohjois-Amerikkaan: listatut komponentit, AWG-poikkipinta-alat, johdinvärit
 Info	Tieto
 Initial value	Alkuarvo
 Inner wall	Väliseinä

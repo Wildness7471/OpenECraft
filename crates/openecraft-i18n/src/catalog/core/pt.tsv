@@ -480,7 +480,6 @@ Cylinder, single-acting	Cilindro de simples ação
 DC +	CC +
 DC -	CC -
 DC control circuits should be blue (IEC 60204-1, 13.2.4)	Os circuitos de comando CC devem ser azuis (IEC 60204-1, 13.2.4)
-DC control circuits should be blue (NFPA 79, 13.2.4)	Os circuitos de comando CC devem ser azuis (NFPA 79, 13.2.4)
 DC/DC converter	Conversor CC/CC
 DGP {}	DGP {}
 DIN 40719-2 / IEC 61346-2 (older schematics)	DIN 40719-2 / IEC 61346-2 (esquemas antigos)
@@ -973,7 +972,6 @@ Inductive sensor, 2-wire	Sensor indutivo, 2 fios
 Inductive sensor, 3-wire	Sensor indutivo, 3 fios
 Inductor	Indutor
 Inductor, choke	Indutor, reator
-Industrial control panels for North America: listed components, AWG cross-sections, conductor colours	Painéis de controle industrial para a América do Norte: componentes listados, seções AWG, cores dos condutores
 Info	Informação
 Initial value	Valor inicial
 Inner wall	Parede interna
