@@ -157,7 +157,7 @@ Save screenshot…	Salvar a captura de tela…
 Save the file	Salvar o arquivo
 Saved part {}	Peça {} salva
 Saved the library {}	Biblioteca {} salva
-Saves the sign-in securely for this Windows user; OpenECraft, the command line and MCP use it. Signing out removes it.	Salva o login com segurança para este usuário do Windows; o OpenECraft, a linha de comando e o MCP o utilizam. Sair o remove.
+Saves the sign-in securely for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	Salva o login com segurança para este usuário do computador; o OpenECraft, a linha de comando e o MCP o utilizam. Sair o remove.
 Saving favorites…	Salvando favoritos…
 Saving {}…	Salvando {}…
 Scale to the width of the part	Escalar para a largura do item
@@ -173,7 +173,7 @@ Set as default	Definir como padrão
 Short name	Nome curto
 Show everything (Home)	Mostrar tudo (Home)
 Signing out…	Saindo…
-Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it. Signing out removes it.	Faz login com Cloudflare Access no navegador e salva o login para este usuário do Windows; o OpenECraft, a linha de comando e o MCP o usam. Sair o remove.
+Signs in with Cloudflare Access in the web browser and saves the sign-in for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	Faz login com Cloudflare Access no navegador e salva o login para este usuário do computador; o OpenECraft, a linha de comando e o MCP o usam. Sair o remove.
 Smallest conductor the clamp takes (0: not known)	Menor condutor que o borne aceita (0: desconhecido)
 Stands on the floor of a room	Fica no piso de uma sala
 Stands on the floor of a room, like pumps, tanks and compressors	Fica no piso de uma sala, como bombas, tanques e compressores

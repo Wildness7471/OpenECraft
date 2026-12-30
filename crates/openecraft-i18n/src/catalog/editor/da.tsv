@@ -2885,7 +2885,7 @@ Signed out of Cloudflare Access	Logget ud af Cloudflare Access
 Signed out of Vault	Logget af Vault
 Signed with a key that nobody here confirmed: {}	Signeret med en nøgle, som ingen her har bekræftet: {}
 Signed with a trusted key: {}	Signeret med en betroet nøgle: {}
-Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; signing out removes it.	Logger ind med Cloudflare Access i webbrowseren og gemmer login for denne Windows-bruger; log ud fjerner det.
+Signs in with Cloudflare Access in the web browser and saves the sign-in for this user of the computer; signing out removes it.	Logger ind med Cloudflare Access i webbrowseren og gemmer login for denne bruger af computeren; log ud fjerner det.
 Simulate the circuits of the project: operate the buttons and switches on the page and watch the wires, lamps and relays	Simulér projektets kredsløb: betjen trykknapperne og afbryderne på siden, og iagttag ledninger, lamper og relæer
 Simulation control	Simuleringsstyring
 Simulation speed	Simuleringshastighed
@@ -3099,7 +3099,7 @@ The aspect ratio is kept.	Højde-bredde-forholdet bevares.
 The assistant may change the project; you allow each change	Assistenten må ændre projektet; du tillader hver ændring
 The assistant reads the project and answers; it changes nothing	Assistenten læser projektet og svarer; den ændrer intet
 The assistant sends your requests, what goes along with them (page, selection, messages of the check) and the results of its tools to the AI service you chose. Its terms decide what happens with them.	Assistenten sender dine anmodninger, det der følger med dem (side, markering, meddelelser fra kontrollen) og resultaterne af sine værktøjer til den valgte AI-tjeneste. Tjenestens vilkår afgør, hvad der sker med dem.
-The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows) or for this session only; never in the settings or the project.	Assistenten bruger den AI-tjeneste, du forbinder, med din egen nøgle. Nøgler gemmes i systemets lager til legitimationsoplysninger (Windows) eller kun i denne session; aldrig i indstillingerne eller projektet.
+The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows, macOS) or for this session only; never in the settings or the project.	Assistenten bruger den AI-tjeneste, du forbinder, med din egen nøgle. Nøgler gemmes i systemets lager til legitimationsoplysninger (Windows, macOS) eller kun i denne session; aldrig i indstillingerne eller projektet.
 The assistant wants to change the project: {}	Assistenten vil ændre projektet: {}
 The band of 500 mm around the task area, as far as it lies in the room	Båndet på 500 mm omkring synsopgaveområdet, for så vidt det ligger i rummet
 The browser cannot store the project any more, and it is not tried again: the changes are only in the memory of this page. Keep it open and use Save, which downloads the project as a file.	Browseren kan ikke længere gemme projektet, og der prøves ikke igen: ændringerne findes kun i denne sides hukommelse. Lad den være åben, og brug Gem, som henter projektet som en fil.

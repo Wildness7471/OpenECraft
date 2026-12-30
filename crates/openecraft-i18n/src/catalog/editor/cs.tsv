@@ -2885,7 +2885,7 @@ Signed out of Cloudflare Access	Odhlášeno z Cloudflare Access
 Signed out of Vault	Odhlášeno z Vault
 Signed with a key that nobody here confirmed: {}	Podepsáno klíčem, který zde nikdo nepotvrdil: {}
 Signed with a trusted key: {}	Podepsáno důvěryhodným klíčem: {}
-Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; signing out removes it.	Přihlásí se přes Cloudflare Access ve webovém prohlížeči a uloží přihlášení pro tohoto uživatele Windows; odhlášení ho odstraní.
+Signs in with Cloudflare Access in the web browser and saves the sign-in for this user of the computer; signing out removes it.	Přihlásí se přes Cloudflare Access ve webovém prohlížeči a uloží přihlášení pro tohoto uživatele počítače; odhlášení ho odstraní.
 Simulate the circuits of the project: operate the buttons and switches on the page and watch the wires, lamps and relays	Simulovat obvody projektu: ovládat tlačítka a spínače na stránce a sledovat vodiče, kontrolky a relé
 Simulation control	Řízení simulace
 Simulation speed	Rychlost simulace
@@ -3099,7 +3099,7 @@ The aspect ratio is kept.	Poměr stran se zachová.
 The assistant may change the project; you allow each change	Asistent smí měnit projekt; každou změnu povolujete vy
 The assistant reads the project and answers; it changes nothing	Asistent čte projekt a odpovídá; nic nemění
 The assistant sends your requests, what goes along with them (page, selection, messages of the check) and the results of its tools to the AI service you chose. Its terms decide what happens with them.	Asistent odesílá vaše požadavky, to, co k nim patří (stránku, výběr, zprávy kontroly), a výsledky svých nástrojů zvolené službě AI. Co se s nimi stane, určují její podmínky.
-The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows) or for this session only; never in the settings or the project.	Asistent používá službu AI, kterou připojíte, s vaším vlastním klíčem. Klíče se uchovávají ve správci pověření systému (Windows) nebo jen pro tuto relaci; nikdy v nastavení ani v projektu.
+The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows, macOS) or for this session only; never in the settings or the project.	Asistent používá službu AI, kterou připojíte, s vaším vlastním klíčem. Klíče se uchovávají ve správci pověření systému (Windows, macOS) nebo jen pro tuto relaci; nikdy v nastavení ani v projektu.
 The assistant wants to change the project: {}	Asistent chce změnit projekt: {}
 The band of 500 mm around the task area, as far as it lies in the room	Pás 500 mm kolem oblasti zrakového úkolu, pokud leží v místnosti
 The browser cannot store the project any more, and it is not tried again: the changes are only in the memory of this page. Keep it open and use Save, which downloads the project as a file.	Prohlížeč už nemůže projekt uložit a znovu se o to nepokouší: změny jsou jen v paměti této stránky. Nechte ji otevřenou a použijte Uložit, které projekt stáhne jako soubor.

@@ -2885,7 +2885,7 @@ Signed out of Cloudflare Access	Utloggad från Cloudflare Access
 Signed out of Vault	Utloggad från Vault
 Signed with a key that nobody here confirmed: {}	Signerat med en nyckel som ingen här har bekräftat: {}
 Signed with a trusted key: {}	Signerat med en betrodd nyckel: {}
-Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; signing out removes it.	Loggar in med Cloudflare Access i webbläsaren och sparar inloggningen för den här Windows-användaren; utloggning tar bort den.
+Signs in with Cloudflare Access in the web browser and saves the sign-in for this user of the computer; signing out removes it.	Loggar in med Cloudflare Access i webbläsaren och sparar inloggningen för den här användaren av datorn; utloggning tar bort den.
 Simulate the circuits of the project: operate the buttons and switches on the page and watch the wires, lamps and relays	Simulera projektets kretsar: manövrera tryckknapparna och brytarna på sidan och följ ledningarna, lamporna och reläerna
 Simulation control	Simuleringsstyrning
 Simulation speed	Simuleringshastighet
@@ -3099,7 +3099,7 @@ The aspect ratio is kept.	Proportionerna behålls.
 The assistant may change the project; you allow each change	Assistenten får ändra projektet; du tillåter varje ändring
 The assistant reads the project and answers; it changes nothing	Assistenten läser projektet och svarar; den ändrar ingenting
 The assistant sends your requests, what goes along with them (page, selection, messages of the check) and the results of its tools to the AI service you chose. Its terms decide what happens with them.	Assistenten skickar dina förfrågningar, det som följer med dem (sida, markering, meddelanden från kontrollen) och resultaten av sina verktyg till den valda AI-tjänsten. Tjänstens villkor avgör vad som händer med dem.
-The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows) or for this session only; never in the settings or the project.	Assistenten använder den AI-tjänst du ansluter, med din egen nyckel. Nycklar sparas i systemets autentiseringsarkiv (Windows) eller bara för den här sessionen; aldrig i inställningarna eller projektet.
+The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows, macOS) or for this session only; never in the settings or the project.	Assistenten använder den AI-tjänst du ansluter, med din egen nyckel. Nycklar sparas i systemets autentiseringsarkiv (Windows, macOS) eller bara för den här sessionen; aldrig i inställningarna eller projektet.
 The assistant wants to change the project: {}	Assistenten vill ändra projektet: {}
 The band of 500 mm around the task area, as far as it lies in the room	Bandet på 500 mm runt synuppgiftsområdet, så långt det ligger i rummet
 The browser cannot store the project any more, and it is not tried again: the changes are only in the memory of this page. Keep it open and use Save, which downloads the project as a file.	Webbläsaren kan inte längre spara projektet och inget nytt försök görs: ändringarna finns bara i den här sidans minne. Låt den vara öppen och använd Spara, som laddar ned projektet som en fil.

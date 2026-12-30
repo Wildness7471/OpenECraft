@@ -2884,7 +2884,7 @@ Signed out of Cloudflare Access	Выполнен выход из Cloudflare Acce
 Signed out of Vault	Выход из Vault выполнен
 Signed with a key that nobody here confirmed: {}	Подписано ключом, который здесь никто не подтвердил: {}
 Signed with a trusted key: {}	Подписано доверенным ключом: {}
-Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; signing out removes it.	Выполняет вход через Cloudflare Access в браузере и сохраняет вход для этого пользователя Windows; выход удаляет его.
+Signs in with Cloudflare Access in the web browser and saves the sign-in for this user of the computer; signing out removes it.	Выполняет вход через Cloudflare Access в браузере и сохраняет вход для этого пользователя компьютера; выход удаляет его.
 Simulate the circuits of the project: operate the buttons and switches on the page and watch the wires, lamps and relays	Симулировать цепи проекта: приводить в действие кнопки и выключатели на листе и наблюдать за проводами, лампами и реле
 Simulation control	Управление симуляцией
 Simulation speed	Скорость симуляции
@@ -3098,7 +3098,7 @@ The aspect ratio is kept.	Соотношение сторон сохраняет
 The assistant may change the project; you allow each change	Помощник может изменять проект; вы разрешаете каждое изменение
 The assistant reads the project and answers; it changes nothing	Помощник читает проект и отвечает; он ничего не изменяет
 The assistant sends your requests, what goes along with them (page, selection, messages of the check) and the results of its tools to the AI service you chose. Its terms decide what happens with them.	Помощник отправляет ваши запросы, то, что к ним прилагается (лист, выделение, сообщения проверки), и результаты своих инструментов выбранной ИИ-службе. Что с ними происходит, определяют её условия.
-The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows) or for this session only; never in the settings or the project.	Помощник использует подключённую вами ИИ-службу с вашим собственным ключом. Ключи хранятся в хранилище учётных данных системы (Windows) или только в течение этого сеанса; никогда в настройках или в проекте.
+The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows, macOS) or for this session only; never in the settings or the project.	Помощник использует подключённую вами ИИ-службу с вашим собственным ключом. Ключи хранятся в хранилище учётных данных системы (Windows, macOS) или только в течение этого сеанса; никогда в настройках или в проекте.
 The assistant wants to change the project: {}	Помощник хочет изменить проект: {}
 The band of 500 mm around the task area, as far as it lies in the room	Полоса 500 mm вокруг рабочей зоны, насколько она лежит в помещении
 The browser cannot store the project any more, and it is not tried again: the changes are only in the memory of this page. Keep it open and use Save, which downloads the project as a file.	Браузер больше не может сохранить проект, и попытки не повторяются: изменения есть только в памяти этой страницы. Не закрывайте её и используйте команду «Сохранить», которая скачивает проект как файл.

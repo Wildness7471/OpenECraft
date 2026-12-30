@@ -157,7 +157,7 @@ Save screenshot…	Zapisz zrzut ekranu…
 Save the file	Zapisz plik
 Saved part {}	Zapisano artykuł {}
 Saved the library {}	Zapisano bibliotekę {}
-Saves the sign-in securely for this Windows user; OpenECraft, the command line and MCP use it. Signing out removes it.	Bezpiecznie zapisuje logowanie dla tego użytkownika Windows; korzystają z niego OpenECraft, wiersz poleceń i MCP. Wylogowanie je usuwa.
+Saves the sign-in securely for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	Bezpiecznie zapisuje logowanie dla tego użytkownika komputera; korzystają z niego OpenECraft, wiersz poleceń i MCP. Wylogowanie je usuwa.
 Saving favorites…	Zapisywanie ulubionych…
 Saving {}…	Zapisywanie {}…
 Scale to the width of the part	Skaluj do szerokości artykułu
@@ -173,7 +173,7 @@ Set as default	Ustaw jako domyślny
 Short name	Nazwa skrócona
 Show everything (Home)	Pokaż wszystko (Home)
 Signing out…	Wylogowywanie…
-Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it. Signing out removes it.	Loguje przez Cloudflare Access w przeglądarce i zapisuje logowanie dla tego użytkownika Windows; OpenECraft, wiersz poleceń i MCP z niego korzystają. Wylogowanie je usuwa.
+Signs in with Cloudflare Access in the web browser and saves the sign-in for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	Loguje przez Cloudflare Access w przeglądarce i zapisuje logowanie dla tego użytkownika komputera; OpenECraft, wiersz poleceń i MCP z niego korzystają. Wylogowanie je usuwa.
 Smallest conductor the clamp takes (0: not known)	Najmniejszy przewód, jaki przyjmuje zacisk (0: nieznany)
 Stands on the floor of a room	Stoi na podłodze pomieszczenia
 Stands on the floor of a room, like pumps, tanks and compressors	Stoi na podłodze pomieszczenia, jak pompy, zbiorniki i sprężarki

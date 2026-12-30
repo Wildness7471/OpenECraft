@@ -157,7 +157,7 @@ Save screenshot…	Uložit snímek obrazovky…
 Save the file	Uložit soubor
 Saved part {}	Artikl {} uložen
 Saved the library {}	Knihovna {} uložena
-Saves the sign-in securely for this Windows user; OpenECraft, the command line and MCP use it. Signing out removes it.	Bezpečně uloží přihlášení pro tohoto uživatele Windows; používají ho OpenECraft, příkazový řádek a MCP. Odhlášení ho odstraní.
+Saves the sign-in securely for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	Bezpečně uloží přihlášení pro tohoto uživatele počítače; používají ho OpenECraft, příkazový řádek a MCP. Odhlášení ho odstraní.
 Saving favorites…	Ukládání oblíbených…
 Saving {}…	Ukládání {}…
 Scale to the width of the part	Přizpůsobit šířce artiklu
@@ -173,7 +173,7 @@ Set as default	Nastavit jako výchozí
 Short name	Krátký název
 Show everything (Home)	Zobrazit vše (Home)
 Signing out…	Odhlašování…
-Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it. Signing out removes it.	Přihlásí se přes Cloudflare Access ve webovém prohlížeči a uloží přihlášení pro tohoto uživatele Windows; OpenECraft, příkazový řádek a MCP ho používají. Odhlášení ho odstraní.
+Signs in with Cloudflare Access in the web browser and saves the sign-in for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	Přihlásí se přes Cloudflare Access ve webovém prohlížeči a uloží přihlášení pro tohoto uživatele počítače; OpenECraft, příkazový řádek a MCP ho používají. Odhlášení ho odstraní.
 Smallest conductor the clamp takes (0: not known)	Nejmenší vodič, který svorka pojme (0: neznámý)
 Stands on the floor of a room	Stojí na podlaze místnosti
 Stands on the floor of a room, like pumps, tanks and compressors	Stojí na podlaze místnosti, jako čerpadla, nádrže a kompresory

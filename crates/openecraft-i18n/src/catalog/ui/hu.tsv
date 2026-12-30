@@ -157,7 +157,7 @@ Save screenshot…	Képernyőkép mentése…
 Save the file	A fájl mentése
 Saved part {}	A(z) {} alkatrész mentve
 Saved the library {}	{} könyvtár mentve
-Saves the sign-in securely for this Windows user; OpenECraft, the command line and MCP use it. Signing out removes it.	Biztonságosan menti a bejelentkezést ehhez a Windows-felhasználóhoz; az OpenECraft, a parancssor és az MCP használja. A kijelentkezés törli.
+Saves the sign-in securely for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	Biztonságosan menti a bejelentkezést a számítógép e felhasználójához; az OpenECraft, a parancssor és az MCP használja. A kijelentkezés törli.
 Saving favorites…	Kedvencek mentése…
 Saving {}…	{} mentése…
 Scale to the width of the part	Méretezés a cikk szélességére
@@ -173,7 +173,7 @@ Set as default	Beállítás alapértelmezettként
 Short name	Rövid név
 Show everything (Home)	Minden megjelenítése (Home)
 Signing out…	Kijelentkezés…
-Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it. Signing out removes it.	Bejelentkezik a Cloudflare Access segítségével a webböngészőben, és menti a bejelentkezést ehhez a Windows-felhasználóhoz; az OpenECraft, a parancssor és az MCP ezt használja. A kijelentkezés eltávolítja.
+Signs in with Cloudflare Access in the web browser and saves the sign-in for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	Bejelentkezik a Cloudflare Access segítségével a webböngészőben, és menti a bejelentkezést a számítógép e felhasználójához; az OpenECraft, a parancssor és az MCP ezt használja. A kijelentkezés eltávolítja.
 Smallest conductor the clamp takes (0: not known)	A kapocs által befogadott legkisebb vezető (0: ismeretlen)
 Stands on the floor of a room	Egy helyiség padlóján áll
 Stands on the floor of a room, like pumps, tanks and compressors	Egy helyiség padlóján áll, mint a szivattyúk, tartályok és kompresszorok

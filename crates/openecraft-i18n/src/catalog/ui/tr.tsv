@@ -157,7 +157,7 @@ Save screenshot…	Ekran görüntüsünü kaydet…
 Save the file	Dosyayı kaydet
 Saved part {}	{} parçası kaydedildi
 Saved the library {}	{} kütüphanesi kaydedildi
-Saves the sign-in securely for this Windows user; OpenECraft, the command line and MCP use it. Signing out removes it.	Oturumu bu Windows kullanıcısı için güvenli şekilde kaydeder; OpenECraft, komut satırı ve MCP bunu kullanır. Oturumu kapatmak kaydı siler.
+Saves the sign-in securely for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	Oturumu bilgisayarın bu kullanıcısı için güvenli şekilde kaydeder; OpenECraft, komut satırı ve MCP bunu kullanır. Oturumu kapatmak kaydı siler.
 Saving favorites…	Sık kullanılanlar kaydediliyor…
 Saving {}…	{} kaydediliyor…
 Scale to the width of the part	Parçanın genişliğine ölçekle
@@ -173,7 +173,7 @@ Set as default	Varsayılan yap
 Short name	Kısa ad
 Show everything (Home)	Tümünü göster (Home)
 Signing out…	Oturum kapatılıyor…
-Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it. Signing out removes it.	Web tarayıcısında Cloudflare Access ile oturum açar ve oturumu bu Windows kullanıcısı için kaydeder; OpenECraft, komut satırı ve MCP bunu kullanır. Oturumu kapatmak onu kaldırır.
+Signs in with Cloudflare Access in the web browser and saves the sign-in for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	Web tarayıcısında Cloudflare Access ile oturum açar ve oturumu bilgisayarın bu kullanıcısı için kaydeder; OpenECraft, komut satırı ve MCP bunu kullanır. Oturumu kapatmak onu kaldırır.
 Smallest conductor the clamp takes (0: not known)	Klemensin aldığı en küçük iletken (0: bilinmiyor)
 Stands on the floor of a room	Bir odanın zemininde durur
 Stands on the floor of a room, like pumps, tanks and compressors	Pompalar, tanklar ve kompresörler gibi bir odanın zemininde durur

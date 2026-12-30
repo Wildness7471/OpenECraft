@@ -2886,7 +2886,7 @@ Signed out of Cloudflare Access	Wylogowano z Cloudflare Access
 Signed out of Vault	Wylogowano z Vault
 Signed with a key that nobody here confirmed: {}	Podpisano kluczem, którego nikt tutaj nie potwierdził: {}
 Signed with a trusted key: {}	Podpisano zaufanym kluczem: {}
-Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; signing out removes it.	Loguje przez Cloudflare Access w przeglądarce i zapisuje logowanie dla tego użytkownika Windows; wylogowanie je usuwa.
+Signs in with Cloudflare Access in the web browser and saves the sign-in for this user of the computer; signing out removes it.	Loguje przez Cloudflare Access w przeglądarce i zapisuje logowanie dla tego użytkownika komputera; wylogowanie je usuwa.
 Simulate the circuits of the project: operate the buttons and switches on the page and watch the wires, lamps and relays	Symuluj obwody projektu: przełączaj przyciski i łączniki na stronie i obserwuj przewody, lampki i przekaźniki
 Simulation control	Sterowanie symulacją
 Simulation speed	Prędkość symulacji
@@ -3100,7 +3100,7 @@ The aspect ratio is kept.	Proporcje są zachowywane.
 The assistant may change the project; you allow each change	Asystent może zmieniać projekt; Ty zezwalasz na każdą zmianę
 The assistant reads the project and answers; it changes nothing	Asystent czyta projekt i odpowiada; niczego nie zmienia
 The assistant sends your requests, what goes along with them (page, selection, messages of the check) and the results of its tools to the AI service you chose. Its terms decide what happens with them.	Asystent wysyła Twoje żądania, to, co im towarzyszy (strona, zaznaczenie, komunikaty kontroli), i wyniki swoich narzędzi do wybranej usługi AI. Jej warunki decydują, co się z nimi dzieje.
-The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows) or for this session only; never in the settings or the project.	Asystent korzysta z połączonej przez Ciebie usługi AI z Twoim własnym kluczem. Klucze są przechowywane w magazynie poświadczeń systemu (Windows) lub tylko na czas tej sesji; nigdy w ustawieniach ani w projekcie.
+The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows, macOS) or for this session only; never in the settings or the project.	Asystent korzysta z połączonej przez Ciebie usługi AI z Twoim własnym kluczem. Klucze są przechowywane w magazynie poświadczeń systemu (Windows, macOS) lub tylko na czas tej sesji; nigdy w ustawieniach ani w projekcie.
 The assistant wants to change the project: {}	Asystent chce zmienić projekt: {}
 The band of 500 mm around the task area, as far as it lies in the room	Pas 500 mm wokół obszaru zadania wzrokowego, o ile leży w pomieszczeniu
 The browser cannot store the project any more, and it is not tried again: the changes are only in the memory of this page. Keep it open and use Save, which downloads the project as a file.	Przeglądarka nie może już zapisać projektu i nie ponawia prób: zmiany są tylko w pamięci tej strony. Pozostaw ją otwartą i użyj polecenia Zapisz, które pobiera projekt jako plik.

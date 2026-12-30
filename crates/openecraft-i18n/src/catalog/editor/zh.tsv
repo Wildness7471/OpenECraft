@@ -2996,7 +2996,7 @@ The aspect ratio is kept.	保持纵横比。
 The assistant may change the project; you allow each change	助手可以更改项目；每项更改都需您允许
 The assistant reads the project and answers; it changes nothing	助手读取项目并回答；不做任何更改
 The assistant sends your requests, what goes along with them (page, selection, messages of the check) and the results of its tools to the AI service you chose. Its terms decide what happens with them.	助手会将您的请求、随附内容（页、选择、检查消息）及其工具的结果发送给您选择的 AI 服务。该服务的条款决定如何处理这些内容。
-The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows) or for this session only; never in the settings or the project.	助手使用您连接的 AI 服务和您自己的密钥。密钥保存在系统的安全存储中（Windows）或仅在本次会话中保留；绝不会保存在设置或项目中。
+The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows, macOS) or for this session only; never in the settings or the project.	助手使用您连接的 AI 服务和您自己的密钥。密钥保存在系统的安全存储中（Windows、macOS）或仅在本次会话中保留；绝不会保存在设置或项目中。
 The assistant wants to change the project: {}	助手请求更改项目：{}
 The band of 500 mm around the task area, as far as it lies in the room	任务区周围 500 mm 的带，只计其位于房间内的部分
 The browser cannot store the project any more, and it is not tried again: the changes are only in the memory of this page. Keep it open and use Save, which downloads the project as a file.	浏览器无法再保存项目，也不会重试：更改仅保存在本页面的内存中。请保持页面打开，并使用“保存”，它会将项目下载为文件。

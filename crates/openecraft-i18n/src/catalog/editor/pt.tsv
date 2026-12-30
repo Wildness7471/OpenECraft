@@ -2885,7 +2885,7 @@ Signed out of Cloudflare Access	Sessão do Cloudflare Access encerrada
 Signed out of Vault	Desconectado do Vault
 Signed with a key that nobody here confirmed: {}	Assinado com uma chave que ninguém aqui confirmou: {}
 Signed with a trusted key: {}	Assinado com uma chave confiável: {}
-Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; signing out removes it.	Faz login com o Cloudflare Access no navegador e salva o login para este usuário do Windows; sair o remove.
+Signs in with Cloudflare Access in the web browser and saves the sign-in for this user of the computer; signing out removes it.	Faz login com o Cloudflare Access no navegador e salva o login para este usuário do computador; sair o remove.
 Simulate the circuits of the project: operate the buttons and switches on the page and watch the wires, lamps and relays	Simular os circuitos do projeto: acionar os botões e as chaves na página e observar os fios, as lâmpadas e os relés
 Simulation control	Controle da simulação
 Simulation speed	Velocidade da simulação
@@ -3099,7 +3099,7 @@ The aspect ratio is kept.	A proporção é mantida.
 The assistant may change the project; you allow each change	O assistente pode alterar o projeto; você permite cada alteração
 The assistant reads the project and answers; it changes nothing	O assistente lê o projeto e responde; não altera nada
 The assistant sends your requests, what goes along with them (page, selection, messages of the check) and the results of its tools to the AI service you chose. Its terms decide what happens with them.	O assistente envia suas solicitações, o que as acompanha (página, seleção, mensagens da verificação) e os resultados de suas ferramentas ao serviço de IA escolhido. Os termos desse serviço decidem o que acontece com eles.
-The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows) or for this session only; never in the settings or the project.	O assistente usa o serviço de IA que você conectar, com sua própria chave. As chaves ficam no armazenamento de credenciais do sistema (Windows) ou apenas nesta sessão; nunca nas configurações ou no projeto.
+The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows, macOS) or for this session only; never in the settings or the project.	O assistente usa o serviço de IA que você conectar, com sua própria chave. As chaves ficam no armazenamento de credenciais do sistema (Windows, macOS) ou apenas nesta sessão; nunca nas configurações ou no projeto.
 The assistant wants to change the project: {}	O assistente quer alterar o projeto: {}
 The band of 500 mm around the task area, as far as it lies in the room	A faixa de 500 mm ao redor da área de tarefa, na medida em que fica na sala
 The browser cannot store the project any more, and it is not tried again: the changes are only in the memory of this page. Keep it open and use Save, which downloads the project as a file.	O navegador não consegue mais salvar o projeto e não há nova tentativa: as alterações estão apenas na memória desta página. Mantenha-a aberta e use Salvar, que baixa o projeto como arquivo.

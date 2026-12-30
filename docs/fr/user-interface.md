@@ -104,7 +104,7 @@ modèle d'IA de votre choix. Dans *Paramètres › Assistant IA*, vous connectez
 avec votre propre clé : Anthropic (Claude), OpenAI, Google Gemini, Mistral, OpenRouter, un
 modèle sur cet ordinateur (Ollama, LM Studio) ou tout autre service doté de l'interface
 OpenAI ; *Charger les modèles* liste leurs modèles. Les clés sont conservées dans le
-gestionnaire d'identifiants de Windows, ailleurs jusqu'à la fermeture de l'éditeur ;
+gestionnaire d'identifiants de Windows ou de macOS, ailleurs jusqu'à la fermeture de l'éditeur ;
 jamais dans les paramètres ou le projet.
 
 Avec un abonnement Claude, ChatGPT ou Gemini, ajoutez son programme d'agent au lieu d'une

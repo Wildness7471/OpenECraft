@@ -157,7 +157,7 @@ Save screenshot…	Schermafbeelding opslaan…
 Save the file	Het bestand opslaan
 Saved part {}	Artikel {} opgeslagen
 Saved the library {}	Bibliotheek {} opgeslagen
-Saves the sign-in securely for this Windows user; OpenECraft, the command line and MCP use it. Signing out removes it.	Slaat de aanmelding veilig op voor deze Windows-gebruiker; OpenECraft, de opdrachtregel en MCP gebruiken haar. Afmelden verwijdert haar.
+Saves the sign-in securely for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	Slaat de aanmelding veilig op voor deze gebruiker van de computer; OpenECraft, de opdrachtregel en MCP gebruiken haar. Afmelden verwijdert haar.
 Saving favorites…	Favorieten opslaan…
 Saving {}…	{} opslaan…
 Scale to the width of the part	Schalen naar de breedte van het artikel
@@ -173,7 +173,7 @@ Set as default	Als standaard instellen
 Short name	Korte naam
 Show everything (Home)	Alles tonen (Home)
 Signing out…	Afmelden…
-Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it. Signing out removes it.	Meldt aan met Cloudflare Access in de webbrowser en slaat de aanmelding op voor deze Windows-gebruiker; OpenECraft, de opdrachtregel en MCP gebruiken haar. Afmelden verwijdert haar.
+Signs in with Cloudflare Access in the web browser and saves the sign-in for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	Meldt aan met Cloudflare Access in de webbrowser en slaat de aanmelding op voor deze gebruiker van de computer; OpenECraft, de opdrachtregel en MCP gebruiken haar. Afmelden verwijdert haar.
 Smallest conductor the clamp takes (0: not known)	Kleinste geleider die de klem opneemt (0: onbekend)
 Stands on the floor of a room	Staat op de vloer van een ruimte
 Stands on the floor of a room, like pumps, tanks and compressors	Staat op de vloer van een ruimte, zoals pompen, tanks en compressoren

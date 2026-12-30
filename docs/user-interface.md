@@ -100,7 +100,7 @@ In Select mode, Ctrl-drag a wire to bend it between its fixed endpoints. Select 
 your choice. In *Settings › AI assistant* you connect services with your own key:
 Anthropic (Claude), OpenAI, Google Gemini, Mistral, OpenRouter, a model on this computer
 (Ollama, LM Studio) or any other service with the OpenAI interface; *Load models* lists
-their models. Keys are kept in the credential store of Windows, elsewhere until the
+their models. Keys are kept in the credential store of Windows or macOS, elsewhere until the
 editor closes; never in the settings or the project.
 
 With a Claude, ChatGPT or Gemini subscription, add its agent program instead of a key

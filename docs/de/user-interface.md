@@ -104,7 +104,7 @@ KI-Modell Ihrer Wahl. In *Einstellungen › KI-Assistent* verbinden Sie Dienste 
 eigenen Schlüssel: Anthropic (Claude), OpenAI, Google Gemini, Mistral, OpenRouter, ein
 Modell auf diesem Computer (Ollama, LM Studio) oder einen anderen Dienst mit der
 OpenAI-Schnittstelle; *Modelle laden* listet ihre Modelle auf. Schlüssel liegen in der
-Anmeldeinformationsverwaltung von Windows, anderswo bis der Editor schließt; nie in den
+Anmeldeinformationsverwaltung von Windows oder macOS, anderswo bis der Editor schließt; nie in den
 Einstellungen oder im Projekt.
 
 Mit einem Abo von Claude, ChatGPT oder Gemini fügen Sie statt eines Schlüssels dessen

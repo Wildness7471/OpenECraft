@@ -103,7 +103,7 @@ En el modo de selección, arrastre un conductor con Ctrl para curvarlo entre sus
 IA de su elección. En *Ajustes › Asistente de IA* conecta servicios con su propia clave:
 Anthropic (Claude), OpenAI, Google Gemini, Mistral, OpenRouter, un modelo en este equipo
 (Ollama, LM Studio) o cualquier otro servicio con la interfaz de OpenAI; *Cargar modelos*
-lista sus modelos. Las claves se guardan en el almacén de credenciales de Windows, en
+lista sus modelos. Las claves se guardan en el almacén de credenciales de Windows o macOS, en
 otros sistemas hasta que se cierra el editor; nunca en los ajustes ni en el proyecto.
 
 Con una suscripción de Claude, ChatGPT o Gemini, añada su programa de agente en lugar de

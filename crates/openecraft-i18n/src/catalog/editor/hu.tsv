@@ -2890,7 +2890,7 @@ Signed out of Cloudflare Access	Kijelentkezve a Cloudflare Accessből
 Signed out of Vault	Kijelentkezve a Vaultból
 Signed with a key that nobody here confirmed: {}	Olyan kulccsal aláírva, amelyet itt senki sem erősített meg: {}
 Signed with a trusted key: {}	Megbízható kulccsal aláírva: {}
-Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; signing out removes it.	Bejelentkezik a Cloudflare Accessszel a webböngészőben, és menti a bejelentkezést ehhez a Windows-felhasználóhoz; a kijelentkezés törli.
+Signs in with Cloudflare Access in the web browser and saves the sign-in for this user of the computer; signing out removes it.	Bejelentkezik a Cloudflare Accessszel a webböngészőben, és menti a bejelentkezést a számítógép e felhasználójához; a kijelentkezés törli.
 Simulate the circuits of the project: operate the buttons and switches on the page and watch the wires, lamps and relays	A projekt áramköreinek szimulálása: az oldalon lévő nyomógombok és kapcsolók működtetése, a vezetékek, jelzőlámpák és relék megfigyelése
 Simulation control	Szimulációvezérlés
 Simulation speed	Szimulációs sebesség
@@ -3105,7 +3105,7 @@ The aspect ratio is kept.	A méretarány megmarad.
 The assistant may change the project; you allow each change	Az asszisztens módosíthatja a projektet; minden módosítást Ön engedélyez
 The assistant reads the project and answers; it changes nothing	Az asszisztens olvassa a projektet és válaszol; semmit sem módosít
 The assistant sends your requests, what goes along with them (page, selection, messages of the check) and the results of its tools to the AI service you chose. Its terms decide what happens with them.	Az asszisztens elküldi a kéréseit, a hozzájuk tartozó adatokat (oldal, kijelölés, az ellenőrzés üzenetei) és eszközei eredményeit a választott MI-szolgáltatásnak. Annak feltételei döntik el, mi történik velük.
-The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows) or for this session only; never in the settings or the project.	Az asszisztens az Ön által csatlakoztatott MI-szolgáltatást használja, az Ön saját kulcsával. A kulcsok a rendszer hitelesítőadat-tárolójában (Windows) vagy csak erre a munkamenetre maradnak meg; soha nem a beállításokban vagy a projektben.
+The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows, macOS) or for this session only; never in the settings or the project.	Az asszisztens az Ön által csatlakoztatott MI-szolgáltatást használja, az Ön saját kulcsával. A kulcsok a rendszer hitelesítőadat-tárolójában (Windows, macOS) vagy csak erre a munkamenetre maradnak meg; soha nem a beállításokban vagy a projektben.
 The assistant wants to change the project: {}	Az asszisztens módosítani szeretné a projektet: {}
 The band of 500 mm around the task area, as far as it lies in the room	Az 500 mm-es sáv a látási feladat területe körül, amennyire a helyiségben fekszik
 The browser cannot store the project any more, and it is not tried again: the changes are only in the memory of this page. Keep it open and use Save, which downloads the project as a file.	A böngésző már nem tudja menteni a projektet, és nem próbálja újra: a módosítások csak ennek az oldalnak a memóriájában vannak. Hagyja nyitva, és használja a Mentés parancsot, amely fájlként letölti a projektet.

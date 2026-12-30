@@ -2671,7 +2671,7 @@ Operations / year	Kytkentäkerrat / vuosi
 Option	Vaihtoehto
 Option {}	Vaihtoehto {}
 Optional	Valinnainen
-Optional on this computer: the sign-in token is protected by Windows Credential Manager. Your password is never saved; the server expiry still applies.	Valinnainen tällä tietokoneella: kirjautumistunnusta suojaa Windowsin Credential Manager. Salasanaasi ei koskaan tallenneta; palvelimen voimassaoloaika on silti voimassa.
+Optional on this computer: the sign-in token is protected by the credential store of the system. Your password is never saved; the server expiry still applies.	Valinnainen tällä tietokoneella: kirjautumistunnusta suojaa järjestelmän tunnistetietojen säilö. Salasanaasi ei koskaan tallenneta; palvelimen voimassaoloaika on silti voimassa.
 Options	Vaihtoehdot
 Orbit direction	Kiertosuunta
 Orbit the 3D view	Kierrä 3D-näkymää
@@ -2829,7 +2829,7 @@ Pause	Tauko
 Peak power	Huipputeho
 People cross the room without a marked route: its floor less a border of 500 mm has to keep 0.5 lx in emergency operation	Ihmiset kulkevat tilan läpi ilman merkittyä reittiä: sen lattian, vähennettynä 500 mm:n reunalla, on pidettävä 0,5 lx hätäkäytössä
 Permissible power loss	Sallittu tehohäviö
-Persistent sign-in is available on Windows. Browser and other desktop sessions stay signed in only while the app is open.	Pysyvä kirjautuminen on käytettävissä Windowsissa. Selaimessa ja muissa työpöytäympäristöissä kirjautuminen säilyy vain sovelluksen ollessa auki.
+Persistent sign-in is available on Windows and macOS. Browser and other desktop sessions stay signed in only while the app is open.	Pysyvä kirjautuminen on käytettävissä Windowsissa ja macOS:ssä. Selaimessa ja muissa työpöytäympäristöissä kirjautuminen säilyy vain sovelluksen ollessa auki.
 Pick	Valitse
 Pick a part in the list.	Valitse osa luettelosta.
 Pick a room in the lighting view first	Valitse ensin tila valaistusnäkymässä
@@ -3674,7 +3674,7 @@ Sign in once in a terminal: gemini, then Sign in with Google. Requests count aga
 Sign in…	Kirjaudu sisään…
 Sign out of Cloudflare Access	Kirjaudu ulos Cloudflare Accessista
 Sign-in	Kirjautuminen
-Sign-in saved in Windows Credential Manager. The server expiry still applies.	Kirjautuminen tallennettu Windowsin Credential Manageriin. Palvelimen voimassaoloaika on silti voimassa.
+Sign-in saved in the credential store of the system. The server expiry still applies.	Kirjautuminen tallennettu järjestelmän tunnistetietojen säilöön. Palvelimen voimassaoloaika on silti voimassa.
 Signed in to {} as {}	Kirjautunut kohteeseen {} käyttäjänä {}
 Signed out of Cloudflare Access	Kirjauduttu ulos Cloudflare Accessista
 Signed out of Vault	Kirjauduttu ulos Vaultista
@@ -3683,7 +3683,7 @@ Signed out on this device.	Kirjauduttu ulos tällä laitteella.
 Signed out on this device. The server sign-in could not be ended; check the connection.	Kirjauduttu ulos tällä laitteella. Palvelimen kirjautumista ei voitu päättää; tarkista yhteys.
 Signed with a key that nobody here confirmed: {}	Allekirjoitettu avaimella, jota kukaan täällä ei ole vahvistanut: {}
 Signed with a trusted key: {}	Allekirjoitettu luotetulla avaimella: {}
-Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; signing out removes it.	Kirjautuu Cloudflare Accessilla verkkoselaimessa ja tallentaa kirjautumisen tälle Windows-käyttäjälle; uloskirjautuminen poistaa sen.
+Signs in with Cloudflare Access in the web browser and saves the sign-in for this user of the computer; signing out removes it.	Kirjautuu Cloudflare Accessilla verkkoselaimessa ja tallentaa kirjautumisen tälle tietokoneen käyttäjälle; uloskirjautuminen poistaa sen.
 Simulate the circuits of the project: operate the buttons and switches on the page and watch the wires, lamps and relays	Simuloi projektin virtapiirit: käytä sivun painikkeita ja kytkimiä ja seuraa johtoja, merkkivaloja ja releitä
 Simulation control	Simulaation ohjaus
 Simulation speed	Simulaation nopeus
@@ -3959,7 +3959,7 @@ The assemblies inserted from a 3D macro the sync changes take its new items, in 
 The assistant may change the project; you allow each change	Avustaja saa muuttaa projektia; sinä sallit jokaisen muutoksen
 The assistant reads the project and answers; it changes nothing	Avustaja lukee projektin ja vastaa; se ei muuta mitään
 The assistant sends your requests, what goes along with them (page, selection, messages of the check) and the results of its tools to the AI service you chose. Its terms decide what happens with them.	Avustaja lähettää pyyntösi, niiden mukana menevät tiedot (sivu, valinta, tarkistuksen viestit) ja työkalujensa tulokset valitsemallesi tekoälypalvelulle. Palvelun ehdot määräävät, mitä niille tapahtuu.
-The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows) or for this session only; never in the settings or the project.	Avustaja käyttää yhdistämääsi tekoälypalvelua omalla avaimellasi. Avaimet säilytetään järjestelmän tunnistetietojen säilössä (Windows) tai vain tämän istunnon ajan; ei koskaan asetuksissa tai projektissa.
+The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows, macOS) or for this session only; never in the settings or the project.	Avustaja käyttää yhdistämääsi tekoälypalvelua omalla avaimellasi. Avaimet säilytetään järjestelmän tunnistetietojen säilössä (Windows, macOS) tai vain tämän istunnon ajan; ei koskaan asetuksissa tai projektissa.
 The assistant wants to change the project: {}	Avustaja haluaa muuttaa projektia: {}
 The band of 500 mm around the task area, as far as it lies in the room	500 mm:n kaista tehtäväalueen ympärillä, siltä osin kuin se on tilassa
 The browser cannot store the project any more, and it is not tried again: the changes are only in the memory of this page. Keep it open and use Save, which downloads the project as a file.	Selain ei voi enää tallentaa projektia, eikä sitä yritetä uudelleen: muutokset ovat vain tämän sivun muistissa. Pidä sivu auki ja käytä Tallenna-toimintoa, joka lataa projektin tiedostona.

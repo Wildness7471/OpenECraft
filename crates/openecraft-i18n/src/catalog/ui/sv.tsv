@@ -157,7 +157,7 @@ Save screenshot…	Spara skärmbilden…
 Save the file	Spara filen
 Saved part {}	Artikel {} sparad
 Saved the library {}	Biblioteket {} har sparats
-Saves the sign-in securely for this Windows user; OpenECraft, the command line and MCP use it. Signing out removes it.	Sparar inloggningen säkert för den här Windows-användaren; OpenECraft, kommandoraden och MCP använder den. Utloggning tar bort den.
+Saves the sign-in securely for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	Sparar inloggningen säkert för den här användaren av datorn; OpenECraft, kommandoraden och MCP använder den. Utloggning tar bort den.
 Saving favorites…	Sparar favoriter…
 Saving {}…	Sparar {}…
 Scale to the width of the part	Skala till artikelns bredd
@@ -173,7 +173,7 @@ Set as default	Ange som standard
 Short name	Kort namn
 Show everything (Home)	Visa allt (Home)
 Signing out…	Loggar ut…
-Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it. Signing out removes it.	Loggar in med Cloudflare Access i webbläsaren och sparar inloggningen för den här Windows-användaren; OpenECraft, kommandoraden och MCP använder den. Utloggning tar bort den.
+Signs in with Cloudflare Access in the web browser and saves the sign-in for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	Loggar in med Cloudflare Access i webbläsaren och sparar inloggningen för den här användaren av datorn; OpenECraft, kommandoraden och MCP använder den. Utloggning tar bort den.
 Smallest conductor the clamp takes (0: not known)	Minsta ledare som klämman tar (0: okänt)
 Stands on the floor of a room	Står på golvet i ett rum
 Stands on the floor of a room, like pumps, tanks and compressors	Står på golvet i ett rum, som pumpar, tankar och kompressorer

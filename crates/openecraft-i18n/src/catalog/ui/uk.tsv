@@ -157,7 +157,7 @@ Save screenshot…	Зберегти знімок екрана…
 Save the file	Зберегти файл
 Saved part {}	Виріб {} збережено
 Saved the library {}	Бібліотеку {} збережено
-Saves the sign-in securely for this Windows user; OpenECraft, the command line and MCP use it. Signing out removes it.	Надійно зберігає вхід для цього користувача Windows; його використовують OpenECraft, командний рядок і MCP. Вихід видаляє його.
+Saves the sign-in securely for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	Надійно зберігає вхід для цього користувача комп'ютера; його використовують OpenECraft, командний рядок і MCP. Вихід видаляє його.
 Saving favorites…	Збереження вибраного…
 Saving {}…	Збереження {}…
 Scale to the width of the part	Масштабувати за шириною виробу
@@ -173,7 +173,7 @@ Set as default	Зробити типовим
 Short name	Коротка назва
 Show everything (Home)	Показати все (Home)
 Signing out…	Вихід…
-Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it. Signing out removes it.	Виконує вхід через Cloudflare Access у веббраузері й зберігає вхід для цього користувача Windows; його використовують OpenECraft, командний рядок і MCP. Вихід видаляє його.
+Signs in with Cloudflare Access in the web browser and saves the sign-in for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	Виконує вхід через Cloudflare Access у веббраузері й зберігає вхід для цього користувача комп'ютера; його використовують OpenECraft, командний рядок і MCP. Вихід видаляє його.
 Smallest conductor the clamp takes (0: not known)	Найменший провідник, який приймає клема (0: невідомо)
 Stands on the floor of a room	Стоїть на підлозі приміщення
 Stands on the floor of a room, like pumps, tanks and compressors	Стоїть на підлозі приміщення, як насоси, баки та компресори
