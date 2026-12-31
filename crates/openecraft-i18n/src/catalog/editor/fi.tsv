@@ -657,7 +657,6 @@ Change requests (CSV, JSON)	Muutospyynnöt (CSV, JSON)
 Change the address	Muuta osoite
 Change the project	Muuta projektia
 Change user…	Vaihda käyttäjää…
-Changed	Muutettu
 Changed against the frozen routes:	Muuttunut lukittuihin reitteihin verrattuna:
 Changed by another user before you got the lock	Toinen käyttäjä muutti ennen kuin sait lukituksen
 Changed by another user in the meantime: {}. Your version is kept in the Project server pane.	Toinen käyttäjä muutti tätä sillä välin: {}. Versiosi säilyy Projektipalvelin-ruudussa.
@@ -1503,7 +1502,6 @@ Duplicate page	Monista sivu
 Dwelling units	Asuinhuoneistot
 Dynamic input	Dynaaminen syöttö
 EPLAN master data: {}	EPLAN-perustiedot: {}
-EPLAN symbol libraries	EPLAN-symbolikirjastot
 Each cycle of the simulation is one cycle of the PLC: the simulation waits for it	Jokainen simulaation kierto on yksi PLC:n kierto: simulaatio odottaa sitä
 Each device tag of the column links to its device on a report page	Sarakkeen jokainen laitetunnus linkittää laitteeseensa raporttisivulla
 Each example builds on the one before and shows more of the features.	Jokainen esimerkki rakentuu edellisen päälle ja näyttää enemmän toiminnoista.
@@ -3076,7 +3074,6 @@ Orbit the 3D view	Kierrä 3D-näkymää
 Order	Järjestys
 Order follows the line start. Existing assignments stay in place.	Järjestys seuraa viivan alkupäätä. Aiemmat kohdistukset säilyvät.
 Ordinary cable	Tavallinen kaapeli
-Origin	Alkuperä
 Origin of the building's floor plan in the plant; its rooms move with it	Rakennuksen pohjapiirroksen origo laitoksessa; sen tilat siirtyvät mukana
 Origin of the plant	Laitoksen origo
 Origin x	Origo x
@@ -5247,7 +5244,6 @@ Use plugin default	Käytä laajennuksen oletusta
 Use saved sign-in	Käytä tallennettua kirjautumista
 Use the project's list	Käytä projektin luetteloa
 Use the title bar of the system	Käytä järjestelmän otsikkopalkkia
-Used	Käytetty
 Used by {} pages	Käytössä {} sivulla
 Used on {} of {} pages	Käytössä {} sivulla {} sivusta
 User / group	Käyttäjä / ryhmä
