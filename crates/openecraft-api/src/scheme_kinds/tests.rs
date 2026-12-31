@@ -42,6 +42,23 @@ fn a_scheme_of_every_kind_is_put_read_and_removed_by_its_fields() {
     }
 }
 
+/// The order of the symbol tree is kept in the numbering scheme, which has no segments of its own then.
+#[test]
+fn a_scheme_that_only_orders_the_tree_shows_the_shipped_segments_and_keeps_the_order() {
+    let k = kind("numbering_scheme").unwrap();
+    let mut s = new_session();
+    let shipped = k.schemes(s.project().unwrap());
+    run(&mut s, "move_symbol_tree_entry", json!({ "number": "1.40", "before": "1.10" })).unwrap();
+    assert_eq!(k.schemes(s.project().unwrap()), shipped);
+    let order = s.project().unwrap().numbering_schemes[0].order.clone();
+    let (command, args) = k.set(&k.complete(sample(k)));
+    run(&mut s, command, args).unwrap();
+    assert_eq!(s.project().unwrap().numbering_schemes[0].order, order);
+    let (command, args) = k.remove("symbol");
+    run(&mut s, command, args).unwrap();
+    assert_eq!((k.schemes(s.project().unwrap()), &s.project().unwrap().numbering_schemes[0].order), (shipped, &order));
+}
+
 /// The fields of a kind are those of its data: one the type gains is missing here until it has a field.
 #[test]
 fn the_fields_cover_what_a_scheme_holds() {

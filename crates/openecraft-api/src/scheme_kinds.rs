@@ -263,6 +263,10 @@ impl SchemeKind {
             .into_iter()
             .filter_map(|(key, at)| {
                 let item = prj.shelf(at.standard)?.item(self.kind, &key).ok()??;
+                // A numbering scheme without segments only orders the tree: the shipped segments apply.
+                if self.kind == "numbering_scheme" && item["segments"].is_null() {
+                    return None;
+                }
                 Some((self.complete(item), Some(at.standard.to_string())))
             })
             .collect();
