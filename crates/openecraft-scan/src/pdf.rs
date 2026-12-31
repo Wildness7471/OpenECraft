@@ -880,7 +880,7 @@ fn to_grey(file: &File, space: &Obj, s: &[u8], n: usize, bpc: usize, inverted: b
                 Some(st @ Obj::Stream(..)) => file.decoded(st).unwrap_or_default(),
                 _ => Vec::new(),
             };
-            let table: Vec<u8> = (0..=hival).map(|i| colour(&base, lookup.get(i * bn..(i + 1) * bn).unwrap_or(&[255, 255, 255, 0][..bn.min(4)]), bn)).collect();
+            let table: Vec<u8> = (0..=hival).map(|i| colour(&base, lookup.get(i.saturating_mul(bn)..(i + 1).saturating_mul(bn)).unwrap_or(&[255, 255, 255, 0][..bn.min(4)]), bn)).collect();
             return s.iter().map(|&i| *table.get(usize::from(i)).unwrap_or(&255)).collect();
         }
     }

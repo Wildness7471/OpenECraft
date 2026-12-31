@@ -297,3 +297,9 @@ fn a_palette_has_at_most_256_colours() {
     let file = File::parse(&pdf(&[stream("/Subtype /Image /Width 2 /Height 1 /ColorSpace [/Indexed /DeviceGray 1e20 <0040>] /BitsPerComponent 8", &[0, 1])])).unwrap();
     assert_eq!(image(&file, &file.objects[&1]).unwrap().grey, [0, 0x40]);
 }
+
+#[test]
+fn a_palette_of_absurdly_many_components_is_white() {
+    let file = File::parse(&pdf(&[stream("/Subtype /Image /Width 2 /Height 1 /ColorSpace [/Indexed [/ICCBased << /N 1e19 >>] 1 <0040>] /BitsPerComponent 8", &[0, 1])])).unwrap();
+    assert_eq!(image(&file, &file.objects[&1]).unwrap().grey, [255, 255]);
+}
