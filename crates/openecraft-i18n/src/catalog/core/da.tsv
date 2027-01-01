@@ -3275,3 +3275,5 @@ yellow	gul
 {}{} is {} mm off its position (tolerance {} mm)	{}{} afviger {} mm fra sin position (tolerance {} mm)
 ~ length assumed: no wire of the connector has a length	~ længde antaget: ingen ledning i stikket har en længde
 Ø{} has two exceptions	Ø{} har to undtagelser
+Name of the user-defined data type	Navn på den brugerdefinerede datatype
+User-defined data type	Brugerdefineret datatype

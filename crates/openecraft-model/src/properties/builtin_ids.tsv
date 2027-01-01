@@ -560,3 +560,5 @@
 560	project.path_text_plc
 561	project.plc_targets_alike
 562	project.plc_scheme
+563	plc.udt_name
+564	plc.udt_type

@@ -5219,3 +5219,8 @@ yellow	gelb	jaune	amarillo
 Δt0.5 (K)	Δt0,5 (K)	Δt0,5 (K)	Δt0,5 (K)
 Δt1.0 (K)	Δt1,0 (K)	Δt1,0 (K)	Δt1,0 (K)
 … {} more rows: Page properties › Continue on following pages	… {} weitere Zeilen: Seiteneigenschaften › Auf Folgeseiten fortsetzen	… {} lignes de plus : Propriétés de la page › Continuer sur les pages suivantes	… {} filas más: Propiedades de la página › Continuar en las páginas siguientes
+Name of the user-defined data type	Name des benutzerdefinierten Datentyps	Nom du type de données utilisateur	Nombre del tipo de datos definido por el usuario
+User-defined data type	Benutzerdefinierter Datentyp	Type de données utilisateur	Tipo de datos definido por el usuario
+Name of the user-defined data type the symbolic address is in, without a period (empty: none)	Name des benutzerdefinierten Datentyps, in dem die symbolische Adresse liegt, ohne Punkt (leer: keiner)	Nom du type de données utilisateur qui contient l'adresse symbolique, sans point (vide : aucun)	Nombre del tipo de datos definido por el usuario que contiene la dirección simbólica, sin punto (vacío: ninguno)
+User-defined data type of the PLC program, without a period	Benutzerdefinierter Datentyp des SPS-Programms, ohne Punkt	Type de données utilisateur du programme API, sans point	Tipo de datos definido por el usuario del programa PLC, sin punto
+A user-defined data type has no period: {}	Ein benutzerdefinierter Datentyp enthält keinen Punkt: {}	Un type de données utilisateur ne contient pas de point : {}	Un tipo de datos definido por el usuario no lleva punto: {}

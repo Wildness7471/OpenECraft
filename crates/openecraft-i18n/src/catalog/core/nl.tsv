@@ -3281,3 +3281,5 @@ yellow	geel
 {}{} is {} mm off its position (tolerance {} mm)	{}{} wijkt {} mm af van zijn positie (tolerantie {} mm)
 ~ length assumed: no wire of the connector has a length	~ lengte aangenomen: geen draad van de connector heeft een lengte
 Ø{} has two exceptions	Ø{} heeft twee uitzonderingen
+Name of the user-defined data type	Naam van het door de gebruiker gedefinieerde gegevenstype
+User-defined data type	Door de gebruiker gedefinieerd gegevenstype
