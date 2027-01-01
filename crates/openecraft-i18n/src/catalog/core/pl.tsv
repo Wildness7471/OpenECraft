@@ -1175,6 +1175,7 @@ Machine frame	Rama maszyny
 Machine number	Numer maszyny
 Macro {} comes from standard {}, further down the list than {}	Makro {} pochodzi z normy {}, niżej na liście niż {}
 Macro {} has no variant {}	Makro {} nie ma wariantu {}
+Macro {}: the macro changed since this box was placed. Update the box first	Makro {}: makro zmieniło się od wstawienia tej ramki. Najpierw zaktualizuj ramkę
 Macro {}: the project no longer has the macro this box was placed from. Update the box first	Makro {}: projekt nie ma już makra, z którego umieszczono tę ramkę. Najpierw zaktualizuj ramkę
 Macro {}: the project no longer has the macro this box was placed from. Updating the box draws the one of the standard {} instead	Makro {}: projekt nie ma już makra, z którego umieszczono tę ramkę. Aktualizacja ramki narysuje zamiast niego makro normy {}
 Macros {} and {} have the same item number {}	Makra {} i {} mają ten sam numer elementu {}
@@ -2467,6 +2468,7 @@ The program name is longer than {} characters	Nazwa programu jest dłuższa niż
 The program name {} is taken, reserved or too long: the program is called {}	Nazwa programu {} jest zajęta, zastrzeżona lub za długa: program nazywa się {}
 The project cannot be written as files: {}	Projektu nie można zapisać jako plików: {}
 The project cannot send its library items to its own folder	Projekt nie może wysłać swoich elementów biblioteki do własnego folderu
+The project does not have the macro {}: its macro library is needed to change the values	Projekt nie ma makra {}: do zmiany wartości potrzebna jest jego biblioteka makr
 The project does not open: {}	Projekt się nie otwiera: {}
 The project file {} is missing	Brak pliku projektu {}
 The project folder holds a backup of {}: {}	Folder projektu zawiera kopię zapasową z {}: {}
