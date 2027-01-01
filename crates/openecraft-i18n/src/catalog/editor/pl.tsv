@@ -142,6 +142,7 @@ Above the project name	Nad nazwą projektu
 Accept as checked	Zaakceptuj jako sprawdzone
 Accepted messages ({})	Zaakceptowane komunikaty ({})
 Accepted messages that are no longer found disappear; the other messages stay as they are	Zaakceptowane komunikaty, których już nie znaleziono, znikają; pozostałe komunikaty zostają bez zmian
+Across flats	Rozmiar klucza
 Active	Aktywna
 Actuators on the door	Elementy sterownicze na drzwiach
 Add I/O point texts	Dodaj teksty punktu we/wy
@@ -701,6 +702,7 @@ Correct the element in its field, or switch to the Text tab to drop it.	Popraw e
 Correct the tags in red to number the devices.	Popraw oznaczenia na czerwono, aby ponumerować urządzenia.
 Counted as 0 kg, no part: {}	Liczone jako 0 kg, bez części: {}
 Counted as 0 kg, no weight: {}	Liczone jako 0 kg, bez masy: {}
+Counter-clockwise, about the middle of the cutout	Przeciwnie do ruchu wskazówek zegara, wokół środka wycięcia
 Counter-clockwise, e.g. 90 for texts running upwards	Przeciwnie do ruchu wskazówek zegara, np. 90 dla tekstów biegnących w górę
 Cover sheet, overview, graphics, report, mounting layout or a page template	Strona tytułowa, przegląd, grafika, raport, zabudowa lub szablon strony
 Covers	Pokrywa
@@ -730,7 +732,7 @@ Ctrl+A	Ctrl+A
 Current at maximum power	Prąd przy mocy maksymalnej
 Current page only	Tylko bieżąca strona
 Current passes through	Prąd przepływa przez
-Current-carrying capacity: {} × IEC 60204-1, table 6	Obciążalność prądowa: {} × IEC 60204-1, tabela 6
+Current-carrying capacity: {} × IEC 60204-1, table 6; above 120 mm² IEC 60364-5-52, tables B.52.4 and B.52.5	Obciążalność prądowa: {} × IEC 60204-1, tabela 6; powyżej 120 mm² IEC 60364-5-52, tabele B.52.4 i B.52.5
 Current: {} A	Prąd: {} A
 Customer rule sets	Zestawy reguł klienta
 Customer, plant or standard	Klient, instalacja lub norma
@@ -1204,6 +1206,7 @@ Freeze page	Zablokuj stronę
 Freeze page: cross references and jumps from the navigators open their target in a second page	Zablokuj stronę: odsyłacze i skoki z nawigatorów otwierają cel na drugiej stronie
 Freeze route	Zamroź trasę
 From / to	Od / do
+From a drawing…	Z rysunku…
 From a region that contains it	Z obszaru, który go zawiera
 From a template file…	Z pliku szablonu…
 From row to row; 0: free of shade in winter	Od rzędu do rzędu; 0: bez zacienienia zimą
@@ -1795,7 +1798,6 @@ Names: letter (identifying letters), n (counter), page, column and row (where th
 Navigators	Nawigatory
 Nested in {}	Zagnieżdżone w {}
 Neutral exchange file…	Neutralny plik wymiany…
-New	Nowy
 New barrier	Nowa osłona
 New block	Nowy blok
 New building	Nowy budynek
@@ -2283,7 +2285,7 @@ Placeholders	Symbole zastępcze
 Placeholders are filled, e.g. a link with {project} and {page}	Symbole zastępcze są wypełniane, np. link z {project} i {page}
 Placeholders like {MOTOR} in tags, texts and function texts are filled in when inserting.	Symbole zastępcze, takie jak {MOTOR}, w oznaczeniach, tekstach i tekstach funkcji są wypełniane podczas wstawiania.
 Placeholders: {n} counter (counted per value of the rest), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Without {n}, connections with the same text share the number.	Symbole zastępcze: {n} licznik (liczony osobno dla każdej wartości reszty), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Bez {n} połączenia o tym samym tekście mają wspólny numer.
-Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	Symbole zastępcze: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}
+Placeholders: {ref}, {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}	Symbole zastępcze: {ref}, {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}
 Placement schemes	Schematy rozmieszczenia
 Placements: {} of {} checked	Umieszczenia: zaznaczono {} z {}
 Places	Miejsca
@@ -2612,7 +2614,6 @@ Right edges	Prawe krawędzie
 Right neighbour	Prawy sąsiad
 Right or bottom end	Prawy lub dolny koniec
 Right-click the route to add a control point, then drag it	Kliknij trasę prawym przyciskiem, aby dodać punkt pośredni, a potem go przeciągnij
-Rights	Uprawnienia
 Risers	Podstopnie
 Rod holder	Uchwyt iglicy
 Roof pitch	Nachylenie dachu
@@ -3149,6 +3150,7 @@ The browser cannot store the project any more, and it is not tried again: the ch
 The browser keeps no settings file: the environment keeps the program default.	Przeglądarka nie ma pliku ustawień: środowisko zachowuje ustawienie domyślne programu.
 The browser keeps no settings file: the name and the recent projects keep the program default; the number of undo steps comes from the project or the program default.	Przeglądarka nie przechowuje pliku ustawień: nazwa i ostatnie projekty zachowują wartość domyślną programu; liczba kroków cofania pochodzi z projektu lub z wartości domyślnej programu.
 The browser's file system cannot be used	Nie można użyć systemu plików przeglądarki
+The cable whose shield this symbol connects	Kabel, którego ekran podłącza ten symbol
 The change request is gone	Wniosek o zmianę już nie istnieje
 The changes are written in English.	Zmiany są opisane po angielsku.
 The check failed: {}	Kontrola nie powiodła się: {}
@@ -3168,6 +3170,7 @@ The copy is created from the state saved on the project server. Changes other us
 The copy of the last session may hold changes the repaired folder lacks: it stays open, and the repaired project opens in a window of its own.	Kopia z ostatniej sesji może zawierać zmiany, których brakuje w naprawionym folderze: pozostaje otwarta, a naprawiony projekt otwiera się we własnym oknie.
 The crossed wires get free cores of the cable in order	Przecięte przewody otrzymują kolejno wolne żyły kabla
 The current page belongs to option {}.	Bieżąca strona należy do opcji {}.
+The cutout has the outline of the drawing	Wycięcie ma obrys z rysunku
 The darkest point on the edges of the band half as wide as the route: half of what the centre line asks for	Najciemniejszy punkt na krawędziach pasa o połowę węższego niż droga: połowa tego, czego wymaga oś
 The day, the time and the sky the daylight at a moment is shown at, and where the sun stands then	Dzień, godzina i niebo, dla których pokazywane jest światło dzienne w danym momencie, oraz to, gdzie wtedy stoi słońce
 The daylight factor half of the working plane has to reach under an overcast sky; 0: that of the use	Współczynnik światła dziennego, który musi osiągnąć połowa płaszczyzny roboczej pod pochmurnym niebem; 0: wartość dla przeznaczenia
@@ -3223,6 +3226,7 @@ The items are written into this folder for everyone who uses it. Undo does not t
 The items selected on the page go along with the request	Elementy zaznaczone na stronie są dołączane do żądania
 The key {} cannot be written in a format.	Klucza {} nie można zapisać w formacie.
 The labeling scheme comes from the standard {}: copy it to change it	Schemat oznaczania pochodzi z normy {}: skopiuj go, aby go zmienić
+The largest closed outline of a DXF or DWG drawing becomes the cutout	Największy zamknięty obrys rysunku DXF lub DWG staje się wycięciem
 The last save failed: {}. Your changes are not saved on the project server; the automatic save tries again.	Ostatni zapis nie powiódł się: {}. Twoje zmiany nie są zapisane na serwerze projektów; automatyczny zapis ponowi próbę.
 The level whose rooms the lighting view shows, or all levels beside each other	Poziom, którego pomieszczenia pokazuje widok oświetlenia, lub wszystkie poziomy obok siebie
 The levels of the pages grouped by structure: navigator, PDF bookmarks, table of contents and sorting. Without levels the pages are grouped by their whole designation.	Poziomy stron pogrupowanych według struktury: nawigator, zakładki PDF, spis treści i sortowanie. Bez poziomów strony są grupowane według całego oznaczenia.
@@ -3380,7 +3384,6 @@ The share of the light the glass lets through (light transmittance)	Udział świ
 The share of the light the slats reflect	Udział światła, który odbijają lamele
 The share of the opening its frame and bars take	Udział otworu, który zajmują jego rama i szprosy
 The share of the working plane where the daylight alone is enough in at least half of the hours of use	Udział płaszczyzny roboczej, na którym samo światło dzienne wystarcza w co najmniej połowie godzin użytkowania
-The short and long names of the manufacturers and suppliers	Skrócone i pełne nazwy producentów i dostawców
 The side of {} is open	Strona {} jest otwarta
 The standard {} has a macro of this name: that one is inserted.	Norma {} ma makro o tej nazwie: wstawiane jest makro z normy.
 The standard {} has a template of this name: choose another name	Norma {} ma szablon o tej nazwie: wybierz inną nazwę
@@ -3486,6 +3489,7 @@ Trust and start	Zaufaj i uruchom
 Trust it only if you know who made it. It is then kept for the next sessions; another version of it asks again.	Zaufaj jej tylko wtedy, gdy wiesz, kto ją stworzył. Zostanie wtedy zachowana na następne sesje; przy innej wersji pytanie pojawi się ponownie.
 Trust this plugin?	Zaufać tej wtyczce?
 Try again	Spróbuj ponownie
+Turn	Obrót
 Turn about the vertical, counter-clockwise seen from above (90 °: the fronts face to the right)	Obrót wokół osi pionowej, przeciwnie do ruchu wskazówek zegara patrząc z góry (90 °: fronty skierowane w prawo)
 Turn along a vertical conductor	Obróć wzdłuż pionowego przewodu
 Turn on when the window has a black edge and clicks land beside the mouse pointer: some graphics drivers draw a window without the title bar of the system shifted	Włącz, gdy okno ma czarną krawędź, a kliknięcia trafiają obok wskaźnika myszy: niektóre sterowniki graficzne rysują okno bez paska tytułu systemu z przesunięciem

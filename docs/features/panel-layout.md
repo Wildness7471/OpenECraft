@@ -400,6 +400,54 @@ is left to the hand. The configuration for the enclosure maker
 on the door, its leaf and its place across it (`leaf`, `leaf_x`); the import reads them
 back.
 
+A cutout in the panel layout is a rectangle, round, a slotted hole, a hexagon or an octagon (*Shape*
+in its properties). A rectangle may have a *Corner radius*, and every cutout but a round one a
+*Turn* about its middle; a hexagon and an octagon take their size *Across flats*. The mounting
+layout page, the drilling pattern, the NC data and the programs show the shape; the 3D view
+shows the width and height only. The commands are `place_cutout` (by its middle) and
+`set_panel_item` (`shape`, `diameter`, `angle`, `radius`).
+
+*From a drawing…* takes the largest closed outline of a DXF or DWG drawing as the shape: a
+closed polyline, a circle, or lines and arcs that meet. The commands take it as `dxf`, or the
+corners as `outline` (`0,0; 60,0; 60,40; 20,40`, y down). The outline is milled with the
+thickest tool that gets along all of it. Where every tool leaves something in a sharp corner or
+a narrow place, the plan says how much; a cutout no tool gets round is left to the hand.
+
+Turned cutouts and those with rounded corners are milled along their contour, with the
+thickest tool that gets into the corners; a punching machine nibbles them with a round
+punch, or takes the rectangular punch of the size. Where every tool is too thick for the
+corner radius, the plan and the check say which radius the corners get.
+
+A milled cutout comes loose at the end of its cut and can catch the tool. The strategy can keep the
+piece in the sheet with holding tabs: give their width, and the lengths from which an edge gets one,
+two or three (`machining_strategy tab_width=2 one_tab_from=100`). The tool is lifted over each tab,
+which stays as thick as the sheet and has to be removed by hand. A quarter of a circle counts as an
+edge. Where less than three tabs would hold a piece, each of these edges gets one more, so that the
+piece does not tilt. The plan counts the tabs (`tabs`) and names a cutout whose piece they cannot
+hold, because it is too narrow, falls into parts or has tabs on one edge only: it is cut without
+tabs. Programs for punching machines have none, and the CSV list only counts them: a machine that
+reads it has to leave the tabs itself.
+
+For a machine that takes a drawing, the command `nc_dxf_settings` sets how the NC data of the
+sheets is written as DXF and DWG (in the editor: *Plugins › Plugin commands*): the layer and
+the colour of the outline, the holes, the threads, the weld studs and the cutouts
+(`hole_layer`, `hole_color`, …). A layer name may hold `{face}`, `{diameter}` and `{thread}`:
+`HOLE_D{diameter}` makes a layer per diameter. `limit_diameter` decides what is drilled: round
+holes and cutouts up to it are written as holes, larger ones as cutouts, but a tapped hole is
+always a hole. A tapped hole gets its tap drill and its nominal diameter, or only one of them,
+then on the layer of the threads (`thread_circle`). `file_name` takes `{project}`,
+`{enclosure}` and `{face}`; the editor names the files it saves by it too. The exports are
+`nc_dxf`, `nc_dwg` and `nc_csv` (`enclosure`, `face`) and `nc_zip` (`files=dxf`, `dwg` or
+`csv`), which writes every sheet with a hole or a cutout into one ZIP file. Rounded corners of
+cutouts and the ends of slots are arcs in the DXF and DWG.
+
+A hole without a drill or punch of its size is milled or nibbled, or left to the hand. The
+strategy can take the next smaller or the next bigger tool instead
+(`machining_strategy next_tool=bigger next_limit=0.3`), but not for the tap drill of a thread and
+not for cutouts. The exceptions of a machine say which drill or round punch makes round holes and
+cutouts of a diameter (`set_cnc_machine id=drill_mill_iso exceptions="4.1 T4"`), a tap drill too.
+The plan names every hole made with another size (`other_size` of `machining_plan`).
+
 ## Virtual wiring and duct fill levels
 
 Every schematic connection between placed devices is routed from its connection point

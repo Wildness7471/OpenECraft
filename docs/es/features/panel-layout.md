@@ -449,6 +449,58 @@ envolvente (`export_enclosure_configuration`) lista las hojas (`door_leaves`) y,
 todo lo que está en la puerta, su hoja y su posición en ella (`leaf`, `leaf_x`); la
 importación las vuelve a leer.
 
+Un recorte en el montaje es un rectángulo, redondo, un agujero rasgado, un hexágono o un octógono
+(*Forma* en sus propiedades). Un rectángulo puede tener un *Radio de esquina*, y todo recorte
+menos uno redondo un *Giro* alrededor de su centro; un hexágono y un octógono toman su medida
+*Entre caras*. La página de montaje, el patrón de taladrado, los datos NC y los programas
+muestran la forma; la vista 3D solo muestra el ancho y la altura. Las órdenes son
+`place_cutout` (por su centro) y `set_panel_item` (`shape`, `diameter`, `angle`, `radius`).
+
+*Desde un dibujo…* toma como forma el mayor contorno cerrado de un dibujo DXF o DWG: una
+polilínea cerrada, un círculo o líneas y arcos que se unen. Las órdenes lo toman con `dxf`, o las
+esquinas con `outline` (`0,0; 60,0; 60,40; 20,40`, y hacia abajo). El contorno se fresa con la
+herramienta más gruesa que lo recorre entero. Donde todas las herramientas dejan algo en una
+esquina aguda o un lugar estrecho, el plan dice cuánto; un recorte que ninguna herramienta
+rodea se deja al trabajo manual.
+
+Los recortes girados y los de esquinas redondeadas se fresan a lo largo de su contorno, con la
+herramienta más gruesa que entra en las esquinas; una punzonadora los mordisquea con un punzón
+redondo o toma el punzón rectangular del tamaño. Si todas las herramientas son demasiado
+gruesas para el radio de esquina, el plan y la comprobación dicen qué radio reciben.
+
+La pieza de un recorte fresado se suelta al final del corte y puede atascar la herramienta. La
+estrategia puede mantenerla en la chapa con puentes de sujeción: indique su anchura y las longitudes
+a partir de las cuales un borde recibe uno, dos o tres
+(`machining_strategy tab_width=2 one_tab_from=100`). La herramienta se levanta sobre cada puente, que
+conserva el grosor de la chapa y se quita a mano. Un cuarto de círculo cuenta como un borde. Si menos
+de tres puentes sujetaran una pieza, cada uno de esos bordes recibe uno más, para que no se incline.
+El plan cuenta los puentes (`tabs`) y nombra un recorte cuya pieza no pueden sujetar, porque es
+demasiado estrecha, se divide en partes o solo tendría puentes en un borde: se corta sin puentes. Los
+programas de las punzonadoras no tienen ninguno, y la lista CSV solo los cuenta: una máquina que la
+lee debe dejar los puentes por sí misma.
+
+Para una máquina que lee un dibujo, el comando `nc_dxf_settings` fija cómo se escriben los
+datos CN de las chapas en DXF y DWG (en el editor: *Plugins › Comandos de plugin*): la capa y
+el color del contorno, los taladros, las roscas, los espárragos soldados y los recortes
+(`hole_layer`, `hole_color`, …). Un nombre de capa puede contener `{face}`, `{diameter}` y
+`{thread}`: `HOLE_D{diameter}` da una capa por diámetro. `limit_diameter` decide qué se
+taladra: los taladros y recortes redondos hasta ese diámetro se escriben como taladros, los
+mayores como recortes, pero un agujero roscado es siempre un taladro. Un agujero roscado
+recibe su taladro previo y su diámetro nominal, o solo uno de los dos, entonces en la capa de
+las roscas (`thread_circle`). `file_name` acepta `{project}`, `{enclosure}` y `{face}`; el
+editor también nombra así los archivos que guarda. Las exportaciones son `nc_dxf`, `nc_dwg` y
+`nc_csv` (`enclosure`, `face`) y `nc_zip` (`files=dxf`, `dwg` o `csv`), que escribe cada chapa
+con un taladro o un recorte en un archivo ZIP. Las esquinas redondeadas de los recortes y los
+extremos de los agujeros rasgados son arcos en DXF y DWG.
+
+Un taladro sin broca o punzón de su tamaño se fresa o se mordisquea, o se deja al trabajo
+manual. La estrategia puede tomar en su lugar la herramienta menor o mayor siguiente
+(`machining_strategy next_tool=bigger next_limit=0.3`), pero no para el taladro previo de una
+rosca ni para los recortes. Las excepciones de una máquina dicen qué broca o punzón redondo hace
+los taladros y recortes redondos de un diámetro
+(`set_cnc_machine id=drill_mill_iso exceptions="4.1 T4"`), también un taladro previo. El plan
+nombra cada taladro hecho con otro tamaño (`other_size` de `machining_plan`).
+
 ## Cableado virtual y grados de llenado de las canaletas
 
 Cada conexión del esquema entre dispositivos colocados se tiende desde su punto de

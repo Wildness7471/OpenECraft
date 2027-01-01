@@ -142,6 +142,7 @@ Above the project name	Sopra il nome del progetto
 Accept as checked	Accetta come verificato
 Accepted messages ({})	Messaggi accettati ({})
 Accepted messages that are no longer found disappear; the other messages stay as they are	I messaggi accettati che non vengono più trovati scompaiono; gli altri messaggi restano come sono
+Across flats	Larghezza chiave
 Active	Attiva
 Actuators on the door	Attuatori sulla porta
 Add I/O point texts	Aggiungi i testi di un punto I/O
@@ -701,6 +702,7 @@ Correct the element in its field, or switch to the Text tab to drop it.	Correggi
 Correct the tags in red to number the devices.	Correggere le sigle in rosso per numerare i dispositivi.
 Counted as 0 kg, no part: {}	Contati come 0 kg, senza parte: {}
 Counted as 0 kg, no weight: {}	Contate come 0 kg, senza peso: {}
+Counter-clockwise, about the middle of the cutout	In senso antiorario, attorno al centro dell'apertura
 Counter-clockwise, e.g. 90 for texts running upwards	In senso antiorario, ad es. 90 per testi che salgono
 Cover sheet, overview, graphics, report, mounting layout or a page template	Copertina, panoramica, grafica, report, layout di montaggio o un modello di pagina
 Covers	Copre
@@ -730,7 +732,7 @@ Ctrl+A	Ctrl+A
 Current at maximum power	Corrente alla potenza massima
 Current page only	Solo la pagina corrente
 Current passes through	Corrente passante
-Current-carrying capacity: {} × IEC 60204-1, table 6	Portata: {} × IEC 60204-1, tabella 6
+Current-carrying capacity: {} × IEC 60204-1, table 6; above 120 mm² IEC 60364-5-52, tables B.52.4 and B.52.5	Portata: {} × IEC 60204-1, tabella 6; oltre 120 mm² IEC 60364-5-52, tabelle B.52.4 e B.52.5
 Current: {} A	Corrente: {} A
 Customer rule sets	Set di regole del cliente
 Customer, plant or standard	Cliente, stabilimento o norma
@@ -1204,6 +1206,7 @@ Freeze page	Blocca pagina
 Freeze page: cross references and jumps from the navigators open their target in a second page	Blocca pagina: i riferimenti incrociati e i salti dai navigatori aprono la destinazione in una seconda pagina
 Freeze route	Congela percorso
 From / to	Da / a
+From a drawing…	Da un disegno…
 From a region that contains it	Da una regione che lo contiene
 From a template file…	Da un file modello…
 From row to row; 0: free of shade in winter	Da fila a fila; 0: senza ombra in inverno
@@ -1794,7 +1797,6 @@ Names: letter (identifying letters), n (counter), page, column and row (where th
 Navigators	Navigatori
 Nested in {}	Annidato in {}
 Neutral exchange file…	File di scambio neutro…
-New	Nuovo
 New barrier	Nuova barriera
 New block	Nuovo blocco
 New building	Nuovo edificio
@@ -2282,7 +2284,7 @@ Placeholders	Segnaposto
 Placeholders are filled, e.g. a link with {project} and {page}	I segnaposto vengono compilati, ad es. un link con {project} e {page}
 Placeholders like {MOTOR} in tags, texts and function texts are filled in when inserting.	I segnaposto come {MOTOR} in sigle, testi e testi funzione vengono compilati durante l'inserimento.
 Placeholders: {n} counter (counted per value of the rest), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Without {n}, connections with the same text share the number.	Segnaposto: {n} contatore (conteggiato per ogni valore del resto), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Senza {n} i collegamenti con lo stesso testo condividono il numero.
-Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	Segnaposto: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}
+Placeholders: {ref}, {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}	Segnaposto: {ref}, {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}
 Placement schemes	Schemi di posizionamento
 Placements: {} of {} checked	Posizionamenti: {} di {} selezionati
 Places	Posti
@@ -2611,7 +2613,6 @@ Right edges	Bordi destri
 Right neighbour	Vicino a destra
 Right or bottom end	Estremità destra o inferiore
 Right-click the route to add a control point, then drag it	Fare clic con il tasto destro sul percorso per aggiungere un punto di passaggio, poi trascinarlo
-Rights	Diritti
 Risers	Alzate
 Rod holder	Supporto per asta
 Roof pitch	Pendenza del tetto
@@ -3148,6 +3149,7 @@ The browser cannot store the project any more, and it is not tried again: the ch
 The browser keeps no settings file: the environment keeps the program default.	Il browser non ha un file delle impostazioni: l'ambiente mantiene il valore predefinito del programma.
 The browser keeps no settings file: the name and the recent projects keep the program default; the number of undo steps comes from the project or the program default.	Il browser non conserva alcun file di impostazioni: il nome e i progetti recenti mantengono il valore predefinito del programma; il numero di passi di annullamento viene dal progetto o dal valore predefinito del programma.
 The browser's file system cannot be used	Il file system del browser non può essere utilizzato
+The cable whose shield this symbol connects	Il cavo il cui schermo è collegato da questo simbolo
 The change request is gone	La richiesta di modifica non esiste più
 The changes are written in English.	Le modifiche sono scritte in inglese.
 The check failed: {}	Il controllo non è riuscito: {}
@@ -3167,6 +3169,7 @@ The copy is created from the state saved on the project server. Changes other us
 The copy of the last session may hold changes the repaired folder lacks: it stays open, and the repaired project opens in a window of its own.	La copia dell'ultima sessione può contenere modifiche che mancano nella cartella riparata: resta aperta e il progetto riparato si apre in una finestra propria.
 The crossed wires get free cores of the cable in order	I conduttori attraversati ricevono in ordine le anime libere del cavo
 The current page belongs to option {}.	La pagina corrente appartiene all'opzione {}.
+The cutout has the outline of the drawing	L'apertura ha il contorno del disegno
 The darkest point on the edges of the band half as wide as the route: half of what the centre line asks for	Il punto più buio sui bordi della fascia larga la metà del percorso: la metà di ciò che richiede l'asse
 The day, the time and the sky the daylight at a moment is shown at, and where the sun stands then	Il giorno, l'ora e il cielo a cui viene mostrata la luce diurna in un momento, e dove si trova allora il sole
 The daylight factor half of the working plane has to reach under an overcast sky; 0: that of the use	Il fattore di luce diurna che metà del piano di lavoro deve raggiungere con cielo coperto; 0: quello dell'uso
@@ -3222,6 +3225,7 @@ The items are written into this folder for everyone who uses it. Undo does not t
 The items selected on the page go along with the request	Gli elementi selezionati nella pagina accompagnano la richiesta
 The key {} cannot be written in a format.	La chiave {} non può essere scritta in un formato.
 The labeling scheme comes from the standard {}: copy it to change it	Lo schema di marcatura viene dalla norma {}: copialo per modificarlo
+The largest closed outline of a DXF or DWG drawing becomes the cutout	Il maggiore contorno chiuso di un disegno DXF o DWG diventa l'apertura
 The last save failed: {}. Your changes are not saved on the project server; the automatic save tries again.	L'ultimo salvataggio non è riuscito: {}. Le modifiche non sono salvate sul server di progetto; il salvataggio automatico riprova.
 The level whose rooms the lighting view shows, or all levels beside each other	Il livello i cui locali sono mostrati nella vista illuminazione, oppure tutti i livelli affiancati
 The levels of the pages grouped by structure: navigator, PDF bookmarks, table of contents and sorting. Without levels the pages are grouped by their whole designation.	I livelli delle pagine raggruppate per struttura: navigatore, segnalibri PDF, sommario e ordinamento. Senza livelli le pagine sono raggruppate per la loro designazione completa.
@@ -3379,7 +3383,6 @@ The share of the light the glass lets through (light transmittance)	La quota di 
 The share of the light the slats reflect	La quota di luce che le lamelle riflettono
 The share of the opening its frame and bars take	La quota dell'apertura occupata dal suo telaio e dai suoi montanti
 The share of the working plane where the daylight alone is enough in at least half of the hours of use	La quota del piano di lavoro in cui la sola luce diurna è sufficiente in almeno metà delle ore di utilizzo
-The short and long names of the manufacturers and suppliers	I nomi brevi ed estesi dei produttori e dei fornitori
 The side of {} is open	Il lato di {} è aperto
 The standard {} has a macro of this name: that one is inserted.	La norma {} ha una macro con questo nome: viene inserita quella.
 The standard {} has a template of this name: choose another name	La norma {} ha un modello con questo nome: scegli un altro nome
@@ -3484,6 +3487,7 @@ Trust and start	Considera attendibile e avvia
 Trust it only if you know who made it. It is then kept for the next sessions; another version of it asks again.	Consideralo attendibile solo se sai chi l'ha creato. Viene poi conservato per le prossime sessioni; per un'altra versione viene chiesto di nuovo.
 Trust this plugin?	Considerare attendibile questo plugin?
 Try again	Riprova
+Turn	Rotazione
 Turn about the vertical, counter-clockwise seen from above (90 °: the fronts face to the right)	Rotazione attorno all'asse verticale, in senso antiorario visto dall'alto (90 °: i fronti sono rivolti a destra)
 Turn along a vertical conductor	Ruota lungo un conduttore verticale
 Turn on when the window has a black edge and clicks land beside the mouse pointer: some graphics drivers draw a window without the title bar of the system shifted	Attivalo se la finestra ha un bordo nero e i clic finiscono accanto al puntatore del mouse: alcuni driver grafici disegnano spostata una finestra senza la barra del titolo del sistema

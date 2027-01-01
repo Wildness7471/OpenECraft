@@ -47,6 +47,8 @@ pub const ALIASES: &[(&str, Cmd)] = &[
     ("dimr", Cmd::DimRadius),
     ("dimd", Cmd::DimDiameter),
     ("dima", Cmd::DimAngle),
+    ("dimc", Cmd::DimChain),
+    ("dimb", Cmd::DimBaseline),
     ("pg", Cmd::NewSchematicPage),
     ("sec", Cmd::SecondPageRight),
     ("sect", Cmd::ModelViewSection),

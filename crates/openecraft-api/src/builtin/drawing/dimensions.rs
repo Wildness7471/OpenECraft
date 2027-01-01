@@ -110,9 +110,8 @@ pub(super) fn add(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let i = drawable(prj, a.req("page"))?;
     let kind = kind_arg(a)?.unwrap_or_default();
     let pts = points_arg(prj, i, a)?;
-    let (scale, unit, decimals) = openecraft_core::us::dimension_units(prj, graphics::page_scale(&prj.pages[i]));
     let layer = graphics::new_item_layer(prj, "", graphics::GraphicKind::Dimension);
-    let mut first = Dimension { kind, scale, unit: unit.into(), decimals, layer, ..Default::default() };
+    let mut first = Dimension { kind, layer, ..openecraft_core::us::new_dimension(prj, graphics::page_scale(&prj.pages[i])) };
     look_args(prj, &mut first, a)?;
     let chain = a.str("chain").map(str::trim);
     if chain.is_some() && !kind.is_linear() {
@@ -123,28 +122,16 @@ pub(super) fn add(prj: &mut Project, a: &Args) -> Result<Value, String> {
         Some("baseline") => true,
         Some(other) => return Err(tr_fmt!("Unknown chain: {} (continued or baseline)", other)),
     };
-    let spacing = num_in(a, "spacing", 0.0, NO_MAX)?.unwrap_or(7.0);
-    let mut made = Vec::new();
-    if kind.is_linear() && pts.len() > 2 {
+    let spacing = num_in(a, "spacing", 0.0, NO_MAX)?.unwrap_or_else(|| openecraft_core::settings::dimension_spacing(prj, graphics::BASELINE_SPACING));
+    let mut made = if kind.is_linear() && pts.len() > 2 {
         if kind == DimKind::Aligned && !in_line(&pts) {
             return Err(tr("The points of an aligned chain must lie on one line; measure it horizontally or vertically").into());
         }
-        for n in 1..pts.len() {
-            let from = if baseline { pts[0] } else { pts[n - 1] };
-            let mut d = Dimension { a: from, b: pts[n], ..first.clone() };
-            if baseline {
-                d.offset += spacing * (n - 1) as f32 * if first.offset < 0.0 { -1.0 } else { 1.0 };
-            } else {
-                // One line for all of them, wherever their points lie.
-                let line = graphics::dim_geom(&Dimension { a: pts[0], b: pts[1], ..first.clone() }).line.0;
-                d.offset = graphics::dim_offset_through(&d, line);
-            }
-            made.push(d);
-        }
+        graphics::dim_chain(&first, &pts, baseline.then_some(spacing))
     } else {
         set_points(&mut first, &pts)?;
-        made.push(first);
-    }
+        vec![first]
+    };
     made.iter().try_for_each(measures)?;
     for d in &mut made {
         d.id = prj.new_id();
