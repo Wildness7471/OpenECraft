@@ -550,3 +550,5 @@
 550	project.motors_together
 551	cable.function_text
 552	cable.size
+553	project.plc_targets_alike
+554	project.plc_scheme

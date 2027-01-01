@@ -6,7 +6,7 @@
 use crate::charset::{Changed, Charset, Names};
 use crate::model::*;
 use crate::netlist::{pin_designation, Netlist};
-use crate::symbols::Func;
+use crate::symbols::{Func, SymbolDef};
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 /// A PLC input or output placed in the schematic.
@@ -385,15 +385,19 @@ fn determine(prj: &Project, nl: &Netlist, symbols: &crate::symlib::Symbols, pi: 
     if s.own(prj, "plc.no_target_search").is_some_and(|v| v.trim() == "true") {
         return String::new();
     }
+    let input = symbols.get(&s.sym).and_then(|d| d.digital_input().or_else(|| d.analog_input()));
+    let alike = input.is_none() || crate::settings::get_bool(prj, crate::settings::PLC_TARGETS_ALIKE);
     let (mut devices, mut passed) = (Vec::new(), Vec::new());
     if let Some(&net) = nl.pin_net.get(&(s.id, pin)) {
         for p in nl.nets[net].pins.iter().filter(|p| (p.page, p.sym) != (pi, si)) {
             let o = &prj.pages[p.page].symbols[p.sym];
             let Some(def) = symbols.get(&o.sym) else { continue };
             match o.func(&def) {
-                // shortcut: any device function is the target, sensors and actuators are not told apart (no signal
-                // type of the connection point logic yet); upgrade with the branch rules of E-10-037.
-                Func::Main { .. } | Func::Aux(_) | Func::Auxiliary | Func::Connection if !o.tag.trim().is_empty() => devices.push(o.tag.trim().to_string()),
+                Func::Main { .. } | Func::Aux(_) | Func::Auxiliary | Func::Connection if !o.tag.trim().is_empty() => {
+                    if alike || target_input(prj, o, &def).is_none_or(|i| Some(i) == input) {
+                        devices.push(o.tag.trim().to_string());
+                    }
+                }
                 Func::Terminal => passed.push(format!("{}:{}", o.tag, prj.terminal_key(o))),
                 Func::Plug(_) => passed.push(format!("{}:{}", o.tag, o.label)),
                 _ => {}
@@ -403,6 +407,27 @@ fn determine(prj: &Project, nl: &Netlist, symbols: &crate::symlib::Symbols, pi: 
     // The bridged netlist joins the sides of terminals, so the order they are reached in is not known: the last in
     // natural order stands for the last one reached.
     devices.into_iter().min_by(|a, b| natural_cmp(a, b)).or_else(|| passed.into_iter().max_by(|a, b| natural_cmp(a, b))).unwrap_or_default()
+}
+
+/// The classes of [`crate::letter_codes::CLASSES`] that give a signal, the targets of inputs.
+const SENSORS: &[&str] = &["manual_switch", "position_switch", "temperature_sensor", "pressure_sensor", "level_sensor", "flow_sensor", "sensor", "smoke_detector"];
+/// Those that take one, the targets of outputs.
+const ACTUATORS: &[&str] = &[
+    "relay", "contactor", "signal_lamp", "acoustic_signal", "motor", "linear_motor", "fan", "solenoid", "brake", "clutch", "valve", "heater", "luminaire",
+];
+
+/// Whether the function `s` is a target of inputs (a sensor, a contact) or of outputs (an actuator, a coil); None for
+/// one that may be either, such as a drive or a device without a class.
+fn target_input(prj: &Project, s: &SymbolInst, def: &SymbolDef) -> Option<bool> {
+    if matches!(s.func(def), Func::Aux(_)) {
+        return Some(true);
+    }
+    let class = crate::letter_codes::device_class(prj, &s.tag).or_else(|| crate::letter_codes::symbol_class(prj, def))?;
+    if SENSORS.contains(&class.as_str()) {
+        Some(true)
+    } else {
+        ACTUATORS.contains(&class.as_str()).then_some(false)
+    }
 }
 
 /// Type of an analog point by the size of its address (`IW64`: Int, `AID0`: DInt).

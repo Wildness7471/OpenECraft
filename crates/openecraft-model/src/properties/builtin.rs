@@ -62,6 +62,8 @@ const AC_DC: &[&str] = &["AC", "DC", "AC/DC"];
 const IP: &[&str] = &["IP00", "IP20", "IP40", "IP44", "IP54", "IP55", "IP65", "IP66", "IP67", "IP68", "IP69K"];
 const POLLUTION: &[&str] = &["1", "2", "3", "4"];
 const SEARCH_DIRECTIONS: &[&str] = &["Left", "Right", "Up", "Down"];
+/// The keys of [`crate::model::plc_hw::Scheme`].
+const PLC_SCHEMES: &[&str] = &["siemens", "iec", "rockwell"];
 /// Sides of the lead; beside a horizontal one left is above it and right below it.
 const PIN_LABEL_SIDES: &[&str] = &["Left", "Right"];
 const FIELDBUS: &[&str] = &["PROFINET", "PROFIBUS DP", "EtherCAT", "EtherNet/IP", "Modbus TCP", "Modbus RTU", "CANopen", "DeviceNet", "IO-Link", "AS-Interface", "KNX"];
@@ -660,4 +662,7 @@ pub(super) const ROWS: &[Row] = &[
     r("project.motors_together", tr_const!("The motors behind a protective device run together"), Project, Electrical, Bool, ""),
     r("cable.function_text", tr_const!("Function text"), Cable, General, MultiLine, ""),
     r("cable.size", tr_const!("Cores and cross-section"), Cable, General, Text, "").ro(),
+    // F10.9 (E-10-092): what target tracking takes as a target, and the address scheme of new stations.
+    r("project.plc_targets_alike", tr_const!("Target tracking treats sensors and actuators alike"), Project, General, Bool, "").setting(),
+    r("project.plc_scheme", tr_const!("Address scheme of new PLC stations"), Project, General, Choice, "").of(PLC_SCHEMES).setting(),
 ];

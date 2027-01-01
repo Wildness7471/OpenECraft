@@ -104,6 +104,7 @@ Actuator type	Type bedieningselement
 Additional page description	Aanvullende paginabeschrijving
 Additional protection by RCDs of at most 30 mA where required	Aanvullende bescherming door aardlekschakelaars van ten hoogste 30 mA waar vereist
 Address ranges of {} and {} overlap	Adresbereiken van {} en {} overlappen
+Address scheme of new PLC stations	Adresschema van nieuwe PLC-stations
 Address {} is used by {} and {}	Adres {} wordt gebruikt door {} en {}
 Adhesive	Lijm
 Adjustable output voltage	Instelbare uitgangsspanning
@@ -2245,6 +2246,7 @@ Tank	Tank
 Tanks	Tanks
 Tap	Draadtap
 Tapped hole	Tapgat
+Target tracking treats sensors and actuators alike	Doelopsporing behandelt sensoren en actuatoren gelijk
 Task area {}	Taakgebied {}
 Task areas	Taakgebieden
 Task areas that do not reach their values: {}	Taakgebieden die hun waarden niet halen: {}
