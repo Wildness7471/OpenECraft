@@ -881,9 +881,12 @@ Hose {} – {} without length	길이 없는 호스 {} – {}
 Hose {} – {}: length {} m shorter than the routed {} m	호스 {0} – {1}: 길이 {2} m가 배선 경로 {3} m보다 짧음
 Hose {}: different media on its wires ({})	호스 {}: 전선마다 매체가 다름({})
 Hose {}: different nominal sizes on its wires ({})	호스 {}: 전선마다 호칭경이 다름({})
+Hose {}: fitting {} ({}) does not fit its size {}	호스 {}: 피팅 {}({})이(가) 호스 크기 {}에 맞지 않습니다
+Hose {}: fitting {} ({}) does not fit port {} ({})	호스 {}: 피팅 {}({})이(가) 포트 {}({})에 맞지 않습니다
 Hose {}: length {} m shorter than its 3D route of {} m	호스 {0}: 길이 {1} m가 3D 경로 {2} m보다 짧음
 Hose {}: pressure line {} connected to return / exhaust {}	호스 {0}: 압력 라인 {1}이(가) 리턴 / 배기 {2}에 연결됨
 Hose {}: rated for {} bar, operating pressure {} bar	호스 {0}: 정격 {1} bar, 작동 압력 {2} bar
+Hose {}: size {} does not fit port {} ({})	호스 {}: 크기 {}이(가) 포트 {}({})에 맞지 않습니다
 Hoses	호스
 Hour	시간
 Hour meter	운전 시간계

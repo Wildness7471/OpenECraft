@@ -923,9 +923,12 @@ Hose {} – {} without length	Furtunul {} – {} nu are lungime
 Hose {} – {}: length {} m shorter than the routed {} m	Furtunul {} – {}: lungimea de {} m este mai mică decât cei {} m pozați
 Hose {}: different media on its wires ({})	Furtunul {}: medii diferite pe conductoarele sale ({})
 Hose {}: different nominal sizes on its wires ({})	Furtunul {}: diametre nominale diferite pe conductoarele sale ({})
+Hose {}: fitting {} ({}) does not fit its size {}	Furtunul {}: racordul {} ({}) nu se potrivește cu dimensiunea sa {}
+Hose {}: fitting {} ({}) does not fit port {} ({})	Furtunul {}: racordul {} ({}) nu se potrivește la portul {} ({})
 Hose {}: length {} m shorter than its 3D route of {} m	Furtunul {}: lungimea de {} m este mai mică decât traseul său 3D de {} m
 Hose {}: pressure line {} connected to return / exhaust {}	Furtunul {}: conducta de presiune {} este conectată la returul / evacuarea {}
 Hose {}: rated for {} bar, operating pressure {} bar	Furtunul {}: dimensionat pentru {} bar, presiune de lucru {} bar
+Hose {}: size {} does not fit port {} ({})	Furtunul {}: dimensiunea {} nu se potrivește la portul {} ({})
 Hoses	Furtunuri
 Hour	Oră
 Hour meter	Contor de ore de funcționare

@@ -1343,9 +1343,12 @@ Hose {} – {} without length	Letku {} – {} ilman pituutta
 Hose {} – {}: length {} m shorter than the routed {} m	Letku {} – {}: pituus {} m lyhyempi kuin reititetty {} m
 Hose {}: different media on its wires ({})	Letku {}: eri väliaineita sen johdoissa ({})
 Hose {}: different nominal sizes on its wires ({})	Letku {}: eri nimelliskokoja sen johdoissa ({})
+Hose {}: fitting {} ({}) does not fit its size {}	Letku {}: liitin {} ({}) ei sovi sen kokoon {}
+Hose {}: fitting {} ({}) does not fit port {} ({})	Letku {}: liitin {} ({}) ei sovi porttiin {} ({})
 Hose {}: length {} m shorter than its 3D route of {} m	Letku {}: pituus {} m lyhyempi kuin sen {} m:n 3D-reitti
 Hose {}: pressure line {} connected to return / exhaust {}	Letku {}: painelinja {} yhdistetty paluuseen / poistoon {}
 Hose {}: rated for {} bar, operating pressure {} bar	Letku {}: mitoitettu {} barille, käyttöpaine {} bar
+Hose {}: size {} does not fit port {} ({})	Letku {}: koko {} ei sovi porttiin {} ({})
 Hoses	Letkut
 Hot water	Lämmin käyttövesi
 Hour	Tunti

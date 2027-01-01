@@ -922,9 +922,12 @@ Hose {} – {} without length	{} – {} tömlő hossz nélkül
 Hose {} – {}: length {} m shorter than the routed {} m	{} – {} tömlő: a(z) {} m hossz rövidebb a fektetett {} m-nél
 Hose {}: different media on its wires ({})	{} tömlő: különböző közegek a vezetékein ({})
 Hose {}: different nominal sizes on its wires ({})	{} tömlő: különböző névleges méretek a vezetékein ({})
+Hose {}: fitting {} ({}) does not fit its size {}	{} tömlő: a(z) {} ({}) csatlakozószerelvény nem illik a(z) {} méretéhez
+Hose {}: fitting {} ({}) does not fit port {} ({})	{} tömlő: a(z) {} ({}) csatlakozószerelvény nem illik a(z) {} ({}) csatlakozóhoz
 Hose {}: length {} m shorter than its 3D route of {} m	{} tömlő: a(z) {} m hossz rövidebb a(z) {} m-es 3D nyomvonalánál
 Hose {}: pressure line {} connected to return / exhaust {}	{} tömlő: a(z) {} nyomóvezeték a(z) {} visszafolyóval / kipufogóval van összekötve
 Hose {}: rated for {} bar, operating pressure {} bar	{} tömlő: {} bar névleges nyomásra méretezve, üzemi nyomás {} bar
+Hose {}: size {} does not fit port {} ({})	{} tömlő: a(z) {} méret nem illik a(z) {} ({}) csatlakozóhoz
 Hoses	Tömlők
 Hour	Óra
 Hour meter	Üzemóra-számláló

@@ -878,9 +878,12 @@ Hose {} – {} without length	软管 {} – {} 没有长度
 Hose {} – {}: length {} m shorter than the routed {} m	软管 {} – {}：长度 {} m 短于布线长度 {} m
 Hose {}: different media on its wires ({})	软管 {}：其导线上的介质不同（{}）
 Hose {}: different nominal sizes on its wires ({})	软管 {}：其导线上的公称尺寸不同（{}）
+Hose {}: fitting {} ({}) does not fit its size {}	软管 {}：接头 {}（{}）与其尺寸 {} 不匹配
+Hose {}: fitting {} ({}) does not fit port {} ({})	软管 {}：接头 {}（{}）与端口 {}（{}）不匹配
 Hose {}: length {} m shorter than its 3D route of {} m	软管 {}：长度 {} m 短于其 3D 布线的 {} m
 Hose {}: pressure line {} connected to return / exhaust {}	软管 {}：压力管路 {} 连接到了回流 / 排气 {}
 Hose {}: rated for {} bar, operating pressure {} bar	软管 {}：额定压力 {} bar，工作压力 {} bar
+Hose {}: size {} does not fit port {} ({})	软管 {}：尺寸 {} 与端口 {}（{}）不匹配
 Hoses	软管
 Hour	小时
 Hour meter	运行小时计

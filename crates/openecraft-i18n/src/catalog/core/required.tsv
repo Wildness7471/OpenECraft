@@ -1343,9 +1343,12 @@ Hose {} – {} without length	Schlauch {} – {} ohne Länge	Flexible {} – {} 
 Hose {} – {}: length {} m shorter than the routed {} m	Schlauch {} – {}: Länge {} m kürzer als die verlegten {} m	Flexible {} – {} : longueur {} m inférieure aux {} m routés	Manguera {} – {}: longitud {} m menor que los {} m tendidos
 Hose {}: different media on its wires ({})	Schlauch {}: verschiedene Medien an seinen Verbindungen ({})	Flexible {} : fluides différents sur ses liaisons ({})	Manguera {}: medios diferentes en sus conexiones ({})
 Hose {}: different nominal sizes on its wires ({})	Schlauch {}: verschiedene Nennweiten an seinen Verbindungen ({})	Flexible {} : diamètres nominaux différents sur ses liaisons ({})	Manguera {}: tamaños nominales diferentes en sus conexiones ({})
+Hose {}: fitting {} ({}) does not fit its size {}	Schlauch {}: Verschraubung {} ({}) passt nicht zu seiner Größe {}	Flexible {} : le raccord {} ({}) ne convient pas à sa taille {}	Manguera {}: el racor {} ({}) no corresponde a su tamaño {}
+Hose {}: fitting {} ({}) does not fit port {} ({})	Schlauch {}: Verschraubung {} ({}) passt nicht zum Anschluss {} ({})	Flexible {} : le raccord {} ({}) ne convient pas à l'orifice {} ({})	Manguera {}: el racor {} ({}) no encaja en la conexión {} ({})
 Hose {}: length {} m shorter than its 3D route of {} m	Schlauch {}: Länge {} m kürzer als seine 3D-Verlegung von {} m	Tuyau {} : longueur {} m plus courte que son tracé 3D de {} m	Manguera {}: longitud {} m menor que su recorrido 3D de {} m
 Hose {}: pressure line {} connected to return / exhaust {}	Schlauch {}: Druckleitung {} mit Rücklauf / Entlüftung {} verbunden	Flexible {} : conduite de pression {} reliée au retour / à l'échappement {}	Manguera {}: línea de presión {} conectada al retorno / escape {}
 Hose {}: rated for {} bar, operating pressure {} bar	Schlauch {}: ausgelegt für {} bar, Betriebsdruck {} bar	Flexible {} : prévu pour {} bar, pression de service {} bar	Manguera {}: apta para {} bar, presión de servicio {} bar
+Hose {}: size {} does not fit port {} ({})	Schlauch {}: Größe {} passt nicht zum Anschluss {} ({})	Flexible {} : la taille {} ne convient pas à l'orifice {} ({})	Manguera {}: el tamaño {} no encaja en la conexión {} ({})
 Hoses	Schläuche	Flexibles	Mangueras
 Hot water	Warmwasser	Eau chaude	Agua caliente
 Hour	Stunde	Heure	Hora

@@ -924,9 +924,12 @@ Hose {} – {} without length	Hadice {} – {} bez délky
 Hose {} – {}: length {} m shorter than the routed {} m	Hadice {} – {}: délka {} m je kratší než vedených {} m
 Hose {}: different media on its wires ({})	Hadice {}: různá média na jejích vodičích ({})
 Hose {}: different nominal sizes on its wires ({})	Hadice {}: různé jmenovité světlosti na jejích vodičích ({})
+Hose {}: fitting {} ({}) does not fit its size {}	Hadice {}: šroubení {} ({}) se nehodí k její velikosti {}
+Hose {}: fitting {} ({}) does not fit port {} ({})	Hadice {}: šroubení {} ({}) se nehodí k přípoji {} ({})
 Hose {}: length {} m shorter than its 3D route of {} m	Hadice {}: délka {} m je kratší než její 3D trasa {} m
 Hose {}: pressure line {} connected to return / exhaust {}	Hadice {}: tlakové vedení {} spojeno se zpětným vedením / odfukem {}
 Hose {}: rated for {} bar, operating pressure {} bar	Hadice {}: dimenzována na {} bar, provozní tlak {} bar
+Hose {}: size {} does not fit port {} ({})	Hadice {}: velikost {} se nehodí k přípoji {} ({})
 Hoses	Hadice
 Hour	Hodina
 Hour meter	Počítadlo provozních hodin

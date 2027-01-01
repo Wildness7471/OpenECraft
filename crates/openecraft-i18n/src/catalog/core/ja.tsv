@@ -883,9 +883,12 @@ Hose {} – {} without length	ホース {} – {} に長さがありません
 Hose {} – {}: length {} m shorter than the routed {} m	ホース {} – {}: 長さ {} m が配線ルートの {} m より短くなっています
 Hose {}: different media on its wires ({})	ホース {}: 電線ごとに媒体が異なります ({})
 Hose {}: different nominal sizes on its wires ({})	ホース {}: 電線ごとに呼び径が異なります ({})
+Hose {}: fitting {} ({}) does not fit its size {}	ホース {}: 継手 {} ({}) はホースのサイズ {} に合いません
+Hose {}: fitting {} ({}) does not fit port {} ({})	ホース {}: 継手 {} ({}) はポート {} ({}) に合いません
 Hose {}: length {} m shorter than its 3D route of {} m	ホース {}: 長さ {} m が 3D ルートの {} m より短くなっています
 Hose {}: pressure line {} connected to return / exhaust {}	ホース {}: 圧力ライン {} が戻り / 排気 {} に接続されています
 Hose {}: rated for {} bar, operating pressure {} bar	ホース {}: 定格 {} bar ですが、使用圧力は {} bar です
+Hose {}: size {} does not fit port {} ({})	ホース {}: サイズ {} はポート {} ({}) に合いません
 Hoses	ホース
 Hour	時間
 Hour meter	稼働時間計

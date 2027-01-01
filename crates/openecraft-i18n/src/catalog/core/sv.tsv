@@ -924,9 +924,12 @@ Hose {} – {} without length	Slang {} – {} utan längd
 Hose {} – {}: length {} m shorter than the routed {} m	Slang {} – {}: längden {} m är kortare än de dragna {} m
 Hose {}: different media on its wires ({})	Slang {}: olika medier på dess ledningar ({})
 Hose {}: different nominal sizes on its wires ({})	Slang {}: olika nominella storlekar på dess ledningar ({})
+Hose {}: fitting {} ({}) does not fit its size {}	Slang {}: koppling {} ({}) passar inte till dess storlek {}
+Hose {}: fitting {} ({}) does not fit port {} ({})	Slang {}: koppling {} ({}) passar inte till port {} ({})
 Hose {}: length {} m shorter than its 3D route of {} m	Slang {}: längden {} m är kortare än dess 3D-dragning på {} m
 Hose {}: pressure line {} connected to return / exhaust {}	Slang {}: tryckledning {} ansluten till retur / avluft {}
 Hose {}: rated for {} bar, operating pressure {} bar	Slang {}: dimensionerad för {} bar, drifttryck {} bar
+Hose {}: size {} does not fit port {} ({})	Slang {}: storlek {} passar inte till port {} ({})
 Hoses	Slangar
 Hour	Timme
 Hour meter	Drifttidsmätare

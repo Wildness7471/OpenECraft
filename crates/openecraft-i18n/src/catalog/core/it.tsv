@@ -924,9 +924,12 @@ Hose {} – {} without length	Tubo flessibile {} – {} senza lunghezza
 Hose {} – {}: length {} m shorter than the routed {} m	Tubo flessibile {} – {}: lunghezza {} m inferiore ai {} m instradati
 Hose {}: different media on its wires ({})	Tubo flessibile {}: fluidi diversi sui suoi conduttori ({})
 Hose {}: different nominal sizes on its wires ({})	Tubo flessibile {}: diametri nominali diversi sui suoi conduttori ({})
+Hose {}: fitting {} ({}) does not fit its size {}	Tubo flessibile {}: il raccordo {} ({}) non è adatto alla sua dimensione {}
+Hose {}: fitting {} ({}) does not fit port {} ({})	Tubo flessibile {}: il raccordo {} ({}) non è adatto all'attacco {} ({})
 Hose {}: length {} m shorter than its 3D route of {} m	Tubo flessibile {}: lunghezza {} m inferiore al suo percorso 3D di {} m
 Hose {}: pressure line {} connected to return / exhaust {}	Tubo flessibile {}: linea di pressione {} collegata a ritorno / scarico {}
 Hose {}: rated for {} bar, operating pressure {} bar	Tubo flessibile {}: dimensionato per {} bar, pressione di esercizio {} bar
+Hose {}: size {} does not fit port {} ({})	Tubo flessibile {}: la dimensione {} non è adatta all'attacco {} ({})
 Hoses	Tubi flessibili
 Hour	Ora
 Hour meter	Contaore
