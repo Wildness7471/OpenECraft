@@ -458,6 +458,7 @@ Cover sheet {} draws the built-in layout – {} ({} › {}, command edit_cover_l
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Kapak sayfası, içindekiler, fonksiyon ve konumlu şema sayfaları, cihaz listesi, malzeme listesi, klemens ve kablo şemaları
 Create projects	Proje oluştur
 Creation date	Oluşturma tarihi
+Cross fitting	Haç rakor
 Cross reference display	Çapraz referans gösterimi
 Cross-section of the motor circuit	Motor devresinin kesiti
 Cross-section {} carries {} A, less than the {} A of {}	{} kesiti {} A taşıyor, {} A gerektiren {} için yetersiz
@@ -640,6 +641,7 @@ Edit project data	Proje verilerini düzenle
 Edit the library	Kitaplığı düzenle
 Efficiency	Verim
 Efficiency class	Verimlilik sınıfı
+Elbow fitting	Dirsek rakor
 Electrical data	Elektriksel veriler
 Electrical device	Elektrik cihazı
 Electrical endurance (operating cycles)	Elektriksel ömür (anahtarlama çevrimi)
@@ -2181,6 +2183,7 @@ Stop category	Durdurma kategorisi
 Storage temperature range	Depolama sıcaklığı aralığı
 Storeroom	Depo
 Straight	Düz
+Straight fitting	Düz rakor
 Straight through from {} to {}, across from {} to {} and from {} to {}	Düz {} ile {} arasında, enine {} ile {} ve {} ile {} arasında
 Strain relief	Çekme kuvveti giderici
 Stretched	Uzatılmış
@@ -2259,6 +2262,7 @@ Symbol {} of the standard {} joins its connection points in another way than the
 Symbols as single lines and texts instead of blocks with their device tags and connection points as attributes	Semboller, cihaz etiketleri ve bağlantı noktaları öznitelik olan bloklar yerine tek tek çizgiler ve metinler olarak
 Symbols {} and {} have the same item number {}	{} ve {} sembolleri aynı {} öğe numarasına sahip
 Syntax error in the formula at {}	Formülde {} konumunda sözdizimi hatası
+T fitting	T rakor
 T-junction on page {} does not fit its wires: it needs one wire in its direction, two across and no connection point there	Sayfa {} üzerindeki T parçası tellerine uymuyor: yönünde bir tel, enine iki tel gerekir ve orada bağlantı noktası olmamalı
 Tabloid landscape	Tabloid yatay
 Tachometer	Takometre
