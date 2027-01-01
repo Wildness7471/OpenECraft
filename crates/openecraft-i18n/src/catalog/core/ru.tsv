@@ -1493,6 +1493,7 @@ Operator panel	Пульт оператора
 Option content {} is kept without a page: its page {} no longer exists	Содержимое опции {} сохранено без страницы: его страница {} больше не существует
 Option content {} is kept without a page: the project holds another state of it	Содержимое опции {} сохранено без страницы: в проекте есть другое его состояние
 Option group {}: {} are active together, but only one option of a group can be. Switch one of them on again to switch the others off	Группа опций {}: {} активны одновременно, но в группе может быть активна только одна опция. Включите одну из них ещё раз, чтобы отключить остальные
+Option {} has no section {}	У опции {} нет раздела {}
 Option {} is inactive: its content is hidden	Опция {} неактивна: её содержимое скрыто
 Option {}: {}	Опция {}: {}
 Option {}: {} assigned objects no longer exist	Опция {}: назначенных объектов больше не существует: {}
@@ -2493,6 +2494,7 @@ The room of the line-up with its pumps: pump motors fed through cable glands in 
 The scale must be greater than 0	Масштаб должен быть больше 0
 The section [mill_lift] has to lift the tool in a line before {x} and {y} and to lower it in a line after them	Раздел [mill_lift] должен поднять инструмент в строке перед {x} и {y} и опустить его в строке после них
 The section [{}] needs the placeholders {}	Разделу [{}] нужны подстановки {}
+The section needs a name	Разделу нужно имя
 The separator of join stays its first argument	Разделитель join остаётся его первым аргументом
 The sides of the outline cross or touch each other	Стороны контура пересекаются или касаются друг друга
 The simulation stopped at {} s in the step {}: the circuit and the program of the PLC have too much to compute. Wait for a shorter time or give the PLC a longer cycle	Симуляция остановилась на {} с в шаге {}: схеме и программе ПЛК нужно слишком много вычислений. Задайте меньшее ожидание или более длинный цикл ПЛК

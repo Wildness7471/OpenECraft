@@ -1495,6 +1495,7 @@ Operator panel	Manöverpanel
 Option content {} is kept without a page: its page {} no longer exists	Alternativinnehåll {} behålls utan sida: dess sida {} finns inte längre
 Option content {} is kept without a page: the project holds another state of it	Alternativinnehåll {} behålls utan sida: projektet har ett annat tillstånd av det
 Option group {}: {} are active together, but only one option of a group can be. Switch one of them on again to switch the others off	Alternativgrupp {}: {} är aktiva samtidigt, men bara ett alternativ i en grupp kan vara det. Slå på ett av dem igen för att stänga av de andra
+Option {} has no section {}	Alternativet {} har inget avsnitt {}
 Option {} is inactive: its content is hidden	Alternativ {} är inaktivt: dess innehåll är dolt
 Option {}: {}	Alternativ {}: {}
 Option {}: {} assigned objects no longer exist	Alternativ {}: {} tilldelade objekt finns inte längre
@@ -2496,6 +2497,7 @@ The room of the line-up with its pumps: pump motors fed through cable glands in 
 The scale must be greater than 0	Skalan måste vara större än 0
 The section [mill_lift] has to lift the tool in a line before {x} and {y} and to lower it in a line after them	Avsnittet [mill_lift] måste lyfta verktyget på en rad före {x} och {y} och sänka det på en rad efter dem
 The section [{}] needs the placeholders {}	Avsnittet [{}] behöver platshållarna {}
+The section needs a name	Avsnittet behöver ett namn
 The separator of join stays its first argument	Avgränsaren för join förblir dess första argument
 The sides of the outline cross or touch each other	Konturens sidor korsar eller rör varandra
 The simulation stopped at {} s in the step {}: the circuit and the program of the PLC have too much to compute. Wait for a shorter time or give the PLC a longer cycle	Simuleringen stannade vid {} s i steget {}: kretsen och PLC-programmet har för mycket att beräkna. Vänta kortare tid eller ge PLC:n en längre cykel
