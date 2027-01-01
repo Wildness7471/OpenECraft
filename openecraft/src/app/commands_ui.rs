@@ -1754,6 +1754,7 @@ impl App {
                     }
                 }
             }
+            Cmd::LayoutViews => self.layout_views_menu(ui),
             Cmd::LayoutNcData => {
                 let ei = self.panel_ui.enclosure;
                 let face = self.panel_ui.face;
