@@ -385,12 +385,14 @@ Conduit	Tubo protettivo
 Connected	Collegato
 Connection definition point on page {} is not on a wire	Il punto di definizione collegamento a pagina {} non si trova su un conduttore
 Connection list	Lista collegamenti
+Connection path	Percorso di collegamento
 Connection point descriptions	Descrizioni dei punti di connessione
 Connection point {} is in more than one pair the current passes through	Il punto di connessione {} compare in più di una coppia attraversata dalla corrente
 Connection point {} is not on the {} mm grid.	Il punto di connessione {} non è sulla griglia da {} mm.
 Connection point {} lies on another one.	Il punto di connessione {} si trova su un altro.
 Connection symbol on page {} wires its connection in a loop: the symbols of the connection give it more wires than its devices need	Il simbolo di collegamento a pagina {} cabla il suo collegamento ad anello: i simboli del collegamento gli danno più fili di quanti ne servano ai suoi dispositivi
 Connection symbols	Simboli di collegamento
+Connection tracking	Tracciamento dei collegamenti
 Connection type	Tipo di connessione
 Connection {}	Collegamento {}
 Connection {} has contradicting connection definition points	Il collegamento {} ha punti di definizione collegamento in contraddizione
@@ -821,6 +823,7 @@ Functional assignment (==)	Assegnazione funzionale (==)
 Functional bonding	Collegamento equipotenziale funzionale
 Furniture is at least 10 mm wide, deep and high	Un arredo è largo, profondo e alto almeno 10 mm
 Furniture stands between the floor and the ceiling at {} mm	Un arredo si trova tra il pavimento e il soffitto a {} mm
+Further part	Altro articolo
 Further placement of	Ulteriore posizionamento di
 Further reference designations	Altre designazioni di riferimento
 Fuse (NFPA)	Fusibile (NFPA)
@@ -1063,6 +1066,9 @@ Item numbers of the project's symbols and function definitions	Numeri di element
 Items from standards further down the list	Elementi di norme più in basso nell'elenco
 Items that no longer fit on their face: {}	Elementi che non stanno più sulla loro faccia: {}
 Items without a counterpart in {}: {}	Elementi senza corrispondente in {}: {}
+Its material	Il loro materiale
+Its part and its material	Il loro articolo e il loro materiale
+Its part, without one its material	Il loro articolo, altrimenti il loro materiale
 JIS (JIS C 0617)	JIS (JIS C 0617)
 Joule	Joule
 Jumpers	Ponticelli
@@ -2063,6 +2069,7 @@ Semiconductor contactor 3-pole	Contattore statico tripolare
 Sending stopped and the master library was changed: {} cannot be written ({})	L'invio si è interrotto e la libreria master è stata modificata: impossibile scrivere {} ({})
 Sensing distance	Distanza di commutazione
 Sensing principle	Principio di rilevamento
+Sensor	Sensore
 Sensor and measurement	Sensori e misura
 Sensor, measuring transducer	Sensore, trasduttore di misura
 Sensors	Sensori
@@ -2189,6 +2196,7 @@ Station {} is not connected to bus {}	La stazione {} non è collegata al bus {}
 Station {}: bus system {} does not exist	Stazione {}: il sistema bus {} non esiste
 Steam	Vapore
 Steel, hot-dip galvanised	Acciaio zincato a caldo
+Step no.	N. passo
 Stock	Giacenza
 Stock length (mm)	Lunghezza di magazzino (mm)
 Stop category	Categoria di arresto
@@ -2764,6 +2772,7 @@ Wire colour GNYE is reserved for protective conductors ({})	Il colore GNYE è ri
 Wire colours and cross-sections	Colori e sezioni dei conduttori
 Wire crossings and connections	Incroci e giunzioni dei fili
 Wire defaults	Valori predefiniti dei conduttori
+Wire end terminal	Terminale del conduttore
 Wire jumper	Ponticello a filo
 Wire list (panel routing)	Lista conduttori (instradamento nel quadro)
 Wire marker	Marcatore conduttore

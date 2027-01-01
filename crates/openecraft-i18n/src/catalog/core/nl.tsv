@@ -385,12 +385,14 @@ Conduit	Installatiebuis
 Connected	Aangesloten
 Connection definition point on page {} is not on a wire	Verbindingsdefinitiepunt op pagina {} ligt niet op een draad
 Connection list	Verbindingslijst
+Connection path	Verbindingsweg
 Connection point descriptions	Beschrijvingen van aansluitpunten
 Connection point {} is in more than one pair the current passes through	Aansluitpunt {} staat in meer dan één paar waar de stroom doorheen gaat
 Connection point {} is not on the {} mm grid.	Aansluitpunt {} ligt niet op het raster van {} mm.
 Connection point {} lies on another one.	Aansluitpunt {} ligt op een ander aansluitpunt.
 Connection symbol on page {} wires its connection in a loop: the symbols of the connection give it more wires than its devices need	Het verbindingssymbool op pagina {} bedraadt zijn verbinding in een lus: de symbolen van de verbinding geven haar meer draden dan haar apparaten nodig hebben
 Connection symbols	Verbindingssymbolen
+Connection tracking	Verbindingen volgen
 Connection type	Aansluittype
 Connection {}	Verbinding {}
 Connection {} has contradicting connection definition points	Verbinding {} heeft tegenstrijdige verbindingsdefinitiepunten
@@ -821,6 +823,7 @@ Functional assignment (==)	Functionele toewijzing (==)
 Functional bonding	Functionele potentiaalvereffening
 Furniture is at least 10 mm wide, deep and high	Meubilair is minstens 10 mm breed, diep en hoog
 Furniture stands between the floor and the ceiling at {} mm	Meubilair staat op {} mm tussen de vloer en het plafond
+Further part	Overig artikel
 Further placement of	Verdere plaatsing van
 Further reference designations	Verdere referentieaanduidingen
 Fuse (NFPA)	Zekering (NFPA)
@@ -1063,6 +1066,9 @@ Item numbers of the project's symbols and function definitions	Itemnummers van d
 Items from standards further down the list	Items uit normen verder omlaag in de lijst
 Items that no longer fit on their face: {}	Elementen die niet meer op hun vlak passen: {}
 Items without a counterpart in {}: {}	Elementen zonder tegenhanger in {}: {}
+Its material	Hun materiaal
+Its part and its material	Hun artikel en hun materiaal
+Its part, without one its material	Hun artikel, zonder artikel hun materiaal
 JIS (JIS C 0617)	JIS (JIS C 0617)
 Joule	Joule
 Jumpers	Bruggen
@@ -2064,6 +2070,7 @@ Semiconductor contactor 3-pole	Halfgeleidermagneetschakelaar 3-polig
 Sending stopped and the master library was changed: {} cannot be written ({})	Het verzenden is gestopt en de hoofdbibliotheek is gewijzigd: {} kan niet worden geschreven ({})
 Sensing distance	Schakelafstand
 Sensing principle	Detectieprincipe
+Sensor	Sensor
 Sensor and measurement	Sensoren en meting
 Sensor, measuring transducer	Sensor, meetomvormer
 Sensors	Sensoren
@@ -2190,6 +2197,7 @@ Station {} is not connected to bus {}	Station {} is niet verbonden met bus {}
 Station {}: bus system {} does not exist	Station {}: bussysteem {} bestaat niet
 Steam	Stoom
 Steel, hot-dip galvanised	Staal, thermisch verzinkt
+Step no.	Stapnr.
 Stock	Voorraad
 Stock length (mm)	Voorraadlengte (mm)
 Stop category	Stopcategorie
@@ -2765,6 +2773,7 @@ Wire colour GNYE is reserved for protective conductors ({})	De draadkleur GNYE i
 Wire colours and cross-sections	Draadkleuren en doorsneden
 Wire crossings and connections	Draadkruisingen en -verbindingen
 Wire defaults	Standaardwaarden voor draden
+Wire end terminal	Draadeindcontact
 Wire jumper	Draadbrug
 Wire list (panel routing)	Draadlijst (routering in de kast)
 Wire marker	Draadmarkering

@@ -382,12 +382,14 @@ Conduit	Védőcső
 Connected	Foglalt
 Connection definition point on page {} is not on a wire	A(z) {}. oldalon lévő összeköttetés-definíciós pont nincs vezetéken
 Connection list	Összeköttetéslista
+Connection path	Kapcsolati út
 Connection point descriptions	Csatlakozási pontok leírásai
 Connection point {} is in more than one pair the current passes through	A(z) {} csatlakozási pont egynél több olyan párban szerepel, amelyen át az áram folyik
 Connection point {} is not on the {} mm grid.	A(z) {} csatlakozási pont nincs a(z) {} mm-es rácson.
 Connection point {} lies on another one.	A(z) {} csatlakozási pont egy másikon fekszik.
 Connection symbol on page {} wires its connection in a loop: the symbols of the connection give it more wires than its devices need	A(z) {}. lapon lévő kapcsolati szimbólum hurokban vezetékezi a kapcsolatát: a kapcsolat szimbólumai több vezetéket adnak neki, mint amennyire a készülékeinek szüksége van
 Connection symbols	Kapcsolati szimbólumok
+Connection tracking	Kapcsolatok követése
 Connection type	Csatlakozás típusa
 Connection {}	{} összeköttetés
 Connection {} has contradicting connection definition points	A(z) {} összeköttetésnek ellentmondó összeköttetés-definíciós pontjai vannak
@@ -818,6 +820,7 @@ Functional assignment (==)	Funkcionális hozzárendelés (==)
 Functional bonding	Funkcionális potenciálkiegyenlítés
 Furniture is at least 10 mm wide, deep and high	A bútor legalább 10 mm széles, mély és magas
 Furniture stands between the floor and the ceiling at {} mm	A bútor a padló és a mennyezet között áll, {} mm magasságban
+Further part	További alkatrész
 Further placement of	További elhelyezése ennek
 Further reference designations	További referenciajelölések
 Fuse (NFPA)	Biztosító (NFPA)
@@ -1060,6 +1063,9 @@ Item numbers of the project's symbols and function definitions	A projekt szimbó
 Items from standards further down the list	A listában lejjebb álló szabványok elemei
 Items that no longer fit on their face: {}	Elemek, amelyek már nem férnek el a felületükön: {}
 Items without a counterpart in {}: {}	Elemek, amelyeknek nincs megfelelőjük itt: {}: {}
+Its material	Az anyaguk
+Its part and its material	Az alkatrészük és az anyaguk
+Its part, without one its material	Az alkatrészük, ennek híján az anyaguk
 JIS (JIS C 0617)	JIS (JIS C 0617)
 Joule	Joule
 Jumpers	Áthidalások
@@ -2057,6 +2063,7 @@ Semiconductor contactor 3-pole	Félvezetős mágneskapcsoló, 3 pólusú
 Sending stopped and the master library was changed: {} cannot be written ({})	A küldés leállt, és a törzskönyvtár megváltozott: {} nem írható ({})
 Sensing distance	Kapcsolási távolság
 Sensing principle	Érzékelési elv
+Sensor	Érzékelő
 Sensor and measurement	Érzékelés és mérés
 Sensor, measuring transducer	Érzékelő, mérőátalakító
 Sensors	Érzékelők
@@ -2183,6 +2190,7 @@ Station {} is not connected to bus {}	A(z) {} állomás nincs csatlakoztatva a(z
 Station {}: bus system {} does not exist	{} állomás: a(z) {} buszrendszer nem létezik
 Steam	Gőz
 Steel, hot-dip galvanised	Tűzihorganyzott acél
+Step no.	Lépés sz.
 Stock	Készlet
 Stock length (mm)	Szálhossz (mm)
 Stop category	Leállítási kategória
@@ -2754,6 +2762,7 @@ Wire colour GNYE is reserved for protective conductors ({})	A GNYE érszín a v�
 Wire colours and cross-sections	Érszínek és keresztmetszetek
 Wire crossings and connections	Vezetékkereszteződések és -csatlakozások
 Wire defaults	Vezeték-alapértékek
+Wire end terminal	Vezetékvég-csatlakozó
 Wire jumper	Huzaláthidaló
 Wire list (panel routing)	Vezetéklista (szekrényen belüli nyomvonal)
 Wire marker	Vezetékjelölő

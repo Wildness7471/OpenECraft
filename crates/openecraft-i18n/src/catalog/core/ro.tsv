@@ -383,12 +383,14 @@ Conduit	Tub de protecție
 Connected	Ocupat
 Connection definition point on page {} is not on a wire	Punctul de definire a conexiunii de pe pagina {} nu se află pe un conductor
 Connection list	Listă de conexiuni
+Connection path	Traseul conexiunii
 Connection point descriptions	Descrieri ale punctelor de conexiune
 Connection point {} is in more than one pair the current passes through	Punctul de conexiune {} apare în mai multe perechi prin care trece curentul
 Connection point {} is not on the {} mm grid.	Punctul de conexiune {} nu se află pe grila de {} mm.
 Connection point {} lies on another one.	Punctul de conexiune {} se suprapune peste altul.
 Connection symbol on page {} wires its connection in a loop: the symbols of the connection give it more wires than its devices need	Simbolul de conexiune de pe pagina {} cablează conexiunea sa în buclă: simbolurile conexiunii îi dau mai multe fire decât au nevoie aparatele sale
 Connection symbols	Simboluri de conexiune
+Connection tracking	Urmărirea conexiunilor
 Connection type	Tip de conexiune
 Connection {}	Conexiunea {}
 Connection {} has contradicting connection definition points	Conexiunea {} are puncte de definire a conexiunii contradictorii
@@ -819,6 +821,7 @@ Functional assignment (==)	Alocare funcțională (==)
 Functional bonding	Legătură echipotențială funcțională
 Furniture is at least 10 mm wide, deep and high	Mobilierul are cel puțin 10 mm lățime, adâncime și înălțime
 Furniture stands between the floor and the ceiling at {} mm	Mobilierul se află între podea și tavan, la {} mm
+Further part	Alt articol
 Further placement of	Plasare suplimentară a
 Further reference designations	Alte denumiri de referință
 Fuse (NFPA)	Siguranță fuzibilă (NFPA)
@@ -1061,6 +1064,9 @@ Item numbers of the project's symbols and function definitions	Numerele de eleme
 Items from standards further down the list	Elemente din standarde mai jos în listă
 Items that no longer fit on their face: {}	Elemente care nu mai încap pe fața lor: {}
 Items without a counterpart in {}: {}	Elemente fără corespondent în {}: {}
+Its material	Materialul lor
+Its part and its material	Articolul și materialul lor
+Its part, without one its material	Articolul lor, fără articol materialul lor
 JIS (JIS C 0617)	JIS (JIS C 0617)
 Joule	Joule
 Jumpers	Punți
@@ -2059,6 +2065,7 @@ Semiconductor contactor 3-pole	Contactor semiconductor tripolar
 Sending stopped and the master library was changed: {} cannot be written ({})	Trimiterea s-a oprit și biblioteca principală a fost modificată: {} nu poate fi scris ({})
 Sensing distance	Distanță de detecție
 Sensing principle	Principiu de detecție
+Sensor	Senzor
 Sensor and measurement	Senzori și măsurare
 Sensor, measuring transducer	Senzor, traductor de măsură
 Sensors	Senzori
@@ -2185,6 +2192,7 @@ Station {} is not connected to bus {}	Stația {} nu este conectată la magistral
 Station {}: bus system {} does not exist	Stația {}: sistemul de magistrală {} nu există
 Steam	Abur
 Steel, hot-dip galvanised	Oțel zincat la cald
+Step no.	Nr. pas
 Stock	Stoc
 Stock length (mm)	Lungime de stoc (mm)
 Stop category	Categorie de oprire
@@ -2756,6 +2764,7 @@ Wire colour GNYE is reserved for protective conductors ({})	Culoarea de conducto
 Wire colours and cross-sections	Culori de conductor și secțiuni
 Wire crossings and connections	Încrucișări și joncțiuni ale firelor
 Wire defaults	Valori implicite ale conductoarelor
+Wire end terminal	Terminal de conductor
 Wire jumper	Punte din conductor
 Wire list (panel routing)	Listă de conductoare (pozare în tablou)
 Wire marker	Marcaj de conductor

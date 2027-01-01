@@ -384,12 +384,14 @@ Conduit	Tesisat borusu
 Connected	Bağlı
 Connection definition point on page {} is not on a wire	{} sayfasındaki bağlantı tanım noktası bir tel üzerinde değil
 Connection list	Bağlantı listesi
+Connection path	Bağlantı yolu
 Connection point descriptions	Bağlantı noktası açıklamaları
 Connection point {} is in more than one pair the current passes through	{} bağlantı noktası, akımın geçtiği birden fazla çiftte yer alıyor
 Connection point {} is not on the {} mm grid.	Bağlantı noktası {}, {} mm ızgarasında değil.
 Connection point {} lies on another one.	Bağlantı noktası {} başka bir noktanın üzerinde.
 Connection symbol on page {} wires its connection in a loop: the symbols of the connection give it more wires than its devices need	Sayfa {} üzerindeki bağlantı sembolü bağlantısını döngü halinde bağlıyor: bağlantının sembolleri ona cihazlarının gerektirdiğinden fazla tel veriyor
 Connection symbols	Bağlantı sembolleri
+Connection tracking	Bağlantı izleme
 Connection type	Bağlantı tipi
 Connection {}	Bağlantı {}
 Connection {} has contradicting connection definition points	{} bağlantısında çelişen bağlantı tanım noktaları var
@@ -823,6 +825,7 @@ Functional assignment (==)	Fonksiyonel atama (==)
 Functional bonding	Fonksiyonel eş potansiyel kuşaklama
 Furniture is at least 10 mm wide, deep and high	Mobilya en az 10 mm genişlik, derinlik ve yüksekliktedir
 Furniture stands between the floor and the ceiling at {} mm	Mobilya tabanla tavan arasında {} mm yükseklikte durur
+Further part	Diğer parça
 Further placement of	Ek yerleştirmesi olduğu fonksiyon
 Further reference designations	Diğer referans tanımları
 Fuse (NFPA)	Sigorta (NFPA)
@@ -1065,6 +1068,9 @@ Item numbers of the project's symbols and function definitions	Projenin sembolle
 Items from standards further down the list	Listede daha aşağıdaki standartlardan öğeler
 Items that no longer fit on their face: {}	Artık yüzeyine sığmayan öğeler: {}
 Items without a counterpart in {}: {}	{} içinde karşılığı olmayan öğeler: {}
+Its material	Malzemesi
+Its part and its material	Parçası ve malzemesi
+Its part, without one its material	Parçası, yoksa malzemesi
 JIS (JIS C 0617)	JIS (JIS C 0617)
 Joule	Joule
 Jumpers	Köprüler
@@ -2065,6 +2071,7 @@ Semiconductor contactor 3-pole	Yarı iletken kontaktör 3 kutuplu
 Sending stopped and the master library was changed: {} cannot be written ({})	Gönderim durdu ve ana kitaplık değişti: {} yazılamıyor ({})
 Sensing distance	Algılama mesafesi
 Sensing principle	Algılama prensibi
+Sensor	Sensör
 Sensor and measurement	Sensör ve ölçüm
 Sensor, measuring transducer	Sensör, ölçüm transdüseri
 Sensors	Sensörler
@@ -2191,6 +2198,7 @@ Station {} is not connected to bus {}	İstasyon {}, {} bus'ına bağlı değil
 Station {}: bus system {} does not exist	İstasyon {}: {} bus sistemi mevcut değil
 Steam	Buhar
 Steel, hot-dip galvanised	Sıcak daldırma galvanizli çelik
+Step no.	Adım no.
 Stock	Stok
 Stock length (mm)	Stok uzunluğu (mm)
 Stop category	Durdurma kategorisi
@@ -2767,6 +2775,7 @@ Wire colour GNYE is reserved for protective conductors ({})	GNYE tel rengi korum
 Wire colours and cross-sections	Tel renkleri ve kesitleri
 Wire crossings and connections	Tel kesişimleri ve bağlantıları
 Wire defaults	Tel varsayılanları
+Wire end terminal	Tel ucu terminali
 Wire jumper	Tel köprü
 Wire list (panel routing)	Tel listesi (pano yönlendirmesi)
 Wire marker	Tel işareti

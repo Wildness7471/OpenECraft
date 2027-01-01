@@ -382,12 +382,14 @@ Conduit	Электромонтажная труба
 Connected	Подключено
 Connection definition point on page {} is not on a wire	Точка определения соединения на листе {} не лежит на проводе
 Connection list	Список соединений
+Connection path	Путь соединения
 Connection point descriptions	Описания точек подключения
 Connection point {} is in more than one pair the current passes through	Точка подключения {} входит более чем в одну пару, через которую проходит ток
 Connection point {} is not on the {} mm grid.	Точка подключения {} не лежит на сетке {} мм.
 Connection point {} lies on another one.	Точка подключения {} лежит на другой.
 Connection symbol on page {} wires its connection in a loop: the symbols of the connection give it more wires than its devices need	Символ соединения на странице {} соединяет своё соединение в петлю: символы соединения дают ему больше проводов, чем нужно его устройствам
 Connection symbols	Символы соединений
+Connection tracking	Прослеживание соединений
 Connection type	Тип подключения
 Connection {}	Соединение {}
 Connection {} has contradicting connection definition points	У соединения {} противоречивые точки определения соединения
@@ -818,6 +820,7 @@ Functional assignment (==)	Функциональная принадлежнос
 Functional bonding	Функциональное уравнивание потенциалов
 Furniture is at least 10 mm wide, deep and high	Мебель имеет ширину, глубину и высоту не менее 10 mm
 Furniture stands between the floor and the ceiling at {} mm	Мебель стоит между полом и потолком на {} mm
+Further part	Другое изделие
 Further placement of	Дополнительное размещение
 Further reference designations	Другие референсные обозначения
 Fuse (NFPA)	Предохранитель (NFPA)
@@ -1060,6 +1063,9 @@ Item numbers of the project's symbols and function definitions	Номера эл
 Items from standards further down the list	Элементы из стандартов ниже по списку
 Items that no longer fit on their face: {}	Элементы, которые больше не помещаются на своей поверхности: {}
 Items without a counterpart in {}: {}	Элементы без соответствия в {}: {}
+Its material	Их материал
+Its part and its material	Их изделие и их материал
+Its part, without one its material	Их изделие, без него их материал
 JIS (JIS C 0617)	JIS (JIS C 0617)
 Joule	Джоуль
 Jumpers	Перемычки
@@ -2058,6 +2064,7 @@ Semiconductor contactor 3-pole	Полупроводниковый контакт
 Sending stopped and the master library was changed: {} cannot be written ({})	Отправка остановлена, и главная библиотека изменена: не удаётся записать {} ({})
 Sensing distance	Расстояние срабатывания
 Sensing principle	Принцип обнаружения
+Sensor	Датчик
 Sensor and measurement	Датчики и измерения
 Sensor, measuring transducer	Датчик, измерительный преобразователь
 Sensors	Датчики
@@ -2184,6 +2191,7 @@ Station {} is not connected to bus {}	Станция {} не подключен�
 Station {}: bus system {} does not exist	Станция {}: шинная система {} не существует
 Steam	Пар
 Steel, hot-dip galvanised	Сталь горячеоцинкованная
+Step no.	№ шага
 Stock	Складской запас
 Stock length (mm)	Складская длина (мм)
 Stop category	Категория останова
@@ -2755,6 +2763,7 @@ Wire colour GNYE is reserved for protective conductors ({})	Цвет прово�
 Wire colours and cross-sections	Цвета проводов и сечения
 Wire crossings and connections	Пересечения и соединения проводов
 Wire defaults	Параметры проводов по умолчанию
+Wire end terminal	Наконечник провода
 Wire jumper	Проволочная перемычка
 Wire list (panel routing)	Список проводов (прокладка в шкафу)
 Wire marker	Маркировка провода

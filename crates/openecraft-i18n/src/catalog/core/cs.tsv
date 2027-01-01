@@ -384,12 +384,14 @@ Conduit	Elektroinstalační trubka
 Connected	Obsazeno
 Connection definition point on page {} is not on a wire	Bod definice spojení na stránce {} neleží na vodiči
 Connection list	Seznam spojení
+Connection path	Cesta spojení
 Connection point descriptions	Popisy přípojných bodů
 Connection point {} is in more than one pair the current passes through	Přípojný bod {} je ve více než jednom páru, kterým prochází proud
 Connection point {} is not on the {} mm grid.	Přípojný bod {} neleží na rastru {} mm.
 Connection point {} lies on another one.	Přípojný bod {} leží na jiném.
 Connection symbol on page {} wires its connection in a loop: the symbols of the connection give it more wires than its devices need	Symbol spojení na straně {} zapojuje své spojení ve smyčce: symboly spojení mu dávají více vodičů, než jeho přístroje potřebují
 Connection symbols	Symboly spojení
+Connection tracking	Sledování spojení
 Connection type	Typ připojení
 Connection {}	Spojení {}
 Connection {} has contradicting connection definition points	Spojení {} má protichůdné body definice spojení
@@ -820,6 +822,7 @@ Functional assignment (==)	Funkční přiřazení (==)
 Functional bonding	Funkční pospojování
 Furniture is at least 10 mm wide, deep and high	Nábytek je široký, hluboký a vysoký alespoň 10 mm
 Furniture stands between the floor and the ceiling at {} mm	Nábytek stojí mezi podlahou a stropem ve výšce {} mm
+Further part	Další artikl
 Further placement of	Další umístění
 Further reference designations	Další referenční označení
 Fuse (NFPA)	Pojistka (NFPA)
@@ -1062,6 +1065,9 @@ Item numbers of the project's symbols and function definitions	Čísla položek 
 Items from standards further down the list	Položky z norem níže v seznamu
 Items that no longer fit on their face: {}	Prvky, které se už nevejdou na svou plochu: {}
 Items without a counterpart in {}: {}	Prvky bez protějšku v {}: {}
+Its material	Jejich materiál
+Its part and its material	Jejich artikl a jejich materiál
+Its part, without one its material	Jejich artikl, bez něj jejich materiál
 JIS (JIS C 0617)	JIS (JIS C 0617)
 Joule	Joule
 Jumpers	Propojky
@@ -2060,6 +2066,7 @@ Semiconductor contactor 3-pole	Polovodičový stykač 3pólový
 Sending stopped and the master library was changed: {} cannot be written ({})	Odesílání se zastavilo a hlavní knihovna byla změněna: {} nelze zapsat ({})
 Sensing distance	Spínací vzdálenost
 Sensing principle	Princip snímání
+Sensor	Snímač
 Sensor and measurement	Senzorika a měření
 Sensor, measuring transducer	Snímač, měřicí převodník
 Sensors	Senzory
@@ -2186,6 +2193,7 @@ Station {} is not connected to bus {}	Stanice {} není připojena ke sběrnici {
 Station {}: bus system {} does not exist	Stanice {}: sběrnicový systém {} neexistuje
 Steam	Pára
 Steel, hot-dip galvanised	Ocel žárově zinkovaná
+Step no.	Č. kroku
 Stock	Zásoba
 Stock length (mm)	Skladová délka (mm)
 Stop category	Kategorie zastavení
@@ -2757,6 +2765,7 @@ Wire colour GNYE is reserved for protective conductors ({})	Barva vodiče GNYE j
 Wire colours and cross-sections	Barvy a průřezy vodičů
 Wire crossings and connections	Křížení a spojení vodičů
 Wire defaults	Výchozí hodnoty vodičů
+Wire end terminal	Koncovka vodiče
 Wire jumper	Drátová propojka
 Wire list (panel routing)	Seznam vodičů (vedení v rozváděči)
 Wire marker	Štítek vodiče

@@ -358,12 +358,14 @@ Conduit	전선관
 Connected	연결됨
 Connection definition point on page {} is not on a wire	페이지 {}의 연결 정의점이 전선 위에 있지 않습니다
 Connection list	연결 목록
+Connection path	연결 경로
 Connection point descriptions	연결 지점 설명
 Connection point {} is in more than one pair the current passes through	연결 지점 {}이(가) 전류가 통과하는 둘 이상의 쌍에 있습니다
 Connection point {} is not on the {} mm grid.	연결 지점 {0}이(가) {1}mm 그리드에 있지 않습니다.
 Connection point {} lies on another one.	연결 지점 {}이(가) 다른 연결 지점과 겹칩니다.
 Connection symbol on page {} wires its connection in a loop: the symbols of the connection give it more wires than its devices need	페이지 {}의 연결 기호가 연결을 고리 모양으로 배선합니다: 연결의 기호가 장치에 필요한 것보다 많은 전선을 만듭니다
 Connection symbols	연결 기호
+Connection tracking	연결 추적
 Connection type	연결 유형
 Connection {}	연결 {}
 Connection {} has contradicting connection definition points	연결 {}에 서로 모순되는 연결 정의점이 있습니다
@@ -780,6 +782,7 @@ Functional assignment (==)	기능 할당(==)
 Functional bonding	기능 등전위 본딩
 Furniture is at least 10 mm wide, deep and high	가구의 너비, 깊이, 높이는 최소 10 mm입니다
 Furniture stands between the floor and the ceiling at {} mm	가구는 바닥과 천장 사이 {} mm에 놓입니다
+Further part	기타 부품
 Further placement of	추가 배치의 기능
 Further reference designations	추가 참조 지정
 Fuse (NFPA)	퓨즈(NFPA)
@@ -1011,6 +1014,9 @@ Item ID	품목 ID
 Items from standards further down the list	목록 아래쪽 표준의 항목
 Items that no longer fit on their face: {}	더 이상 면에 맞지 않는 항목: {}
 Items without a counterpart in {}: {}	{}에 대응 항목이 없는 항목: {}
+Its material	해당 자재
+Its part and its material	해당 부품과 해당 자재
+Its part, without one its material	해당 부품, 부품이 없으면 해당 자재
 JIS (JIS C 0617)	JIS(JIS C 0617)
 Joule	줄
 Jumpers	점퍼
@@ -1970,6 +1976,7 @@ Semiconductor contactor 3-pole	반도체 접촉기 3극
 Sending stopped and the master library was changed: {} cannot be written ({})	전송이 중지되었고 마스터 라이브러리가 변경되었습니다. {}에 쓸 수 없습니다({})
 Sensing distance	감지 거리
 Sensing principle	감지 원리
+Sensor	센서
 Sensor and measurement	센서 및 측정
 Sensor, measuring transducer	센서, 측정 변환기
 Sensors	센서
@@ -2092,6 +2099,7 @@ Station {} is not connected to bus {}	스테이션 {0}이(가) 버스 {1}에 연
 Station {}: bus system {} does not exist	스테이션 {0}: 버스 시스템 {1}이(가) 없습니다
 Steam	증기
 Steel, hot-dip galvanised	용융 아연 도금강
+Step no.	단계 번호
 Stock	재고
 Stock length (mm)	재고 길이(mm)
 Stop category	정지 범주
@@ -2631,6 +2639,7 @@ Wire colour GNYE is reserved for protective conductors ({})	전선 색상 GNYE�
 Wire colours and cross-sections	전선 색상 및 단면적
 Wire crossings and connections	전선 교차 및 연결
 Wire defaults	전선 기본값
+Wire end terminal	전선 단자
 Wire jumper	와이어 점퍼
 Wire list (panel routing)	전선 목록(패널 배선 경로)
 Wire marker	전선 마커

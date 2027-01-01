@@ -354,12 +354,14 @@ Conduit	导管
 Connected	已连接
 Connection definition point on page {} is not on a wire	页 {} 上的连接定义点不在导线上
 Connection list	连接列表
+Connection path	连接路径
 Connection point descriptions	连接点描述
 Connection point {} is in more than one pair the current passes through	连接点 {} 出现在多个电流通过的连接点对中
 Connection point {} is not on the {} mm grid.	连接点 {} 不在 {} mm 栅格上。
 Connection point {} lies on another one.	连接点 {} 与另一个连接点重叠。
 Connection symbol on page {} wires its connection in a loop: the symbols of the connection give it more wires than its devices need	第 {} 页上的连接符号将其连接接成了环路：连接的符号给出的导线多于其设备所需
 Connection symbols	连接符号
+Connection tracking	连接跟踪
 Connection type	连接类型
 Connection {}	连接 {}
 Connection {} has contradicting connection definition points	连接 {} 有相互矛盾的连接定义点
@@ -777,6 +779,7 @@ Functional assignment (==)	功能分配 (==)
 Functional bonding	功能等电位联结
 Furniture is at least 10 mm wide, deep and high	家具的宽度、深度和高度至少为 10 mm
 Furniture stands between the floor and the ceiling at {} mm	家具位于地面与天花板之间，高度为 {} mm
+Further part	其他部件
 Further placement of	附加放置的功能
 Further reference designations	其他参照代号
 Fuse (NFPA)	熔断器 (NFPA)
@@ -1008,6 +1011,9 @@ Item ID	物料 ID
 Items from standards further down the list	来自列表中靠后标准的项
 Items that no longer fit on their face: {}	在其面上放不下的元素：{}
 Items without a counterpart in {}: {}	在 {} 中没有对应的元素：{}
+Its material	其材料
+Its part and its material	其部件和其材料
+Its part, without one its material	其部件，没有部件时为其材料
 JIS (JIS C 0617)	JIS (JIS C 0617)
 Jumpers	跳线
 Junction box	接线盒
@@ -1961,6 +1967,7 @@ Semiconductor contactor 3-pole	半导体接触器，3 极
 Sending stopped and the master library was changed: {} cannot be written ({})	发送已停止，且主库已被更改：无法写入 {} ({})
 Sensing distance	感应距离
 Sensing principle	检测原理
+Sensor	传感器
 Sensor and measurement	传感与测量
 Sensor, measuring transducer	传感器、测量变送器
 Sensors	传感器
@@ -2085,6 +2092,7 @@ Station {} is not connected to bus {}	站 {} 未连接到总线 {}
 Station {}: bus system {} does not exist	站 {}：总线系统 {} 不存在
 Steam	蒸汽
 Steel, hot-dip galvanised	热镀锌钢
+Step no.	步骤号
 Stock	库存
 Stock length (mm)	库存长度 (mm)
 Stop category	停止类别
@@ -2620,6 +2628,7 @@ Wire colour GNYE is reserved for protective conductors ({})	导线颜色 GNYE �
 Wire colours and cross-sections	导线颜色和截面积
 Wire crossings and connections	导线交叉与连接
 Wire defaults	导线默认值
+Wire end terminal	导线端子
 Wire jumper	导线跳线
 Wire list (panel routing)	导线列表（机柜布线）
 Wire marker	导线标记

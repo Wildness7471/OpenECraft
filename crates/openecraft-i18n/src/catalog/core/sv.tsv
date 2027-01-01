@@ -385,12 +385,14 @@ Conduit	Installationsrör
 Connected	Ansluten
 Connection definition point on page {} is not on a wire	Förbindelsedefinitionspunkten på sida {} ligger inte på en ledning
 Connection list	Förbindelselista
+Connection path	Förbindelseväg
 Connection point descriptions	Beskrivningar av anslutningspunkter
 Connection point {} is in more than one pair the current passes through	Anslutningspunkten {} ingår i mer än ett par som strömmen passerar
 Connection point {} is not on the {} mm grid.	Anslutningspunkt {} ligger inte på {} mm-rutnätet.
 Connection point {} lies on another one.	Anslutningspunkt {} ligger på en annan.
 Connection symbol on page {} wires its connection in a loop: the symbols of the connection give it more wires than its devices need	Förbindelsesymbolen på sida {} kopplar sin förbindelse i en slinga: förbindelsens symboler ger den fler ledare än dess apparater behöver
 Connection symbols	Förbindelsesymboler
+Connection tracking	Spårning av förbindelser
 Connection type	Anslutningstyp
 Connection {}	Förbindelse {}
 Connection {} has contradicting connection definition points	Förbindelse {} har motstridiga förbindelsedefinitionspunkter
@@ -821,6 +823,7 @@ Functional assignment (==)	Funktionell tillordning (==)
 Functional bonding	Funktionspotentialutjämning
 Furniture is at least 10 mm wide, deep and high	Möbler är minst 10 mm breda, djupa och höga
 Furniture stands between the floor and the ceiling at {} mm	Möbler står mellan golvet och taket på {} mm
+Further part	Övrig artikel
 Further placement of	Ytterligare placering av
 Further reference designations	Ytterligare referensbeteckningar
 Fuse (NFPA)	Säkring (NFPA)
@@ -1063,6 +1066,9 @@ Item numbers of the project's symbols and function definitions	Objektnummer för
 Items from standards further down the list	Objekt från standarder längre ner i listan
 Items that no longer fit on their face: {}	Objekt som inte längre får plats på sin yta: {}
 Items without a counterpart in {}: {}	Objekt utan motsvarighet i {}: {}
+Its material	Deras material
+Its part and its material	Deras artikel och deras material
+Its part, without one its material	Deras artikel, utan artikel deras material
 JIS (JIS C 0617)	JIS (JIS C 0617)
 Joule	Joule
 Jumpers	Byglar
@@ -2062,6 +2068,7 @@ Semiconductor contactor 3-pole	Halvledarkontaktor 3-polig
 Sending stopped and the master library was changed: {} cannot be written ({})	Sändningen stoppades och huvudbiblioteket ändrades: {} kan inte skrivas ({})
 Sensing distance	Avkänningsavstånd
 Sensing principle	Avkänningsprincip
+Sensor	Givare
 Sensor and measurement	Givare och mätning
 Sensor, measuring transducer	Givare, mätomvandlare
 Sensors	Givare
@@ -2188,6 +2195,7 @@ Station {} is not connected to bus {}	Station {} är inte ansluten till buss {}
 Station {}: bus system {} does not exist	Station {}: bussystemet {} finns inte
 Steam	Ånga
 Steel, hot-dip galvanised	Varmförzinkat stål
+Step no.	Steg nr
 Stock	Lager
 Stock length (mm)	Lagerlängd (mm)
 Stop category	Stoppkategori
@@ -2760,6 +2768,7 @@ Wire colour GNYE is reserved for protective conductors ({})	Ledarfärgen GNYE ä
 Wire colours and cross-sections	Ledarfärger och tvärsnitt
 Wire crossings and connections	Ledningskorsningar och -förbindelser
 Wire defaults	Standardvärden för ledningar
+Wire end terminal	Ledningsändkontakt
 Wire jumper	Trådbygel
 Wire list (panel routing)	Ledningslista (skåpdragning)
 Wire marker	Ledningsmärkning

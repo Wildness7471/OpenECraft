@@ -238,6 +238,7 @@ Active channel of a safety pair	Aktiver Kanal eines Sicherheitskanalpaars	Canal 
 Active representation types	Aktive Darstellungsarten	Types de représentation actifs	Tipos de representación activos
 Actuated by	Betätigt durch	Actionné par	Accionado por
 Actuation	Betätigung	Actionnement	Accionamiento
+Actuator	Stellantrieb	Actionneur	Actuador
 Actuator type	Betätigerart	Type d'actionneur	Tipo de actuador
 Add the required accessories to {}	Erforderliches Zubehör zu {} hinzufügen	Ajouter les accessoires obligatoires à {}	Añadir los accesorios obligatorios a {}
 Additional page description	Zusätzliche Seitenbeschreibung	Description de page supplémentaire	Descripción adicional de la página
@@ -647,6 +648,7 @@ Configuration {}: there is no component {} any more, but it is pinned	Konfigurat
 Connected	Belegt	Raccordées	Conectadas
 Connection definition point on page {} is not on a wire	Verbindungsdefinitionspunkt auf Seite {} liegt nicht auf einer Verbindung	Le point de définition de liaison en page {} n'est pas sur un fil	El punto de definición de conexión en la página {} no está sobre un cable
 Connection list	Verbindungsliste	Liste des liaisons	Lista de conexiones
+Connection path	Verbindungsweg	Chemin de connexion	Camino de conexión
 Connection plan	Verbindungsplan	Plan de connexion	Plan de conexiones
 Connection point descriptions	Anschlussbeschreibungen	Descriptions des points de connexion	Descripciones de los puntos de conexión
 Connection point {} ({}) lost its line in a move	Anschlusspunkt {} ({}) hat beim Verschieben seine Linie verloren	Le point de connexion {} ({}) a perdu sa ligne lors d'un déplacement	El punto de conexión {} ({}) perdió su línea en un movimiento
@@ -660,6 +662,7 @@ Connection point {} lies on another one.	Anschlusspunkt {} liegt auf einem ander
 Connection scope	Verbindungsbereich	Portée de connexion	Ámbito de conexión
 Connection symbol on page {} wires its connection in a loop: the symbols of the connection give it more wires than its devices need	Verbindungssymbol auf Seite {} verdrahtet seine Verbindung in einer Schleife: die Symbole der Verbindung geben ihr mehr Drähte, als ihre Geräte brauchen	Le symbole de liaison en page {} câble sa liaison en boucle : les symboles de la liaison lui donnent plus de fils que ses appareils n'en ont besoin	El símbolo de conexión en la página {} cablea su conexión en bucle: los símbolos de la conexión le dan más hilos de los que necesitan sus dispositivos
 Connection symbols	Verbindungssymbole	Symboles de liaison	Símbolos de conexión
+Connection tracking	Verbindungsverfolgung	Suivi des connexions	Seguimiento de conexiones
 Connection type	Anschlussart	Type de raccordement	Tipo de conexión
 Connection {}	Verbindung {}	Liaison {}	Conexión {}
 Connection {} has contradicting connection definition points	Verbindung {} hat widersprüchliche Verbindungsdefinitionspunkte	La liaison {} a des points de définition contradictoires	La conexión {} tiene puntos de definición contradictorios
@@ -890,6 +893,7 @@ Dimmer (installation)	Dimmer (Installation)	Variateur (installation)	Regulador (
 Diodes and LEDs	Dioden und LEDs	Diodes et LED	Diodos y LED
 Directional valve	Wegeventil	Distributeur	Válvula distribuidora
 Directions of interruption points	Richtungen der Unterbrechungspunkte	Sens des points d'interruption	Sentidos de los puntos de interrupción
+Disconnect	Trennklemme	Sectionnement	Seccionamiento
 Disconnect switch 3-pole (NFPA)	Trennschalter 3-polig (NFPA)	Sectionneur 3 pôles (NFPA)	Seccionador 3 polos (NFPA)
 Disconnect terminal	Trennklemme	Borne sectionnable	Borne seccionable
 Disconnection (s)	Abschaltung (s)	Coupure (s)	Desconexión (s)
@@ -1072,6 +1076,7 @@ Fan 3-phase	Lüfter 3-phasig	Ventilateur triphasé	Ventilador trifásico
 Fan 3-phase, 6 terminals	Lüfter 3-phasig, 6 Anschlüsse	Ventilateur triphasé, 6 bornes	Ventilador trifásico, 6 bornes
 Fan\n5.5 kW	Lüfter\n5,5 kW	Ventilateur\n5,5 kW	Ventilador\n5,5 kW
 Faulty part properties	Fehlerhafte Artikeleigenschaften	Propriétés d'article erronées	Propiedades de artículo erróneas
+Feed-through	Durchgang	Traversée	Paso
 Feeder 1	Abgang 1	Départ 1	Salida 1
 Feeder 2	Abgang 2	Départ 2	Salida 2
 Ferrule from	Aderendhülse von	Embout début	Puntera origen
@@ -1191,6 +1196,7 @@ Functions of a device	Funktionen eines Betriebsmittels	Fonctions d'un appareil	F
 Functions placed	Platzierte Funktionen	Fonctions placées	Funciones colocadas
 Furniture is at least 10 mm wide, deep and high	Möbel sind mindestens 10 mm breit, tief und hoch	Un meuble a au moins 10 mm de largeur, de profondeur et de hauteur	Un mueble tiene al menos 10 mm de ancho, de profundidad y de altura
 Furniture stands between the floor and the ceiling at {} mm	Möbel stehen zwischen dem Boden und der Decke in {} mm Höhe	Un meuble se trouve entre le sol et le plafond à {} mm	Un mueble está entre el suelo y el techo a {} mm
+Further part	Weiterer Artikel	Autre article	Otro artículo
 Further placement of	Weitere Platzierung von	Placement supplémentaire de	Colocación adicional de
 Further reference designations	Weitere Referenzkennzeichen	Autres désignations de référence	Otras designaciones de referencia
 Further values that do not fit the schema of the file: {}	Weitere Werte, die nicht zum Schema der Datei passen: {}	Autres valeurs qui ne correspondent pas au schéma du fichier : {}	Otros valores que no se ajustan al esquema del archivo: {}
@@ -1514,6 +1520,9 @@ Item {} is no symbol or text: decide for page {} as a whole	Element {} ist weder
 Items from standards further down the list	Elemente aus Normen weiter unten in der Liste	Éléments de normes plus bas dans la liste	Elementos de normas más abajo en la lista
 Items that no longer fit on their face: {}	Elemente, die nicht mehr auf ihre Fläche passen: {}	Éléments qui ne tiennent plus sur leur face : {}	Elementos que ya no caben en su cara: {}
 Items without a counterpart in {}: {}	Elemente ohne Gegenstück in {}: {}	Éléments sans équivalent dans {} : {}	Elementos sin equivalente en {}: {}
+Its material	Ihr Material	Son matériel	Su material
+Its part and its material	Ihr Artikel und ihr Material	Son article et son matériel	Su artículo y su material
+Its part, without one its material	Ihr Artikel, ohne einen ihr Material	Son article, sans article son matériel	Su artículo; sin él, su material
 JIS (JIS C 0617)	JIS (JIS C 0617)	JIS (JIS C 0617)	JIS (JIS C 0617)
 JIS C 0401 (Japan)	JIS C 0401 (Japan)	JIS C 0401 (Japon)	JIS C 0401 (Japón)
 JPG picture (one page)	JPG-Bild (eine Seite)	Image JPG (une page)	Imagen JPG (una página)
@@ -1837,8 +1846,10 @@ Mounting position	Einbaulage	Position de montage	Posición de montaje
 Mounting rails go on the walls and the ceiling	Tragschienen kommen an die Wände und die Decke	Les rails de montage vont sur les murs et le plafond	Los carriles de montaje van en las paredes y el techo
 Mounting site	Montageort	Lieu de montage	Lugar de montaje
 Mounting type	Befestigungsart	Type de fixation	Tipo de montaje
+Multi-level	Mehrstock	Multi-étages	Varios niveles
 Multi-line text	Mehrzeiliger Text	Texte multiligne	Texto de varias líneas
 Multilingual text	Mehrsprachiger Text	Texte multilingue	Texto multilingüe
+N	N	N	N
 N terminal	N-Klemme	Borne N	Borne N
 N terminal, square (CH)	N-Klemme, quadratisch (CH)	Borne N, carrée (CH)	Borne N, cuadrado (CH)
 NC contact (NFPA)	Öffner (NFPA)	Contact NF (NFPA)	Contacto NC (NFPA)
@@ -2207,6 +2218,7 @@ PFHd	PFHd	PFHd	PFHd
 PFHd (1/h)	PFHd (1/h)	PFHd (1/h)	PFHd (1/h)
 PLC I/O list	SPS-E/A-Liste	Liste des E/S d'automate	Lista de E/S de PLC
 PLC I/O table	SPS-E/A-Tabelle	Tableau des E/S d'automate	Tabla de E/S de PLC
+PLC address	SPS-Adresse	Adresse API	Dirección de PLC
 PLC analog input	SPS-Analogeingang	Entrée analogique API	Entrada analógica PLC
 PLC analog output	SPS-Analogausgang	Sortie analogique API	Salida analógica PLC
 PLC assignment list	SPS-Zuordnungsliste	Liste d'affectation API	Lista de asignación PLC
@@ -2917,6 +2929,7 @@ Semiconductor contactor 3-pole	Halbleiterschütz 3-polig	Contacteur statique 3 p
 Sending stopped and the master library was changed: {} cannot be written ({})	Das Senden wurde abgebrochen und die Stammbibliothek wurde geändert: {} kann nicht geschrieben werden ({})	L'envoi s'est arrêté et la bibliothèque maître a été modifiée : impossible d'écrire {} ({})	El envío se detuvo y la biblioteca maestra se modificó: no se puede escribir {} ({})
 Sensing distance	Schaltabstand	Distance de détection	Distancia de detección
 Sensing principle	Erfassungsprinzip	Principe de détection	Principio de detección
+Sensor	Sensor	Capteur	Sensor
 Sensor and measurement	Sensorik und Messung	Capteurs et mesure	Sensores y medición
 Sensor, measuring transducer	Sensor, Messumformer	Capteur, transmetteur de mesure	Sensor, transductor de medida
 Sensors	Sensoren	Capteurs	Sensores
@@ -3086,6 +3099,7 @@ Station {}: its bus system was deleted	Station {}: ihr Bussystem wurde gelöscht
 Station {}: its configuration project was deleted	Station {}: ihr Konfigurationsprojekt wurde gelöscht	Station {} : son projet de configuration a été supprimé	Estación {}: su proyecto de configuración se eliminó
 Steam	Dampf	Vapeur	Vapor
 Steel, hot-dip galvanised	Stahl, feuerverzinkt	Acier galvanisé à chaud	Acero galvanizado en caliente
+Step no.	Schritt Nr.	N° d'étape	N.º de paso
 Steps left out as another program changed the project meanwhile: {}. {}	Ausgelassene Schritte, da ein anderes Programm das Projekt inzwischen geändert hat: {}. {}	Étapes omises, car un autre programme a modifié le projet entre-temps : {}. {}	Pasos omitidos porque otro programa cambió el proyecto entretanto: {}. {}
 Stock	Bestand	Stock	Existencias
 Stock length (mm)	Lagerlänge (mm)	Longueur de stock (mm)	Longitud de stock (mm)
@@ -3166,6 +3180,7 @@ Switch-disconnector 4-pole, rotary operated	Lasttrennschalter 4-polig, Drehantri
 Switches / Sensors	Schalter / Sensoren	Interrupteurs / capteurs	Interruptores / sensores
 Switches, pushbuttons	Schalter, Taster	Interrupteurs, boutons-poussoirs	Interruptores, pulsadores
 Switchgear assembly {}	Schaltgerätekombination {}	Ensemble d'appareillage {}	Conjunto de aparamenta {}
+Switching	Schaltklemme	Commutation	Conmutación
 Switching frequency	Schalthäufigkeit	Fréquence de manœuvre	Frecuencia de maniobras
 Switching output	Schaltausgang	Sortie de commutation	Salida de conmutación
 Symbol {} belongs to no device: it is no placement of a function	Symbol {} gehört zu keinem Betriebsmittel: es ist keine Platzierung einer Funktion	Le symbole {} n'appartient à aucun appareil : ce n'est pas un placement d'une fonction	El símbolo {} no pertenece a ningún dispositivo: no es una colocación de una función
@@ -4154,6 +4169,7 @@ Wire colour GNYE is reserved for protective conductors ({})	Die Aderfarbe GNYE i
 Wire colours and cross-sections	Aderfarben und Querschnitte	Couleurs et sections des fils	Colores y secciones de los cables
 Wire crossings and connections	Leitungskreuzungen und -verbindungen	Croisements et jonctions des fils	Cruces y uniones de cables
 Wire defaults	Leitungsvorgaben	Valeurs par défaut des fils	Valores predeterminados de cables
+Wire end terminal	Aderendkontakt	Terminaison de fil	Terminal de hilo
 Wire ends open at {}	Offenes Verbindungsende bei {}	Extrémité de connexion ouverte en {}	Extremo de conexión abierto en {}
 Wire jumper	Drahtbrücke	Pont filaire	Puente de cable
 Wire list (panel routing)	Leitungsliste (Schaltschrank-Verlegung)	Liste des fils (cheminement en armoire)	Lista de hilos (tendido en armario)
@@ -5090,6 +5106,7 @@ yellow	gelb	jaune	amarillo
 {}: symbol {} draws no main function; exchange the symbol first	{}: Symbol {} zeichnet keine Hauptfunktion; zuerst das Symbol tauschen	{} : le symbole {} ne dessine pas de fonction principale ; remplacez d'abord le symbole	{}: el símbolo {} no dibuja ninguna función principal; sustituya primero el símbolo
 {}: symbol {} has {} connection points, the symbol drawn has {}	{}: Symbol {} hat {} Anschlusspunkte, das gezeichnete Symbol hat {}	{} : le symbole {} a {} points de connexion, le symbole dessiné en a {}	{}: el símbolo {} tiene {} puntos de conexión, el símbolo dibujado tiene {}
 {}: symbol {} is no function of this device	{}: Symbol {} ist keine Funktion dieses Betriebsmittels	{} : le symbole {} n'est pas une fonction de cet appareil	{}: el símbolo {} no es una función de este dispositivo
+{}: terminal {} connects points of different potential types: {}	{}: Klemme {} verbindet Anschlüsse verschiedener Potentialarten: {}	{} : la borne {} relie des points de types de potentiel différents : {}	{}: el borne {} une puntos de tipos de potencial distintos: {}
 {}: terminal {} does not stand next to its block {}	{}: Klemme {} steht nicht neben ihrem Block {}	{} : la borne {} n'est pas à côté de son bloc {}	{}: el borne {} no está junto a su bloque {}
 {}: terminal {} does not take jumpers of kind {}	{}: Klemme {} nimmt keine Brücken der Art {} auf	{} : la borne {} n'accepte pas les ponts de type {}	{}: el borne {} no admite puentes del tipo {}
 {}: terminal {} exists already; a second symbol on that level would be the same terminal	{}: Klemme {} gibt es schon; ein zweites Symbol auf dieser Etage wäre dieselbe Klemme	{} : la borne {} existe déjà ; un deuxième symbole à cet étage serait la même borne	{}: el borne {} ya existe; un segundo símbolo en ese nivel sería el mismo borne
