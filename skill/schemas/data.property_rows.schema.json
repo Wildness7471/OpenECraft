@@ -8634,6 +8634,48 @@
           "description": "Function text",
           "title": "cable.function_text"
         },
+        "0.565": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "Name of the user-defined data type",
+          "title": "plc.udt_name"
+        },
+        "0.566": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "User-defined data type",
+          "title": "plc.udt_type"
+        },
         "0.76": {
           "anyOf": [
             {
