@@ -13,6 +13,7 @@ A new page type needs the built-in type it is based on: {}	新しいページタ
 A numbering scheme needs segments, each with a key of its own and a step of 1 or more	番号体系にはセグメントが必要で、それぞれに固有のキーと 1 以上のステップが必要です
 A page type key is lower case letters, digits and _: {}	ページタイプのキーは小文字、数字、_ で構成されます：{}
 A page type that connects automatically must be analysed	自動接続するページタイプは解析対象である必要があります
+A password in the options cannot begin or end with a space or have a comma at its end or two in a row	オプション内のパスワードは、先頭や末尾に空白を置くことも、末尾にカンマを置くことも、カンマを2つ続けることもできません
 A pipe run keeps its corners: remove it and add it anew	配管ルートの角は変更できません: 削除して追加し直してください
 A report definition named {} exists already	{} という名前のレポート定義は既に存在します
 A round cutout, a hexagon and an octagon have one size: give a diameter	円形の切り欠き、6角形、8角形の寸法は1つです: 直径を指定してください
@@ -446,7 +447,7 @@ Flags separated by commas: analysed, autoconnect, report, graphic, planning, top
 Flat roofs and freestanding: direction the modules face in degrees, counter-clockwise seen from above (0: towards +z)	陸屋根と野立て：モジュールが向く方向 (度)、上から見て反時計回り (0：+z 方向)
 For a symbol: the key of the shipped symbol it is drawn in place of, e.g. coil; both need the same connection points	シンボルの場合: 代わりに描画される付属シンボルのキー（例: coil）。両方に同じ接続点が必要です
 Forgets the manual order of the pins of a plug: they follow their designations	プラグのピンの手動の順序を破棄します。ピンは名称の順に並びます
-Form: title, columns, rows, filters [{column, op, value}], sort [{column, descending}], group, blank_repeats, widths, text_size, graphic (terminal and cable diagrams as drawings), totals [columns], hide_sums, shade_rows, align {column: Left, Center or Right}	フォーム: title、columns、rows、filters [{column, op, value}]、sort [{column, descending}]、group、blank_repeats、widths、text_size、graphic (端子図とケーブル図を図面として出力), totals [columns], hide_sums, shade_rows, align {column: Left, Center or Right}
+Form: title, columns, rows, filters [{column, op, value, negated, inactive}], sort [{column, descending}], group, blank_repeats, widths, text_size, graphic (terminal and cable diagrams as drawings), totals [columns], hide_sums, shade_rows, align {column: Left, Center or Right}	フォーム: title、columns、rows、filters [{column, op, value, negated, inactive}]、sort [{column, descending}]、group、blank_repeats、widths、text_size、graphic (端子図とケーブル図を図面として出力), totals [columns], hide_sums, shade_rows, align {column: Left, Center or Right}
 Format of the device name, an expression of the format language: letter, n (counter, alone or as pad(n, width)), page, column and row joined with &; default the project's tag format (device_tags), else letter & n	デバイス名の形式、フォーマット言語の式：letter、n（カウンター、単独または pad(n, width)）、page、column と row を & で連結。既定はプロジェクトのタグ形式（device_tags）、なければ letter & n
 Format of the device name, an expression of the format language: letter, n (counter, alone or as pad(n, width)), page, column and row joined with &; e.g. letter & pad_digits(page, 2) & \".\" & column & row gives -Q09.2B	デバイス名の形式、フォーマット言語の式：letter、n（カウンター、単独または pad(n, width)）、page、column と row を & で連結。例：letter & pad_digits(page, 2) & \".\" & column & row は -Q09.2B
 Format of the scheme format: {n} (counter), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}	スキーム format の書式: {n} (カウンター)、{page}、{column}、{row}、{potential}、{kind}、{color}、{cross_section}

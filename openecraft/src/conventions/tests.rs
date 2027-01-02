@@ -827,8 +827,9 @@ const FORMATS_RULES: &[(&str, &[&str])] = &[
     ("eplan_symbols", &["charset"]),
     ("export3d", &["analysis", "document", "export3d", "harness_export", "lighting", "model", "panel", "parts", "render", "sample", "solidcraft"]),
     ("exporters", &["analysis", "charset", "crate::export3d", "crate::page_files", "crate::page_image", "dxf", "exporters", "ext", "frame", "model", "page_select", "params", "ref_drawing", "render", "svg"]),
-    ("importers", &["crate::eplan_symbols", "exporters"]),
-    ("page_files", &["model", "page_tree", "projects", "structure", "zip"]),
+    ("ifc_properties", &["analysis", "params", "tables"]),
+    ("importers", &["crate::eplan_symbols", "crate::ifc_properties", "exporters"]),
+    ("page_files", &["forms", "model", "page_tree", "projects", "properties", "structure", "zip"]),
     ("page_image", &["analysis", "crate::page_files", "model", "plotstyle", "svg"]),
     ("simulation", &["analysis", "model", "simulation"]),
 ];

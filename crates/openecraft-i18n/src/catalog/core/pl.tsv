@@ -2,6 +2,7 @@
 (any)	(dowolna)
 (missing main function)	(brak funkcji głównej)
 (no part)	(brak artykułu)
+- - closes a loop, not to scale	- - zamyka pętlę, nie w skali
 // branch not to scale	// odgałęzienie nie w skali
 1 · First circuit: push buttons and lamps	1 · Pierwszy obwód: przyciski i lampki
 10 · Pump room	10 · Pompownia
@@ -26,6 +27,7 @@
 8 · Control cabinets in a line-up	8 · Szafy sterownicze w szeregu
 9 · Electrical room	9 · Pomieszczenie elektryczne
 < 10	< 10
+A PDF/A document takes neither a password nor read-only output	Dokument PDF/A nie dopuszcza ani hasła, ani wydruku tylko do odczytu
 A blind is lowered by 0 to 1 of its window	Osłona jest opuszczona o 0 do 1 wysokości okna
 A checkpoint needs a name	Punkt kontrolny wymaga nazwy
 A column of a view has only a header, a format and a width	Kolumna widoku ma tylko nagłówek, format i szerokość
@@ -136,6 +138,7 @@ An enclosure cannot be its own template	Obudowa nie może być swoim własnym sz
 An enclosure or panel item shows a tag other than the name of its device	Obudowa lub element zabudowy pokazuje oznaczenie inne niż nazwa jego urządzenia
 An escape route has at least two points	Droga ewakuacyjna ma co najmniej dwa punkty
 An escape route is {} to {} mm wide; a wider one is an open area or several routes	Droga ewakuacyjna ma szerokość od {} do {} mm; szersza to strefa antypaniczna lub kilka dróg
+An export profile cannot keep a password: everyone who opens the project could read it	Profil eksportu nie może przechowywać hasła: każdy, kto otworzy projekt, mógłby je odczytać
 An observer has to stand in the floor plan of {}	Obserwator musi stać na rzucie {}
 An option cannot hide all pages	Opcja nie może ukryć wszystkich stron
 An outline has 3 to {} corners, not {}	Obrys ma od 3 do {} narożników, nie {}
@@ -1360,6 +1363,7 @@ NO contact, on-delay KT (GOST)	Styk zwierny, opóźnione zadziałanie KT (GOST)
 NO contact, on-delay TLR (JIS)	Styk zwierny, opóźnione zadziałanie TLR (JIS)
 NO contact, timed closing (NFPA)	Styk zwierny, zamykanie z opóźnieniem (NFPA)
 Nailboard {}	Deska montażowa {}
+Name of every file with the placeholders of title blocks, / between folders, e.g. {page.function}/{page.name} {page.description}; {prop:…} for any property of the page or the project (default: the full page name)	Nazwa każdego pliku z symbolami zastępczymi tabliczek rysunkowych, / między folderami, np. {page.function}/{page.name} {page.description}; {prop:…} dla dowolnej właściwości strony lub projektu (domyślnie: pełna nazwa strony)
 Name written as creator and editor	Nazwa zapisywana jako twórca i edytor
 Names building level {}, which the files do not have	Wskazuje kondygnację {}, której nie ma w plikach
 Names enclosure {}, which the files do not have	Wskazuje obudowę {}, której nie ma w plikach
@@ -1401,6 +1405,7 @@ No option {}	Brak opcji {}
 No page or page item with id {}	Brak strony lub elementu strony o identyfikatorze {}
 No pin {} on plug {}	Brak pinu {} we wtyku {}
 No plugs	Brak złączy
+No property of the file has the name of a property of the project: define one of that name, or assign them with map	Żadna właściwość pliku nie ma nazwy właściwości projektu: zdefiniuj właściwość o tej nazwie lub przypisz je za pomocą map
 No reference drawing {} on the page	Brak rysunku referencyjnego {} na stronie
 No report block at or below {}	Brak bloku raportów na poziomie {} lub poniżej
 No revision style with the ID {}	Brak stylu rewizji o identyfikatorze {}
@@ -1633,6 +1638,7 @@ Page {}: its enclosure no longer exists	Strona {}: jej obudowa już nie istnieje
 Page {}: mounting layout pages stay in the main project	Strona {}: strony zabudowy szafy pozostają w projekcie głównym
 Page {}: pages of the panel layout and of buildings stay in their project	Strona {}: strony zabudowy szafy i budynków pozostają w swoim projekcie
 Page {}: unknown symbol {}	Strona {}: nieznany symbol {}
+Pages as PDF documents (ZIP)	Strony jako dokumenty PDF (ZIP)
 Pages of subproject {} cannot be taken out again	Stron podprojektu {} nie można ponownie wydzielić
 Panel 1	Szafa 1
 Panel 2	Szafa 2
@@ -1668,6 +1674,7 @@ Passing NO contact, both directions	Styk zwierny przelotowy, w obu kierunkach
 Passing NO contact, on actuation	Styk zwierny przelotowy, przy zadziałaniu
 Passing NO contact, on release	Styk zwierny przelotowy, przy powrocie
 Passive components	Elementy pasywne
+Password a reader asks for before it opens the PDF, in letters, digits and signs of the English keyboard; the file is encrypted with AES-256 (not with pdfa)	Hasło, o które program do odczytu pyta przed otwarciem PDF, z liter, cyfr i znaków angielskiej klawiatury; plik jest szyfrowany AES-256 (nie z pdfa)
 Performance level (PL)	Poziom zapewnienia bezpieczeństwa (PL)
 Permitted (s)	Dopuszczalny (s)
 Phase (L)	Przewód fazowy (L)
@@ -1806,6 +1813,7 @@ Project property of the property database (by key)	Właściwość projektu z baz
 Project revision	Rewizja projektu
 Project symbols	Symbole projektu
 Proof test interval	Interwał testów okresowych
+Properties of an IFC file (.ifc)	Właściwości pliku IFC (.ifc)
 Prospective short-circuit current	Spodziewany prąd zwarciowy
 Protection against electric shock: the measures and their components	Ochrona przed porażeniem prądem elektrycznym: środki i ich elementy
 Protection class	Klasa ochronności
@@ -2348,6 +2356,7 @@ The DXF file is incomplete: its end is missing	Plik DXF jest niekompletny: braku
 The FreeCAD document has no devices of OpenECraft (objects with the property OEC_Tag)	Dokument FreeCAD nie zawiera urządzeń z OpenECraft (obiektów z właściwością OEC_Tag)
 The ID {} ({}) is used more than once	ID {} ({}) jest użyte więcej niż raz
 The KiCad symbol library has no symbols	Biblioteka symboli KiCad nie zawiera symboli
+The PDF can be read, printed and copied but not changed or commented; readers keep this rule, it is no lock (not with pdfa)	PDF można czytać, drukować i kopiować, ale nie zmieniać ani komentować; programy do odczytu przestrzegają tej reguły, to nie jest blokada (nie z pdfa)
 The PDF has no pages that can be read	Plik PDF nie zawiera stron, które można odczytać
 The PDM document link of page {} names no page	Powiązanie dokumentu PDM strony {} nie wskazuje żadnej strony
 The PDM document link of page {} names several pages: {}	Powiązanie dokumentu PDM strony {} wskazuje kilka stron: {}
@@ -2481,6 +2490,7 @@ The pages were changed after the submission; submit the revision again	Strony zo
 The pairs the current passes through name connection point {}, which the definition does not have	Pary, przez które przepływa prąd, wskazują punkt połączenia {}, którego definicja nie ma
 The part numbers {} differ only in case	Numery artykułów {} różnią się tylko wielkością liter
 The part {} belongs in {}	Artykuł {} należy do {}
+The password of a PDF takes up to 127 letters, digits and signs of the English keyboard	Hasło PDF ma do 127 liter, cyfr i znaków angielskiej klawiatury
 The plan draws the shield at other ends than the cable says; the connection list follows the plan. Fix: place a cable shield symbol at each end where the shield is connected, or change the ends of the shield of the cable.	Schemat pokazuje ekran na innych końcach niż podaje kabel; lista połączeń jest zgodna ze schematem. Rozwiązanie: umieść symbol ekranu kabla na każdym końcu, na którym ekran jest podłączony, albo zmień końce ekranu kabla.
 The plot boundary crosses itself	Granica działki przecina samą siebie
 The plot boundary encloses no area	Granica działki nie obejmuje żadnej powierzchni
@@ -2497,6 +2507,7 @@ The project does not open: {}	Projekt się nie otwiera: {}
 The project file {} is missing	Brak pliku projektu {}
 The project folder holds a backup of {}: {}	Folder projektu zawiera kopię zapasową z {}: {}
 The project folder is too large for the daily backup (more than {} MB)	Folder projektu jest za duży na codzienną kopię zapasową (ponad {} MB)
+The project has no device of this tag	Projekt nie ma urządzenia o tym oznaczeniu
 The project has no panel layout	Projekt nie ma zabudowy szafy
 The project has no report blocks	Projekt nie ma bloków raportów
 The project has several enclosures: name one	Projekt ma kilka obudów: podaj jedną
@@ -2507,6 +2518,7 @@ The project name must not end in a dot or a space	Nazwa projektu nie może końc
 The project name must not start with a dot	Nazwa projektu nie może zaczynać się od kropki
 The project was written by a newer version (file layout {})	Projekt został zapisany przez nowszą wersję (układ plików {})
 The property needs a name	Właściwość wymaga nazwy
+The property of the file that holds the device tag, as Set.Name (default: that of an export of OpenECraft, else the tag or the name of the element)	Właściwość pliku zawierająca oznaczenie urządzenia, jako Zestaw.Nazwa (domyślnie: z eksportu OpenECraft, w przeciwnym razie oznaczenie lub nazwa elementu)
 The protective measure is SELV, PELV, electrical separation or none, not {}	Środek ochrony to SELV, PELV, separacja elektryczna lub brak, nie {}
 The pump station built into two bayed floor-standing enclosures: busbar system, rails and ducts, door devices and handles, filter fan, light, PE bar, cable glands, a cable passage, climate calculation, duct fill and 3D routing.	Przepompownia zabudowana w dwóch szeregowanych szafach stojących: system szyn zbiorczych, szyny i korytka, urządzenia na drzwiach i uchwyty, wentylator z filtrem, oświetlenie, szyna PE, dławnice kablowe, przepust kablowy, obliczenia klimatyzacji, zapełnienie korytek i trasowanie 3D.
 The record of the key {} has the ID {}	Rekord klucza {} ma ID {}
@@ -2700,6 +2712,7 @@ Unknown kind of furniture: {}	Nieznany rodzaj mebla: {}
 Unknown letter-code class: {}	Nieznana klasa kodu literowego: {}
 Unknown mounting point: {}	Nieznany punkt montażowy: {}
 Unknown object: {}	Nieznany obiekt: {}
+Unknown placeholder {} in the file name	Nieznany symbol zastępczy {} w nazwie pliku
 Unknown revision	Nieznana rewizja
 Unknown settings level: {}	Nieznany poziom ustawień: {}
 Unknown symbol '{}'	Nieznany symbol '{}'
@@ -2775,6 +2788,7 @@ Wetted material	Materiał w kontakcie z medium
 What dirt leaves of the daylight on the glass is above 0 and at most 1	To, co zabrudzenie pozostawia ze światła dziennego na szybie, jest powyżej 0 i co najwyżej 1
 What the floor plan sheets draw beside their rooms, such as legends and notes	To, co arkusze rzutów rysują obok swoich pomieszczeń, np. legendy i uwagi
 Where {} wires that end on a reference continue: no reference of the other sheet points back	Gdzie biegną dalej przewody kończące się na odsyłaczu ({}): żaden odsyłacz drugiego arkusza nie wskazuje z powrotem
+Which property of the file fills which property of the project: Set.Name=property key, separated by semicolons (default: the properties defined in the project with the same name)	Która właściwość pliku wypełnia którą właściwość projektu: Zestaw.Nazwa=klucz właściwości, oddzielone średnikami (domyślnie: właściwości o tej samej nazwie zdefiniowane w projekcie)
 Which reference continues a wire on the other sheet: {} pairs of references were joined in their order	Który odsyłacz kontynuuje przewód na drugim arkuszu: pary odsyłaczy połączone według kolejności: {}
 Who approved the last revision (review); {rev.2.approved_by}: the one before	Kto zatwierdził ostatnią rewizję (przegląd); {rev.2.approved_by}: poprzednią
 Whole drawing	Cały rysunek
@@ -2806,6 +2820,7 @@ With the step {} the simulated time is longer than the {} s one call or scenario
 Within a suite, free-standing	Wewnątrz szeregu, wolnostojąca
 Within a suite, wall mounted	Wewnątrz szeregu, montaż naścienny
 Within a suite, wall mounted, roof covered	Wewnątrz szeregu, montaż naścienny, dach zakryty
+Without a node: {}	Bez węzła: {}
 Word document	Dokument programu Word
 Working line	Przewód roboczy
 Workshop, fine work	Warsztat, prace precyzyjne
@@ -2929,6 +2944,7 @@ suction	ssanie
 supply	zasilanie
 terminals {} – {}	zaciski {} – {}
 the definition of the library symbol has other connection points	definicja symbolu z biblioteki ma inne punkty połączeń
+the file does not state its unit, or one that is not read	plik nie podaje jednostki lub podaje jednostkę, która nie jest odczytywana
 the library symbol is not in the file	symbolu z biblioteki nie ma w pliku
 the line has a control character	wiersz zawiera znak sterujący
 the macro names no library symbol for it	makro nie podaje dla niego symbolu z biblioteki
@@ -2972,6 +2988,7 @@ yellow	żółty
 {} does not take these values	{} nie przyjmuje tych wartości
 {} does not take {} and {}	{} nie przyjmuje {} i {}
 {} duplicate ids renumbered	Przenumerowano zduplikowane identyfikatory: {}
+{} elements have such properties and neither an ID nor a tag of a device	{} elementów ma takie właściwości, ale ani identyfikatora, ani oznaczenia urządzenia
 {} exists already: nothing was written over	{} już istnieje: niczego nie nadpisano
 {} expected at the end of the program	Na końcu programu oczekiwano {}
 {} expected instead of {}	Oczekiwano {} zamiast {}
@@ -2985,6 +3002,7 @@ yellow	żółty
 {} from the right	{} – widok z prawej
 {} frozen routes changed their length	Zamrożone trasy, które zmieniły długość: {}
 {} further placements repaired	Naprawione dodatkowe umieszczenia: {}
+{} further values could not be taken	{} dalszych wartości nie udało się przejąć
 {} has an unknown placeholder. Known are: {}	{} ma nieznany symbol zastępczy. Znane są: {}
 {} has neither a light distribution nor a luminous flux	{} nie ma ani rozsyłu światła, ani strumienia świetlnego
 {} has no MTTFd, B10d, PL or PFHd	{} nie ma MTTFd, B10d, PL ani PFHd
@@ -3022,6 +3040,7 @@ yellow	żółty
 {} is joined with {}: the supply is grounded	{} jest połączony z {}: zasilanie jest uziemione
 {} is neither the protective device nor a device of the circuit of {}	{} nie jest ani urządzeniem zabezpieczającym, ani urządzeniem obwodu {}
 {} is no ID: an ID is a whole number of a client and a counter	{} nie jest ID: ID to liczba całkowita złożona z klienta i licznika
+{} is no assignment of the form Set.Name=property	{} nie jest przypisaniem w postaci Zestaw.Nazwa=właściwość
 {} is no cabinet: only cabinets have mounting planes	{} nie jest szafą: tylko szafy mają płaszczyzny montażowe
 {} is no input of the symbol	{} nie jest wejściem symbolu
 {} is no longer there, another program renamed, moved or removed it: nothing was written	{} już nie istnieje, inny program zmienił nazwę, przeniósł lub usunął: nic nie zapisano
@@ -3072,6 +3091,7 @@ yellow	żółty
 {} placed properties converted to property keys	Przekonwertowano umieszczone właściwości na klucze właściwości: {}
 {} planned devices are not in the schematic yet	Zaplanowane urządzenia, których jeszcze nie ma na schemacie: {}
 {} poles	Bieguny: {}
+{} properties are lists, tables or other kinds that are not read	{} właściwości to listy, tabele lub inne rodzaje, które nie są odczytywane
 {} regions were left out: a region cannot belong to a model option	Pominięto obszary ({}): obszar nie może należeć do opcji modelu
 {} report references converted to report names	Przekonwertowano odwołania do raportów na nazwy raportów: {}
 {} revision lines of library items could not be written to the history of the project folder and were given up	{} wierszy wersji elementów biblioteki nie udało się zapisać w historii folderu projektu i zostały porzucone

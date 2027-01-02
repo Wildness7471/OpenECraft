@@ -2,6 +2,7 @@
 (any)	(любой)
 (missing main function)	(отсутствует главная функция)
 (no part)	(без изделия)
+- - closes a loop, not to scale	- - замыкает петлю, не в масштабе
 // branch not to scale	// ответвление не в масштабе
 1 · First circuit: push buttons and lamps	1 · Первая цепь: кнопки и лампы
 10 · Pump room	10 · Насосная
@@ -26,6 +27,7 @@
 8 · Control cabinets in a line-up	8 · Шкафы управления в ряд
 9 · Electrical room	9 · Электрощитовая
 < 10	< 10
+A PDF/A document takes neither a password nor read-only output	Документ PDF/A не допускает ни пароля, ни вывода только для чтения
 A blind is lowered by 0 to 1 of its window	Жалюзи опущены на долю от 0 до 1 высоты окна
 A checkpoint needs a name	Контрольной точке нужно имя
 A column of a view has only a header, a format and a width	У столбца представления есть только заголовок, формат и ширина
@@ -135,6 +137,7 @@ An enclosure cannot be its own template	Корпус не может быть с
 An enclosure or panel item shows a tag other than the name of its device	Корпус или элемент компоновки показывает обозначение, отличное от имени своего устройства
 An escape route has at least two points	У эвакуационного пути должно быть не менее двух точек
 An escape route is {} to {} mm wide; a wider one is an open area or several routes	Ширина эвакуационного пути от {} до {} mm; более широкий путь — это открытая зона или несколько путей
+An export profile cannot keep a password: everyone who opens the project could read it	Профиль экспорта не может хранить пароль: его мог бы прочитать каждый, кто откроет проект
 An observer has to stand in the floor plan of {}	Наблюдатель должен стоять в плане {}
 An option cannot hide all pages	Опция не может скрыть все листы
 An outline has 3 to {} corners, not {}	У контура от 3 до {} углов, а не {}
@@ -1348,6 +1351,7 @@ NO contact, on-delay KT (GOST)	Замыкающий контакт с задер
 NO contact, on-delay TLR (JIS)	Замыкающий контакт с задержкой срабатывания TLR (JIS)
 NO contact, timed closing (NFPA)	Замыкающий контакт с выдержкой времени на замыкание (NFPA)
 Nailboard {}	Плаз {}
+Name of every file with the placeholders of title blocks, / between folders, e.g. {page.function}/{page.name} {page.description}; {prop:…} for any property of the page or the project (default: the full page name)	Имя каждого файла с заполнителями основных надписей, / между папками, напр. {page.function}/{page.name} {page.description}; {prop:…} для любого свойства страницы или проекта (по умолчанию: полное имя страницы)
 Name written as creator and editor	Имя, записываемое как автор и редактор
 Names building level {}, which the files do not have	Ссылается на этаж {}, которого нет в файлах
 Names enclosure {}, which the files do not have	Ссылается на корпус {}, которого нет в файлах
@@ -1388,6 +1392,7 @@ No option {}	Нет опции {}
 No page or page item with id {}	Нет листа или элемента листа с идентификатором {}
 No pin {} on plug {}	Нет контакта {} на штекере {}
 No plugs	Нет разъёмов
+No property of the file has the name of a property of the project: define one of that name, or assign them with map	Ни одно свойство файла не носит имя свойства проекта: определите свойство с таким именем или назначьте их через map
 No reference drawing {} on the page	Нет опорного чертежа {} на странице
 No report block at or below {}	Нет блока отчётов на уровне {} или ниже
 No revision style with the ID {}	Нет стиля ревизии с ID {}
@@ -1619,6 +1624,7 @@ Page {}: its enclosure no longer exists	Лист {}: его корпус бол�
 Page {}: mounting layout pages stay in the main project	Лист {}: листы монтажного плана остаются в основном проекте
 Page {}: pages of the panel layout and of buildings stay in their project	Лист {}: листы компоновки шкафа и зданий остаются в своём проекте
 Page {}: unknown symbol {}	Страница {}: неизвестный символ {}
+Pages as PDF documents (ZIP)	Страницы как документы PDF (ZIP)
 Pages of subproject {} cannot be taken out again	Листы подпроекта {} нельзя вынести повторно
 Panel 1	Шкаф 1
 Panel 2	Шкаф 2
@@ -1653,6 +1659,7 @@ Passing NO contact, both directions	Кратковременно замыкаю�
 Passing NO contact, on actuation	Кратковременно замыкающий контакт, при срабатывании
 Passing NO contact, on release	Кратковременно замыкающий контакт, при возврате
 Passive components	Пассивные компоненты
+Password a reader asks for before it opens the PDF, in letters, digits and signs of the English keyboard; the file is encrypted with AES-256 (not with pdfa)	Пароль, который программа чтения запрашивает перед открытием PDF, из букв, цифр и знаков английской клавиатуры; файл шифруется AES-256 (не с pdfa)
 Performance level (PL)	Уровень эффективности защиты (PL)
 Permitted (s)	Допустимо (s)
 Phase (L)	Фазный проводник (L)
@@ -1791,6 +1798,7 @@ Project property of the property database (by key)	Свойство проект
 Project revision	Ревизия проекта
 Project symbols	Символы проекта
 Proof test interval	Интервал контрольных испытаний
+Properties of an IFC file (.ifc)	Свойства файла IFC (.ifc)
 Prospective short-circuit current	Ожидаемый ток короткого замыкания
 Protection against electric shock: the measures and their components	Защита от поражения электрическим током: меры и их элементы
 Protection class	Класс защиты
@@ -2329,6 +2337,7 @@ The DXF file is incomplete: its end is missing	Файл DXF неполный: о
 The FreeCAD document has no devices of OpenECraft (objects with the property OEC_Tag)	В документе FreeCAD нет устройств OpenECraft (объектов со свойством OEC_Tag)
 The ID {} ({}) is used more than once	ID {} ({}) используется более одного раза
 The KiCad symbol library has no symbols	В библиотеке символов KiCad нет символов
+The PDF can be read, printed and copied but not changed or commented; readers keep this rule, it is no lock (not with pdfa)	PDF можно читать, печатать и копировать, но не изменять и не комментировать; программы чтения соблюдают это правило, это не замок (не с pdfa)
 The PDF has no pages that can be read	В PDF нет листов, которые можно прочитать
 The PLC has no input or output {}	У ПЛК нет входа или выхода {}
 The SolidCraft design has no bodies	В проекте SolidCraft нет тел
@@ -2460,6 +2469,7 @@ The pages were changed after the submission; submit the revision again	Лист�
 The pairs the current passes through name connection point {}, which the definition does not have	Пары, через которые проходит ток, называют точку подключения {}, которой нет в определении
 The part numbers {} differ only in case	Номера изделий {} различаются только регистром
 The part {} belongs in {}	Изделие {} должно быть в {}
+The password of a PDF takes up to 127 letters, digits and signs of the English keyboard	Пароль PDF содержит до 127 букв, цифр и знаков английской клавиатуры
 The plan draws the shield at other ends than the cable says; the connection list follows the plan. Fix: place a cable shield symbol at each end where the shield is connected, or change the ends of the shield of the cable.	На схеме экран показан на других концах, чем указано для кабеля; список соединений следует схеме. Решение: разместите символ экрана кабеля на каждом конце, где экран подключён, или измените концы экрана кабеля.
 The plot boundary crosses itself	Граница участка пересекает сама себя
 The plot boundary encloses no area	Граница участка не охватывает площади
@@ -2476,6 +2486,7 @@ The project does not open: {}	Проект не открывается: {}
 The project file {} is missing	Файл проекта {} отсутствует
 The project folder holds a backup of {}: {}	В папке проекта есть резервная копия от {}: {}
 The project folder is too large for the daily backup (more than {} MB)	Папка проекта слишком велика для ежедневной резервной копии (более {} МБ)
+The project has no device of this tag	В проекте нет устройства с этим обозначением
 The project has no panel layout	В проекте нет компоновки шкафа
 The project has no report blocks	В проекте нет блоков отчётов
 The project has several enclosures: name one	В проекте несколько корпусов: укажите один
@@ -2486,6 +2497,7 @@ The project name must not end in a dot or a space	Имя проекта не д�
 The project name must not start with a dot	Имя проекта не должно начинаться с точки
 The project was written by a newer version (file layout {})	Проект записан более новой версией (структура файлов {})
 The property needs a name	Для свойства требуется имя
+The property of the file that holds the device tag, as Set.Name (default: that of an export of OpenECraft, else the tag or the name of the element)	Свойство файла, содержащее обозначение устройства, в виде Набор.Имя (по умолчанию: свойство экспорта OpenECraft, иначе обозначение или имя элемента)
 The protective measure is SELV, PELV, electrical separation or none, not {}	Мера защиты: БСНН, ЗСНН, электрическое разделение или нет, а не {}
 The pump station built into two bayed floor-standing enclosures: busbar system, rails and ducts, door devices and handles, filter fan, light, PE bar, cable glands, a cable passage, climate calculation, duct fill and 3D routing.	Насосная станция в двух соединённых напольных шкафах: система сборных шин, рейки и кабель-каналы, устройства на двери и ручки, вентилятор с фильтром, светильник, шина PE, кабельные вводы, кабельный проход, расчёт климата, заполнение кабель-каналов и 3D-трассировка.
 The record of the key {} has the ID {}	Запись ключа {} имеет ID {}
@@ -2678,6 +2690,7 @@ Unknown kind of furniture: {}	Неизвестный вид мебели: {}
 Unknown letter-code class: {}	Неизвестный класс буквенного кода: {}
 Unknown mounting point: {}	Неизвестная точка монтажа: {}
 Unknown object: {}	Неизвестный объект: {}
+Unknown placeholder {} in the file name	Неизвестный заполнитель {} в имени файла
 Unknown revision	Неизвестная ревизия
 Unknown settings level: {}	Неизвестный уровень настроек: {}
 Unknown symbol '{}'	Неизвестный символ '{}'
@@ -2753,6 +2766,7 @@ Wetted material	Материал, контактирующий со средой
 What dirt leaves of the daylight on the glass is above 0 and at most 1	Какую долю дневного света оставляет загрязнение на стекле, больше 0 и не более 1
 What the floor plan sheets draw beside their rooms, such as legends and notes	То, что листы планов помещений рисуют рядом со своими помещениями, например легенды и примечания
 Where {} wires that end on a reference continue: no reference of the other sheet points back	Где продолжаются провода, заканчивающиеся на ссылке ({}): ни одна ссылка другого листа не указывает обратно
+Which property of the file fills which property of the project: Set.Name=property key, separated by semicolons (default: the properties defined in the project with the same name)	Какое свойство файла заполняет какое свойство проекта: Набор.Имя=ключ свойства, через точку с запятой (по умолчанию: одноимённые свойства, определённые в проекте)
 Which reference continues a wire on the other sheet: {} pairs of references were joined in their order	Какая ссылка продолжает провод на другом листе: пар ссылок, соединённых по порядку: {}
 Who approved the last revision (review); {rev.2.approved_by}: the one before	Кто утвердил последнее изменение (проверка); {rev.2.approved_by}: предыдущее
 Whole drawing	Весь чертёж
@@ -2784,6 +2798,7 @@ With the step {} the simulated time is longer than the {} s one call or scenario
 Within a suite, free-standing	В середине ряда, отдельностоящий
 Within a suite, wall mounted	В середине ряда, настенный
 Within a suite, wall mounted, roof covered	В середине ряда, настенный, крыша закрыта
+Without a node: {}	Без узла: {}
 Word document	Документ Word
 Working line	Рабочая линия
 Workshop, fine work	Мастерская, тонкая работа
@@ -2907,6 +2922,7 @@ suction	всасывание
 supply	питание
 terminals {} – {}	клеммы {} – {}
 the definition of the library symbol has other connection points	в определении библиотечного символа другие точки подключения
+the file does not state its unit, or one that is not read	в файле не указана единица или указана такая, которая не читается
 the library symbol is not in the file	библиотечного символа нет в файле
 the line has a control character	строка содержит управляющий символ
 the macro names no library symbol for it	макрос не указывает для него библиотечный символ
@@ -2950,6 +2966,7 @@ yellow	жёлтый
 {} does not take these values	{} не принимает такие значения
 {} does not take {} and {}	{} не принимает {} и {}
 {} duplicate ids renumbered	Перенумеровано повторяющихся идентификаторов: {}
+{} elements have such properties and neither an ID nor a tag of a device	Элементов с такими свойствами без ID и без обозначения устройства: {}
 {} exists already: nothing was written over	{} уже существует: ничего не перезаписано
 {} expected at the end of the program	В конце программы ожидается {}
 {} expected instead of {}	Ожидается {}, а не {}
@@ -2963,6 +2980,7 @@ yellow	жёлтый
 {} from the right	{} – вид справа
 {} frozen routes changed their length	Зафиксированных трасс, изменивших длину: {}
 {} further placements repaired	Исправлено дополнительных размещений: {}
+{} further values could not be taken	Других значений, которые не удалось принять: {}
 {} has an unknown placeholder. Known are: {}	{} содержит неизвестный заполнитель. Известны: {}
 {} has neither a light distribution nor a luminous flux	У {} нет ни светораспределения, ни светового потока
 {} has no MTTFd, B10d, PL or PFHd	У {} нет MTTFd, B10d, PL или PFHd
@@ -2999,6 +3017,7 @@ yellow	жёлтый
 {} is joined with {}: the supply is grounded	{} соединён с {}: питание заземлено
 {} is neither the protective device nor a device of the circuit of {}	{} не является ни защитным устройством, ни устройством цепи {}
 {} is no ID: an ID is a whole number of a client and a counter	{} не является ID: ID — целое число из клиента и счётчика
+{} is no assignment of the form Set.Name=property	{} не является назначением вида Набор.Имя=свойство
 {} is no cabinet: only cabinets have mounting planes	{} не является шкафом: монтажные плоскости есть только у шкафов
 {} is no input of the symbol	{} не является входом символа
 {} is no luminaire for the ceiling	{} не является светильником для потолка
@@ -3048,6 +3067,7 @@ yellow	жёлтый
 {} placed properties converted to property keys	Размещенных свойств преобразовано в ключи свойств: {}
 {} planned devices are not in the schematic yet	Запланированных устройств, которых ещё нет на схеме: {}
 {} poles	Полюсов: {}
+{} properties are lists, tables or other kinds that are not read	Свойств, которые являются списками, таблицами или другими нечитаемыми видами: {}
 {} regions were left out: a region cannot belong to a model option	Пропущено областей: {}; область не может принадлежать опции модели
 {} report references converted to report names	Ссылок на отчёты преобразовано в имена отчётов: {}
 {} revision lines of library items could not be written to the history of the project folder and were given up	{} строк ревизий элементов библиотеки не удалось записать в историю папки проекта, и они были отброшены
