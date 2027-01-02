@@ -304,6 +304,8 @@ Cable {} has several shields: give the id of one	Kabel {} má více stínění: 
 Cable {} is a {} cable on a {} connection	Kabel {} je kabel typu {} na spojení typu {}
 Cable {} is used for {} bus connections	Kabel {} je použit pro {} sběrnicových spojení
 Cable {} needs a bend radius of {} mm, drag chain {} has {} mm	Kabel {} potřebuje poloměr ohybu {} mm, energetický řetěz {} má {} mm
+Cable {}: its length is marked as known, but none is entered	Kabel {}: délka je označena jako známá, ale žádná není zadána
+Cable {}: the known length of {} m is shorter than the {} m of its planned route	Kabel {}: známá délka {} m je kratší než {} m jeho plánované trasy
 Cables and wire numbers	Kabely a čísla vodičů
 Calculated with these opened terminals closed: {}	Počítáno s těmito otevřenými svorkami jako sepnutými: {}
 Cam profile switch NC	Křivkový spínač, rozpínací
@@ -3076,6 +3078,7 @@ rerouted (frozen route no longer possible)	nově vedeno (zmrazená trasa již ne
 resolved	vyřešeno
 return	zpětný
 routed	vedeno
+routed, known length of {} m stays	položen, známá délka {} m zůstává
 section {}	oddíl {}
 shield clamp ({} mm away)	svorka stínění ({} mm daleko)
 silver	stříbrná

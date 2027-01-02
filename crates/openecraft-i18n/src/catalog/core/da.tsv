@@ -305,6 +305,8 @@ Cable {} has several shields: give the id of one	Kabel {} har flere skærme: ang
 Cable {} is a {} cable on a {} connection	Kablet {} er et {}-kabel på en {}-forbindelse
 Cable {} is used for {} bus connections	Kablet {} bruges til {} busforbindelser
 Cable {} needs a bend radius of {} mm, drag chain {} has {} mm	Kabel {} kræver en bøjningsradius på {} mm, slæbekæde {} har {} mm
+Cable {}: its length is marked as known, but none is entered	Kabel {}: længden er markeret som kendt, men ingen er angivet
+Cable {}: the known length of {} m is shorter than the {} m of its planned route	Kabel {}: den kendte længde på {} m er kortere end de {} m af den planlagte vej
 Cables and wire numbers	Kabler og ledningsnumre
 Calculated with these opened terminals closed: {}	Beregnet med disse åbnede klemmer sluttet: {}
 Cam profile switch NC	Kurveafbryder, bryde
@@ -3080,6 +3082,7 @@ rerouted (frozen route no longer possible)	ført igen (fastlåst føring ikke l�
 resolved	løst
 return	retur
 routed	ført
+routed, known length of {} m stays	ført, kendt længde på {} m bevares
 section {}	afsnit {}
 shield clamp ({} mm away)	skærmklemme ({} mm væk)
 silver	sølv

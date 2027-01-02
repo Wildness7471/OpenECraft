@@ -307,6 +307,8 @@ Cable {} has several shields: give the id of one	Kabel {} ma kilka ekranów: pod
 Cable {} is a {} cable on a {} connection	Kabel {} jest kablem {} na połączeniu {}
 Cable {} is used for {} bus connections	Kabel {} jest używany dla połączeń magistrali: {}
 Cable {} needs a bend radius of {} mm, drag chain {} has {} mm	Kabel {} wymaga promienia gięcia {} mm, prowadnik kablowy {} ma {} mm
+Cable {}: its length is marked as known, but none is entered	Kabel {}: długość jest oznaczona jako znana, ale żadnej nie podano
+Cable {}: the known length of {} m is shorter than the {} m of its planned route	Kabel {}: znana długość {} m jest mniejsza niż {} m jego zaplanowanej trasy
 Cables and wire numbers	Kable i numery przewodów
 Calculated with these opened terminals closed: {}	Obliczono z tymi otwartymi zaciskami przyjętymi jako zamknięte: {}
 Cam profile switch NC	Łącznik z krzywką profilową, rozwierny
@@ -3098,6 +3100,7 @@ rerouted (frozen route no longer possible)	poprowadzony ponownie (zamrożona tra
 resolved	rozwiązany
 return	powrót
 routed	poprowadzony
+routed, known length of {} m stays	ułożony, znana długość {} m pozostaje
 section {}	sekcja {}
 shield clamp ({} mm away)	zacisk ekranu ({} mm dalej)
 silver	srebrny

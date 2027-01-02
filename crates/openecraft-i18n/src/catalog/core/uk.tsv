@@ -302,6 +302,8 @@ Cable {} has several shields: give the id of one	Кабель {} має кіль
 Cable {} is a {} cable on a {} connection	Кабель {} – це кабель {} на з’єднанні {}
 Cable {} is used for {} bus connections	Кабель {} використано для {} шинних з’єднань
 Cable {} needs a bend radius of {} mm, drag chain {} has {} mm	Кабель {} потребує радіуса згину {} мм, кабельний ланцюг {} має {} мм
+Cable {}: its length is marked as known, but none is entered	Кабель {}: довжину позначено як відому, але не вказано
+Cable {}: the known length of {} m is shorter than the {} m of its planned route	Кабель {}: відома довжина {} м менша за {} м його запланованої траси
 Cables and wire numbers	Кабелі та номери проводів
 Calculated with these opened terminals closed: {}	Розраховано так, ніби ці розімкнені клеми замкнені: {}
 Cam profile switch NC	Копірний вимикач, розмикальний
@@ -3072,6 +3074,7 @@ rerouted (frozen route no longer possible)	прокладено заново (з
 resolved	вирішено
 return	злив
 routed	прокладено
+routed, known length of {} m stays	прокладено, відома довжина {} м зберігається
 section {}	розділ {}
 shield clamp ({} mm away)	затискач екрана ({} мм від нього)
 silver	срібний

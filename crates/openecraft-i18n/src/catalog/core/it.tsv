@@ -305,6 +305,8 @@ Cable {} has several shields: give the id of one	Il cavo {} ha più schermi: ind
 Cable {} is a {} cable on a {} connection	Il cavo {} è un cavo {} su un collegamento {}
 Cable {} is used for {} bus connections	Il cavo {} è usato per {} collegamenti bus
 Cable {} needs a bend radius of {} mm, drag chain {} has {} mm	Il cavo {} richiede un raggio di curvatura di {} mm, la catena portacavi {} ha {} mm
+Cable {}: its length is marked as known, but none is entered	Cavo {}: la lunghezza è contrassegnata come nota, ma non ne è inserita nessuna
+Cable {}: the known length of {} m is shorter than the {} m of its planned route	Cavo {}: la lunghezza nota di {} m è inferiore ai {} m del suo percorso pianificato
 Cables and wire numbers	Cavi e numeri conduttore
 Calculated with these opened terminals closed: {}	Calcolato con questi morsetti aperti considerati chiusi: {}
 Cam profile switch NC	Interruttore a profilo di camma NC
@@ -3085,6 +3087,7 @@ rerouted (frozen route no longer possible)	reinstradato (percorso congelato non 
 resolved	risolto
 return	ritorno
 routed	instradato
+routed, known length of {} m stays	posato, la lunghezza nota di {} m resta
 section {}	sezione {}
 shield clamp ({} mm away)	fascetta di schermatura (a {} mm)
 silver	argento

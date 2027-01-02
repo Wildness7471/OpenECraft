@@ -302,6 +302,8 @@ Cable {} has several shields: give the id of one	A(z) {} kábelnek több árnyé
 Cable {} is a {} cable on a {} connection	A(z) {} kábel {}-kábel egy {}-kapcsolaton
 Cable {} is used for {} bus connections	A(z) {} kábelt {} buszkapcsolathoz használják
 Cable {} needs a bend radius of {} mm, drag chain {} has {} mm	A(z) {} kábelhez {} mm hajlítási sugár szükséges, a(z) {} energialáncé {} mm
+Cable {}: its length is marked as known, but none is entered	{} kábel: a hossza ismertként van megjelölve, de nincs megadva
+Cable {}: the known length of {} m is shorter than the {} m of its planned route	{} kábel: az ismert {} m hossz rövidebb, mint a tervezett útvonal {} m hossza
 Cables and wire numbers	Kábelek és vezetékszámok
 Calculated with these opened terminals closed: {}	Ezen nyitott sorkapcsok zárt állapotával számolva: {}
 Cam profile switch NC	Vezérlőpályás kapcsoló, nyitóérintkező
@@ -3072,6 +3074,7 @@ rerouted (frozen route no longer possible)	újrafektetve (a rögzített nyomvona
 resolved	megoldva
 return	visszafolyó
 routed	fektetve
+routed, known length of {} m stays	lefektetve, az ismert {} m hossz megmarad
 section {}	{}. szakasz
 shield clamp ({} mm away)	árnyékolásbilincs ({} mm-re)
 silver	ezüst
