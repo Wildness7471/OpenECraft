@@ -1698,6 +1698,11 @@ Betriebsmitteldaten. Seiten, die nicht bearbeitet werden können, behalten ihre 
 (`kept`). Vollständig löschen im Editor (Ctrl+Delete) verwendet dieselbe Operation; eine
 dort gewählte Klemme wird allein gelöscht.
 
+`list_function_texts` listet die Funktionen eines Betriebsmittels (`tag`) auf den Seiten mit ihren
+Funktionstexten; `set_function_texts` gibt allen einen `text` oder einzelnen die `texts` (`[{id, text}]`), in einem
+Schritt. Mit `text` behalten Funktionen auf freigegebenen Seiten ihren und stehen in `released`; in `texts` wird eine
+solche Funktion abgelehnt.
+
 ### Explizite Ausrichtung im Schaltschrank
 
 Hosts, die `explicit_panel_rotations` bekannt geben, erhalten optionale numerische Werte

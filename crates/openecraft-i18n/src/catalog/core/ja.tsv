@@ -3067,6 +3067,7 @@ yellow	黄
 {} is no ID: an ID is a whole number of a client and a counter	{} は ID ではありません: ID はクライアントとカウンターから成る整数です
 {} is no assignment of the form Set.Name=property	{} は Set.Name=プロパティ の形式の割り当てではありません
 {} is no cabinet: only cabinets have mounting planes	{} はエンクロージャーではありません: 取付面があるのはエンクロージャーだけです
+{} is no function of {}	{} は {} の機能ではありません
 {} is no luminaire for the ceiling	{} は天井用の照明器具ではありません
 {} is no structure: enter it as =A1+CAB1	{} は構造ではありません。=A1+CAB1 のように入力してください
 {} is no terminal: only a terminal can be drawn in pieces	{} は端子ではありません: 複数の部分に分けて描画できるのは端子だけです

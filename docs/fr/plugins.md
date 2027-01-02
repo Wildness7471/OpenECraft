@@ -1698,6 +1698,11 @@ d'appareil. Les pages qui ne peuvent pas être modifiées gardent leurs fonction
 Supprimer entièrement dans l'éditeur (Ctrl+Delete) utilise la même opération ; une borne
 sélectionnée y est supprimée seule.
 
+`list_function_texts` liste les fonctions d'un appareil (`tag`) sur les pages avec leurs textes de fonction ;
+`set_function_texts` donne à toutes un même `text`, ou à certaines les `texts` (`[{id, text}]`), en une étape. Avec
+`text`, les fonctions des pages libérées gardent le leur et figurent dans `released` ; dans `texts`, une telle fonction
+est refusée.
+
 ### Orientation explicite dans l'armoire
 
 Les hôtes qui annoncent `explicit_panel_rotations` préservent les valeurs numériques

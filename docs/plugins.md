@@ -1590,6 +1590,10 @@ its functions on all pages, its places in the panel layout and its device data. 
 that cannot be edited keep their functions (`kept`). Delete completely in the editor
 (Ctrl+Delete) uses the same operation; a terminal selected there goes alone.
 
+`list_function_texts` lists the functions of a device (`tag`) on the pages with their function texts;
+`set_function_texts` gives all of them one `text`, or single ones the `texts` (`[{id, text}]`), in one step. With `text`
+the functions on released pages keep theirs and are named in `released`; in `texts` such a function is refused.
+
 ### Explicit cabinet orientation
 
 Hosts advertising `explicit_panel_rotations` preserve optional numeric

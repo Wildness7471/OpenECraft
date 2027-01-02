@@ -1696,6 +1696,10 @@ y sus datos de dispositivo. Las páginas que no se pueden editar conservan sus f
 (`kept`). Eliminar por completo en el editor (Ctrl+Delete) usa la misma operación; un borne
 seleccionado allí se elimina solo.
 
+`list_function_texts` muestra las funciones de un dispositivo (`tag`) en las páginas con sus textos de función;
+`set_function_texts` da a todas un mismo `text`, o a algunas los `texts` (`[{id, text}]`), en un paso. Con `text`, las
+funciones de páginas liberadas conservan el suyo y figuran en `released`; en `texts` se rechaza una función así.
+
 ### Orientación explícita en el armario
 
 Los anfitriones que anuncian `explicit_panel_rotations` conservan los valores numéricos
