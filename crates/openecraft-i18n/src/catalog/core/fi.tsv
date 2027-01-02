@@ -3427,6 +3427,7 @@ The comparison scheme {} has no usable matching key for the kind {}	Vertailukaav
 The component of the page fails	Sivun komponentti epäonnistuu
 The component {} is not pinned	Komponenttia {} ei ole kiinnitetty
 The computer ID does not belong to project {}	Tietokoneen tunnus ei kuulu projektiin {}
+The condition of the report block {} fails: {}	Raporttilohkon {} ehto epäonnistuu: {}
 The conditions of the options {} and {} both hold, but only one option of the group {} can be active	Vaihtoehtojen {} ja {} ehdot täyttyvät molemmat, mutta vain yksi ryhmän {} vaihtoehto voi olla aktiivinen
 The configuration is not a JSON object	Konfiguraatio ei ole JSON-objekti
 The configuration needs a name	Kokoonpano tarvitsee nimen

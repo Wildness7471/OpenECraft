@@ -1098,6 +1098,7 @@ Only schematic, overview and graphics pages keep a grid size	회로도, 개요 �
 Only shows the package, no job is recorded	패키지만 표시하고 작업은 기록하지 않음
 Only shows what would change	변경될 내용만 표시
 Only the area around the items, in the middle	항목 주변 영역만, 가운데에
+Only the blocks of this report, e.g. terminal_diagram	이 보고서의 블록만, 예: terminal_diagram
 Only the devices of this structure and of what lies below it, e.g. =A1, +L1 or =A1+L1	이 구조와 그 아래에 있는 장치만, 예: =A1, +L1 또는 =A1+L1
 Only the devices pasted to be numbered later (-K1?); all others keep their tags	나중에 번호를 매기려고 붙여넣은 장치만 (-K1?); 다른 장치는 모두 태그를 유지합니다
 Only the identifiers of an aspect have a supplementary field, not the codes of a page aspect	추가 필드는 측면의 식별자에만 있고 페이지 측면의 코드에는 없습니다

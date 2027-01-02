@@ -2436,6 +2436,7 @@ The comment does not end	Komentář není ukončen
 The comparison scheme {} has more than one rule for the kind {}	Schéma porovnání {} má více než jedno pravidlo pro druh {}
 The comparison scheme {} has no usable matching key for the kind {}	Schéma porovnání {} nemá použitelný klíč přiřazení pro druh {}
 The computer ID does not belong to project {}	ID počítače nepatří k projektu {}
+The condition of the report block {} fails: {}	Podmínka bloku výkazu {} selhala: {}
 The conditions of the options {} and {} both hold, but only one option of the group {} can be active	Podmínky voleb {} a {} jsou obě splněny, ale aktivní může být jen jedna volba skupiny {}
 The configuration is not a JSON object	Konfigurace není objekt JSON
 The connection point at {} has no name.	Přípojný bod na {} nemá název.

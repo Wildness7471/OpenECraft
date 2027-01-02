@@ -2440,6 +2440,7 @@ The comment does not end	Kommentaren avslutas inte
 The comparison scheme {} has more than one rule for the kind {}	Jämförelseschemat {} har mer än en regel för typen {}
 The comparison scheme {} has no usable matching key for the kind {}	Jämförelseschemat {} har ingen användbar matchningsnyckel för typen {}
 The computer ID does not belong to project {}	Dator-ID:t hör inte till projektet {}
+The condition of the report block {} fails: {}	Villkoret för rapportblocket {} misslyckas: {}
 The conditions of the options {} and {} both hold, but only one option of the group {} can be active	Villkoren för alternativen {} och {} är båda uppfyllda, men bara ett alternativ i gruppen {} kan vara aktivt
 The configuration is not a JSON object	Konfigurationen är inte ett JSON-objekt
 The connection point at {} has no name.	Anslutningspunkten vid {} har inget namn.

@@ -298,6 +298,7 @@ Fluid device groups	Группы устройств гидропневматик
 Fluid netlist	Список цепей гидропневматики
 Fluid power	Гидропневматика
 Format	Формат
+Format of the project that says whether the block applies, e.g. project.name = \"Line 1\"; a block that does not apply has no pages; empty: it applies	Формат проекта, который говорит, действует ли блок, например project.name = \"Line 1\"; у недействующего блока нет страниц; пусто: действует
 Forms and frames	Формы и рамки
 Frame	Рамка
 Frequency	Частота

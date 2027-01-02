@@ -2350,6 +2350,7 @@ The codes set class by class for this project; a project template passes them on
 The comment does not end	コメントが閉じられていません
 The comparison scheme {} has more than one rule for the kind {}	比較スキーム {} には種類 {} の規則が複数あります
 The comparison scheme {} has no usable matching key for the kind {}	比較スキーム {} には種類 {} に使える照合キーがありません
+The condition of the report block {} fails: {}	レポートブロック {} の条件でエラー: {}
 The conditions of the options {} and {} both hold, but only one option of the group {} can be active	オプション {} と {} の条件がどちらも成立していますが、グループ {} で有効にできるオプションは 1 つだけです
 The configuration is not a JSON object	構成が JSON オブジェクトではありません
 The connection point at {} has no name.	{} の接続ポイントに名前がありません。
