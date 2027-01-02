@@ -1228,6 +1228,7 @@ Finished changes of a project opened from the project server are saved to it by 
 First of the list	Første på listen
 First row	Første række
 First rung	Første trin
+First terminal on the top level	Første klemme på den øverste etage
 First value	Første værdi
 Fit all plastic covers	Monter alle plastafdækninger
 Fit in	Tilpas imellem
@@ -1580,6 +1581,8 @@ Its pages replace the pages taken out	Dets sider erstatter de udtagne sider
 Its wires take their values from the potential or the project default again	Dens ledninger overtager igen deres værdier fra potentialet eller projektets standard
 Join collinear wires	Sammenføj kollineære ledninger
 Join identifiers that get the same text	Saml betegnelser, der får samme tekst
+Join the marked rows in groups of {}	Saml de markerede rækker i grupper på {}
+Join the marked rows into one terminal	Saml de markerede rækker til én klemme
 Join the segments here	Forbind segmenterne her
 Joins	Forbinder
 Joins the identifier that exists	Samles med den eksisterende betegnelse
@@ -3200,6 +3203,7 @@ Special text: project and page properties such as {page} or {prop:Name} are fill
 Speed: {} %	Hastighed: {} %
 Spline	Spline
 Split down	Del nedad
+Split into single terminals	Opdel i enkelte klemmer
 Split project	Opdelt projekt
 Split right	Del til højre
 Split the segment here	Del segmentet her

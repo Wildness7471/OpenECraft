@@ -1228,6 +1228,7 @@ Finished changes of a project opened from the project server are saved to it by 
 First of the list	Prima dell'elenco
 First row	Prima riga
 First rung	Primo piolo
+First terminal on the top level	Primo morsetto sul livello superiore
 First value	Primo valore
 Fit all plastic covers	Monta tutte le coperture in plastica
 Fit in	Inserisci tra
@@ -1580,6 +1581,8 @@ Its pages replace the pages taken out	Le sue pagine sostituiscono le pagine estr
 Its wires take their values from the potential or the project default again	I suoi conduttori riprendono i valori dal potenziale o dal valore predefinito del progetto
 Join collinear wires	Unisci conduttori allineati
 Join identifiers that get the same text	Unisci gli identificatori che ricevono lo stesso testo
+Join the marked rows in groups of {}	Unisci le righe selezionate in gruppi di {}
+Join the marked rows into one terminal	Unisci le righe selezionate in un morsetto
 Join the segments here	Unisci i segmenti qui
 Joins	Collega
 Joins the identifier that exists	Si unisce all'identificatore esistente
@@ -3200,6 +3203,7 @@ Special text: project and page properties such as {page} or {prop:Name} are fill
 Speed: {} %	Velocità: {} %
 Spline	Spline
 Split down	Dividi in basso
+Split into single terminals	Separa in morsetti singoli
 Split project	Progetto suddiviso
 Split right	Dividi a destra
 Split the segment here	Dividi il segmento qui

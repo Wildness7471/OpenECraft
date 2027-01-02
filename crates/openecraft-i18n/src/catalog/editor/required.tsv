@@ -1905,6 +1905,7 @@ First of the list	Erste der Liste	Première de la liste	Primera de la lista
 First row	Erste Zeile	Première ligne	Primera fila
 First rung	Erste Sprosse	Premier barreau	Primer peldaño
 First slot	Erster Steckplatz	Premier emplacement	Primera ranura
+First terminal on the top level	Erste Klemme auf der obersten Etage	Première borne à l’étage supérieur	Primer borne en el nivel superior
 First value	Erster Wert	Première valeur	Primer valor
 Fit all plastic covers	Alle Kunststoffabdeckungen anbringen	Poser tous les capots plastiques	Colocar todas las cubiertas de plástico
 Fit in	Dazwischen einpassen	Insérer entre	Encajar entre
@@ -2415,6 +2416,8 @@ Its wires take their values from the potential or the project default again	Ihre
 Join	Beitreten	Rejoindre	Unirse
 Join collinear wires	Fluchtende Verbindungen zusammenfassen	Fusionner les fils alignés	Unir cables alineados
 Join identifiers that get the same text	Kennzeichen mit gleichem neuen Text zusammenführen	Réunir les identificateurs qui reçoivent le même texte	Unir los identificadores que reciben el mismo texto
+Join the marked rows in groups of {}	Markierte Zeilen in Gruppen zu {} verbinden	Réunir les lignes marquées par groupes de {}	Unir las filas marcadas en grupos de {}
+Join the marked rows into one terminal	Markierte Zeilen zu einer Klemme verbinden	Réunir les lignes marquées en une borne	Unir las filas marcadas en un borne
 Join the segments here	Abschnitte hier verbinden	Joindre les tronçons ici	Unir los tramos aquí
 Joins	Verbindet	Relie	Une
 Joins the identifier that exists	Wird mit dem vorhandenen Kennzeichen eins	Rejoint l'identificateur existant	Se une al identificador existente
@@ -4766,6 +4769,7 @@ Special text: project and page properties such as {page} or {prop:Name} are fill
 Speed: {} %	Drehzahl: {} %	Vitesse : {} %	Velocidad: {} %
 Spline	Spline	Spline	Spline
 Split down	Unten teilen	Scinder en bas	Dividir hacia abajo
+Split into single terminals	In einzelne Klemmen trennen	Séparer en bornes simples	Separar en bornes individuales
 Split project	Geteiltes Projekt	Projet fractionné	Proyecto dividido
 Split right	Rechts teilen	Scinder à droite	Dividir a la derecha
 Split the segment here	Abschnitt hier teilen	Diviser le tronçon ici	Dividir el tramo aquí

@@ -1228,6 +1228,7 @@ Finished changes of a project opened from the project server are saved to it by 
 First of the list	Eerste van de lijst
 First row	Eerste rij
 First rung	Eerste rung
+First terminal on the top level	Eerste klem op de bovenste etage
 First value	Eerste waarde
 Fit all plastic covers	Alle kunststof afdekkingen aanbrengen
 Fit in	Ertussen passen
@@ -1580,6 +1581,8 @@ Its pages replace the pages taken out	De pagina's ervan vervangen de afgesplitst
 Its wires take their values from the potential or the project default again	De draden ervan nemen hun waarden weer over van de potentiaal of de projectstandaard
 Join collinear wires	Draden op één lijn samenvoegen
 Join identifiers that get the same text	Aanduidingen die dezelfde tekst krijgen samenvoegen
+Join the marked rows in groups of {}	Gemarkeerde rijen in groepen van {} samenvoegen
+Join the marked rows into one terminal	Gemarkeerde rijen samenvoegen tot één klem
 Join the segments here	Segmenten hier samenvoegen
 Joins	Verbindt
 Joins the identifier that exists	Wordt samengevoegd met de bestaande aanduiding
@@ -3200,6 +3203,7 @@ Special text: project and page properties such as {page} or {prop:Name} are fill
 Speed: {} %	Toerental: {} %
 Spline	Spline
 Split down	Onder splitsen
+Split into single terminals	Splitsen in enkele klemmen
 Split project	Gesplitst project
 Split right	Rechts splitsen
 Split the segment here	Segment hier splitsen

@@ -1275,6 +1275,7 @@ Finished changes of a project opened from the project server are saved to it by 
 First of the list	Listenin ilki
 First row	İlk satır
 First rung	İlk basamak
+First terminal on the top level	İlk klemens en üst katta
 First value	İlk değer
 Fit all plastic covers	Tüm plastik kapakları tak
 Fit in	Arasına sığdır
@@ -1637,6 +1638,8 @@ Its pages replace the pages taken out	Sayfaları dışarı alınan sayfaların y
 Its wires take their values from the potential or the project default again	Telleri değerlerini yeniden potansiyelden veya proje varsayılanından alır
 Join collinear wires	Doğrusal telleri birleştir
 Join identifiers that get the same text	Aynı metni alan tanımlayıcıları birleştir
+Join the marked rows in groups of {}	İşaretli satırları grup başına {} olacak şekilde birleştir
+Join the marked rows into one terminal	İşaretli satırları tek klemenste birleştir
 Join the segments here	Bölümleri burada birleştir
 Joins	Bağlar
 Joins the identifier that exists	Var olan tanımlayıcıyla birleşir
@@ -3295,6 +3298,7 @@ Special text: project and page properties such as {page} or {prop:Name} are fill
 Speed: {} %	Hız: {} %
 Spline	Spline
 Split down	Aşağı böl
+Split into single terminals	Tekli klemenslere ayır
 Split project	Bölünmüş proje
 Split right	Sağa böl
 Split the segment here	Bölümü burada ayır

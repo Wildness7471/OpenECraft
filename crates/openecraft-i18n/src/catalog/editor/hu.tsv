@@ -1229,6 +1229,7 @@ Finished changes of a project opened from the project server are saved to it by 
 First of the list	A lista első eleme
 First row	Első sor
 First rung	Első létrafok
+First terminal on the top level	Az első sorkapocs a legfelső szinten
 First value	Első érték
 Fit all plastic covers	Az összes műanyag burkolat felhelyezése
 Fit in	Beillesztés közé
@@ -1581,6 +1582,8 @@ Its pages replace the pages taken out	Oldalai felváltják a kiemelt oldalakat
 Its wires take their values from the potential or the project default again	Vezetékei értékeiket ismét a potenciáltól vagy a projekt alapértékétől veszik át
 Join collinear wires	Egy vonalba eső vezetékek egyesítése
 Join identifiers that get the same text	Az azonos szöveget kapó azonosítók összevonása
+Join the marked rows in groups of {}	Megjelölt sorok egyesítése {} elemű csoportokban
+Join the marked rows into one terminal	Megjelölt sorok egyesítése egy sorkapoccsá
 Join the segments here	Szakaszok összekapcsolása itt
 Joins	Összeköt
 Joins the identifier that exists	Összeolvad a meglévő azonosítóval
@@ -3203,6 +3206,7 @@ Special text: project and page properties such as {page} or {prop:Name} are fill
 Speed: {} %	Fordulatszám: {} %
 Spline	Spline
 Split down	Felosztás lefelé
+Split into single terminals	Szétválasztás egyszerű sorkapcsokra
 Split project	Felosztott projekt
 Split right	Felosztás jobbra
 Split the segment here	Szakasz felosztása itt

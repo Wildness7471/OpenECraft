@@ -1789,6 +1789,7 @@ First of the list	Luettelon ensimmäinen
 First row	Ensimmäinen rivi
 First rung	Ensimmäinen askelma
 First slot	Ensimmäinen paikka
+First terminal on the top level	Ensimmäinen riviliitin ylimpään kerrokseen
 First value	Ensimmäinen arvo
 Fit all plastic covers	Asenna kaikki muovisuojukset
 Fit in	Sovita väliin
@@ -2275,6 +2276,8 @@ Its wires take their values from the potential or the project default again	Sen 
 Join	Liity
 Join collinear wires	Yhdistä samalla suoralla olevat johdot
 Join identifiers that get the same text	Yhdistä tunnukset, jotka saavat saman tekstin
+Join the marked rows in groups of {}	Yhdistä merkityt rivit {} ryhmiin
+Join the marked rows into one terminal	Yhdistä merkityt rivit yhdeksi riviliittimeksi
 Join the segments here	Yhdistä osuudet tässä
 Joins	Yhdistää
 Joins the identifier that exists	Yhdistyy olemassa olevaan tunnukseen
@@ -4524,6 +4527,7 @@ Special text: project and page properties such as {page} or {prop:Name} are fill
 Speed: {} %	Pyörimisnopeus: {} %
 Spline	Splini
 Split down	Jaa alas
+Split into single terminals	Jaa yksittäisiksi riviliittimiksi
 Split project	Jaettu projekti
 Split right	Jaa oikealle
 Split the segment here	Jaa osuus tässä

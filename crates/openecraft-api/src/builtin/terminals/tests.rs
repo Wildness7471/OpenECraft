@@ -712,6 +712,57 @@ fn moving_and_sorting_terminals_are_typed_steps_that_undo() {
     step(&p, &prj, "sort_strip", json!({ "strip": "-X1", "by": "cable" }), true, &[]);
 }
 
+/// Roadmap F08.6: ten terminals joined in fours give two four-level terminals and two singles.
+#[test]
+fn ten_terminals_joined_in_fours_give_two_blocks_and_two_singles() {
+    let mut s = demo_session();
+    for label in ["4", "5", "6", "7", "8", "9", "10"] {
+        add_terminal(&mut s, label);
+    }
+    let strip = run(&mut s, "get_strip", json!({ "strip": "-X1" })).unwrap();
+    let ids = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"].map(|n| strip["terminals"].as_array().unwrap().iter().find(|t| t["terminal"] == n).unwrap()["id"].as_u64().unwrap());
+    let joined = run(&mut s, "join_terminals", json!({ "strip": "-X1", "ids": ids, "levels": 4 })).unwrap();
+    assert_eq!(joined["joined"], 2);
+    assert_eq!(joined["blocks"], json!([["1", "2", "3", "4"], ["5", "6", "7", "8"], ["9"], ["10"], ["PE"]]));
+    // Blocks join with all their levels: 1 to 4 and 9 are five levels, the first on top.
+    let five = run(&mut s, "join_terminals", json!({ "strip": "-X1", "ids": [ids[1], ids[8]], "falling": true })).unwrap();
+    assert_eq!(five["blocks"], json!([["9", "4", "3", "2", "1"], ["5", "6", "7", "8"], ["10"], ["PE"]]));
+    assert!(five["level_problems"].as_array().unwrap().iter().all(|p| !p.as_str().unwrap().contains("stand next")), "{}", five["level_problems"]);
+    let split = run(&mut s, "split_terminals", json!({ "strip": "-X1", "ids": [ids[5]] })).unwrap();
+    assert_eq!((split["split"].clone(), split["blocks"].clone()), (json!(1), json!([["9", "4", "3", "2", "1"], ["5"], ["6"], ["7"], ["8"], ["10"], ["PE"]])));
+    // One terminal alone, no levels to split, no such terminal.
+    for (command, id) in [("join_terminals", ids[9]), ("split_terminals", ids[9]), ("join_terminals", 999_999)] {
+        assert!(run(&mut s, command, json!({ "strip": "-X1", "ids": [id] })).is_err());
+    }
+}
+
+/// Roadmap F08.5: a main terminal joined onto the block of another terminal begins no area any more.
+#[test]
+fn a_main_terminal_joined_into_a_block_is_an_ordinary_one() {
+    let mut s = demo_session();
+    let ids: Vec<u64> = strips::terminals(s.project().unwrap(), "-X1").iter().map(|t| t.id).collect();
+    run(&mut s, "set_main_terminals", json!({ "strip": "-X1", "ids": [ids[0], ids[1], ids[2]] })).unwrap();
+    let joined = run(&mut s, "join_terminals", json!({ "strip": "-X1", "ids": [ids[0], ids[1]] })).unwrap();
+    assert_eq!(joined["areas"].as_array().unwrap().iter().map(|a| a["terminals"].clone()).collect::<Vec<_>>(), [json!(["1", "2"]), json!(["3", "PE"])]);
+    assert!(joined["level_problems"].as_array().unwrap().iter().all(|p| !p.as_str().unwrap().contains("area")), "{}", joined["level_problems"]);
+}
+
+/// The levels of a block that share a designation cannot stand side by side: they would be one terminal.
+#[test]
+fn levels_of_one_designation_are_not_split_into_one_terminal() {
+    let mut s = with_project(openecraft_core::sample::example("connector_handling").unwrap());
+    let ids = run(&mut s, "get_strip", json!({ "strip": "-X1" })).unwrap()["terminals"].as_array().unwrap().iter().map(|t| t["id"].as_u64().unwrap()).collect::<Vec<_>>();
+    run(&mut s, "number_terminals", json!({ "strip": "-X1", "levels": "block", "letters": "replace" })).unwrap();
+    let before = serde_json::to_value(s.project().unwrap()).unwrap();
+    assert!(run(&mut s, "split_terminals", json!({ "strip": "-X1", "ids": [ids[0]] })).unwrap_err().contains("number them first"));
+    assert_eq!(serde_json::to_value(s.project().unwrap()).unwrap(), before);
+    // The jumpers stay on their terminals.
+    run(&mut s, "number_terminals", json!({ "strip": "-X1", "levels": "each" })).unwrap();
+    let split = run(&mut s, "split_terminals", json!({ "strip": "-X1", "ids": ids })).unwrap();
+    assert_eq!(split["blocks"], json!([["1"], ["2"], ["3"], ["4"], ["5"], ["6"]]));
+    assert_eq!(split["jumper_links"], json!([{ "a": "1", "b": "4", "kind": "plug_in" }, { "a": "3", "b": "6", "kind": "wire" }]));
+}
+
 /// Roadmap F08.5: main terminals and the parts of their areas through the commands, down to the bill of materials.
 #[test]
 fn an_area_has_a_part_of_its_own() {
