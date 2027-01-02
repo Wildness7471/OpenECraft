@@ -204,6 +204,7 @@ has none, and 0.1.8 would drop it on a save, unless its entry says otherwise; ol
 **Reports and schemes**
 
 - The workflow bundles and the comparison and import scheme a project uses (`Project::scheme_bundles`, roadmap 2.53).
+- The description and the structure of the pages of a report block and how they are numbered (`ReportBlock::description`, `own_structure`, `numbering`, F14.3, F14.4).
 - The condition of the project that says whether a report block applies (`ReportBlock::condition`, F14.6).
 - A filter of a report form can be negated or switched off (`RowFilter::negated`, `inactive`, F14.4); 0.1.8 would apply such a filter the plain way round and drop them on a save.
 - The columns of a report form that start a new page when their value changes (`ReportForm::new_page`, F14.4).

@@ -950,6 +950,7 @@ Dissolve	Dissolver
 Distance	Distância
 Distance between rungs (mm)	Distância entre os degraus (mm)
 Distance from devices, rails and busbars	Distância de dispositivos, trilhos e barramentos
+Distance from the last page before the block; 1: the next number	Distância da última página antes do bloco; 1: o número seguinte
 Distance in mm	Distância em mm
 Distance of signals and fluids from power	Distância dos sinais e fluidos em relação à potência
 Distance of the line	Distância da linha
@@ -1317,6 +1318,7 @@ Furniture	Mobília
 Furniture and task areas	Mobília e áreas de tarefa
 Furniture, task areas and observers	Mobília, áreas de tarefa e observadores
 Further devices	Outros dispositivos
+Further pages of a group as subpages (20.1, 20.2)	Outras páginas de um grupo como subpáginas (20.1, 20.2)
 Further placement of the function on page {}	Posicionamento adicional da função na página {}
 Further project settings	Outras configurações do projeto
 Gap	Espaçamento
@@ -2011,6 +2013,7 @@ Next bigger tool	Próxima ferramenta maior
 Next free contact numbers on this device	Próximos números de contato livres neste dispositivo
 Next handle of the layout item being moved or placed	Próximo ponto de fixação do elemento de layout que é movido ou posicionado
 Next item	Próximo item
+Next multiple of	Próximo múltiplo de
 Next open pane	Próximo painel aberto
 Next page tab	Próxima guia de página
 Next pane	Próximo painel
@@ -2161,6 +2164,7 @@ Number of rungs	Número de degraus
 Number pins	Numerar pinos
 Number prefix	Prefixo de número
 Number terminals	Numerar bornes
+Number the pages with every generation	Numerar as páginas a cada geração
 Number the parts	Numerar as peças
 Number wires	Numerar fios
 Number within the section if the target is in the same section	Número na seção se o destino estiver na mesma seção
@@ -2175,6 +2179,7 @@ Off: its holes and cutouts are left out of the drilling pattern and the programs
 Off: over a year of weather the blinds are as set in the hours in which the sun shines on the working plane, and raised in the others. On: they stay as set all year	Desligado: ao longo de um ano de clima, as persianas ficam como definido nas horas em que o sol brilha sobre o plano de trabalho e levantadas nas demais. Ligado: permanecem como definido o ano todo
 Off: the clocks run in the time zone the longitude of the plot lies in. On: what they are ahead of UTC is typed, summer time counted in	Desligado: os relógios seguem o fuso horário em que fica a longitude do terreno. Ligado: o adiantamento deles em relação ao UTC é digitado, com horário de verão incluído
 Offer it again	Oferecer de novo
+Offset for every group	Deslocamento para cada grupo
 Offset from one row to the next: downwards for lists, sideways for rows side by side	Deslocamento de uma linha para a próxima: para baixo em listas, para o lado em linhas lado a lado
 Older version: {}	Versão mais antiga: {}
 Ollama (on this computer)	Ollama (neste computador)
@@ -2344,6 +2349,7 @@ PV array {} of building {}: {} modules	Arranjo FV {} do edifício {}: {} módulo
 PV array {} of building {}: {} modules, {} kWp	Arranjo FV {} do edifício {}: {} módulos, {} kWp
 PV arrays	Sistemas fotovoltaicos
 Pack	Juntar
+Page 12 and an offset of 5 give 20 for 10; 0: any number	A página 12 e um deslocamento de 5 dão 20 para 10; 0: qualquer número
 Page back to main window	Página de volta à janela principal
 Page beside the 3D view	Página ao lado da vista 3D
 Page conditions	Condições de página
@@ -2353,6 +2359,7 @@ Page heading	Título da página
 Page in new window	Página em nova janela
 Page list, devices, parts, panel layout and settings	Lista de páginas, dispositivos, peças, layout do painel e configurações
 Page name / number	Nome / número da página
+Page numbers	Números de página
 Page numbers count	Numeração das páginas
 Page of the target	Página do destino
 Page properties…	Propriedades da página…
@@ -2368,6 +2375,7 @@ Page {} is locked by {}: nothing can be copied onto it.	A página {} está bloqu
 Page {} is now page {}	A página {} agora é a página {}
 Page {} locked	Página {} bloqueada
 Pages and templates using the frame follow	As páginas e os modelos que usam a moldura acompanham
+Pages in the structure of their group	Páginas na estrutura do seu grupo
 Pages of revision {}	Páginas da revisão {}
 Pages of the panel layout and of buildings stay in their project	As páginas do layout do painel e de edifícios permanecem em seu projeto
 Pages of the selected block	Páginas do bloco selecionado
@@ -4005,6 +4013,7 @@ Without a reference point the plant is measured from its origin, north towards t
 Without approvers a new revision is released directly.	Sem aprovadores, uma nova revisão é liberada diretamente.
 Without bus system	Sem sistema de barramento
 Without it, a report with no rows has no page. A block without groups always has one.	Sem ela, um relatório sem linhas não tem página. Um bloco sem grupos sempre tem uma.
+Without it, pages keep the names they have	Sem isso, as páginas mantêm os seus nomes
 Without picture	Sem imagem
 Without power loss data: {}	Sem dados de perda de potência: {}
 Without the page on the same page	Sem a página na mesma página
@@ -4055,6 +4064,7 @@ always	sempre
 always last	sempre a última
 and {} more	e mais {}
 any	qualquer
+automatic, or e.g. {report} {from} – {to}	automático, ou p. ex. {report} {from} – {to}
 both ends	ambas as extremidades
 built-in	integrado
 by hand	manualmente
