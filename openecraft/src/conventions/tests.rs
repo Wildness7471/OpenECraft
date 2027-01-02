@@ -593,6 +593,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("numbering", &["allocation", "frame", "index", "model", "ops", "sections", "structure"]),
     ("arrange", &["adoption", "geom", "model", "ops", "routing", "symlib"]),
     ("search", &["format_lang", "model", "options", "properties", "schema", "structure", "symbols"]),
+    ("device_merge", &["model", "placement_ops", "properties", "symbols"]),
     ("unplaced", &["index", "letter_codes", "model", "ops", "parts", "plc", "plc_hw", "plugs", "symbols"]),
     ("function_texts", &["frame", "functions", "model", "properties", "representation", "structure"]),
     // schema: the short name of a property, which a placeholder may say (F11.1)
