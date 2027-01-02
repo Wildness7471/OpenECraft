@@ -1124,16 +1124,25 @@ pub fn import_symbol_table(prj: &mut Project, text: &str) -> Result<usize, Strin
         texts.push((addr.to_string(), text));
     }
     let mut free = 0;
-    for f in prj.plc_cards.values_mut().flat_map(|c| &mut c.free_addresses) {
-        let Some(parts) = free_address_parts(&f.address) else { continue };
-        let Some((_, name, comment)) = channel_rows.iter().find(|(a, ..)| free_address_parts(a).as_ref() == Some(&parts)) else { continue };
-        let before = f.clone();
-        for (field, value) in [(&mut f.symbolic, name), (&mut f.comment, comment)] {
-            if !value.trim().is_empty() {
-                *field = value.trim().to_string();
+    // An exported comment begins with its card: it is dropped, and tells two PLCs with the same address apart.
+    let named = |comment: &str| comment.split_whitespace().next().unwrap_or_default().to_string();
+    let cards: HashSet<String> = prj.plc_cards.keys().cloned().collect();
+    for card in &cards {
+        let Some(c) = prj.plc_cards.get_mut(card) else { continue };
+        for f in &mut c.free_addresses {
+            let Some(parts) = free_address_parts(&f.address) else { continue };
+            let rows: Vec<&(String, String, String)> = channel_rows.iter().filter(|(a, ..)| free_address_parts(a).as_ref() == Some(&parts)).collect();
+            let own = rows.iter().copied().find(|(.., comment)| named(comment) == *card);
+            let Some((_, name, comment)) = own.or_else(|| rows.iter().copied().find(|(.., comment)| !cards.contains(&named(comment)))) else { continue };
+            let comment = if own.is_some() { comment.trim().strip_prefix(card.as_str()).unwrap_or(comment) } else { comment.as_str() };
+            let before = f.clone();
+            for (field, value) in [(&mut f.symbolic, name.as_str()), (&mut f.comment, comment)] {
+                if !value.trim().is_empty() {
+                    *field = value.trim().to_string();
+                }
             }
+            free += usize::from(*f != before);
         }
-        free += usize::from(*f != before);
     }
     Ok(free+channels::import_rows(prj,&channel_rows)+apply_legacy_texts(prj,None,&texts))
 }

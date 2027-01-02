@@ -756,6 +756,12 @@ fn a_free_symbolic_address_is_exported_imported_and_checked() {
     assert_eq!(plc::import_symbol_table(&mut prj, "Name;Data Type;Logical Address;Comment\nRun;Bool;%M10.0;Running\n").unwrap(), 1);
     let f = &prj.plc_cards["-A1"].free_addresses[0];
     assert_eq!((f.symbolic.as_str(), f.comment.as_str()), ("Run", "Running"));
+    // The card an export writes before the comment is dropped, and a row of another card is not taken.
+    let rows = "Name;Data Type;Logical Address;Comment\nOther;Bool;%M10.0;-A2 Other PLC\nRun;Bool;%M10.0;-A1 Running\n";
+    prj.plc_cards.entry("-A2".into()).or_default();
+    assert_eq!(plc::import_symbol_table(&mut prj, rows).unwrap(), 0);
+    let f = &prj.plc_cards["-A1"].free_addresses[0];
+    assert_eq!((f.symbolic.as_str(), f.comment.as_str()), ("Run", "Running"));
 
     assert!(plc::duplicate_free_symbols(&prj, &nl).is_empty());
     run(&mut s, "set_plc_free_address", json!({ "card": "-A2", "symbolic": "ready", "address": "M11.0" })).unwrap();
