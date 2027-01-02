@@ -512,6 +512,7 @@ Functional assignment filter (==)	Filtr przyporządkowania funkcjonalnego (==)
 Functions with an adopted tag keep it instead of adopting that of their new neighbour	Funkcje z przejętym oznaczeniem zachowują je zamiast przejmować oznaczenie nowego sąsiada
 Furniture: its id as list_lighting shows it	Mebel: jego id tak, jak pokazuje je list_lighting
 Further device tags of the loop, separated by commas or blanks	Dalsze oznaczenia urządzeń pętli, oddzielone przecinkami lub spacjami
+Further pages for a macro of several pages, in the order they are inserted after page: page names separated by commas (not with ids)	Kolejne strony makra z kilkoma stronami, w kolejności wstawiania po page: nazwy stron oddzielone przecinkami (nie z ids)
 Further parameters of the export as name=value, separated by commas (see list_exports), e.g. harness=-WH1	Dalsze parametry eksportu jako nazwa=wartość, rozdzielone przecinkami (zobacz list_exports), np. harness=-WH1
 Fuse overview	Zestawienie zabezpieczeń
 Gap between devices side by side	Odstęp między urządzeniami obok siebie
@@ -529,6 +530,7 @@ Give a macro or the name of one the project has	Podaj makro lub nazwę makra pro
 Give connections, pages or devices, not several of them	Podaj połączenia, strony albo urządzenia, nie kilka z nich
 Give either a page or a building and a level	Podaj stronę albo budynek i poziom
 Give either before or steps	Podaj before albo steps
+Give either ids or pages: a macro of several pages holds them whole	Podaj ids albo pages: makro z kilkoma stronami zawiera je w całości
 Give either view or definition	Podaj albo view, albo definition
 Give items to add or to release	Podaj elementy do dodania lub zwolnienia
 Give only one of {}	Podaj tylko jedno z {}

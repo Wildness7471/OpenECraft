@@ -511,6 +511,7 @@ Functional assignment filter (==)	Funkcionálishozzárendelés-szűrő (==)
 Functions with an adopted tag keep it instead of adopting that of their new neighbour	Az átvett jelölésű funkciók megtartják azt, és nem veszik át az új szomszédjukét
 Furniture: its id as list_lighting shows it	Bútor: azonosítója, ahogy a list_lighting mutatja
 Further device tags of the loop, separated by commas or blanks	A kör további készülékazonosítói vesszővel vagy szóközzel elválasztva
+Further pages for a macro of several pages, in the order they are inserted after page: page names separated by commas (not with ids)	További oldalak egy több oldalas makróhoz, a page utáni beszúrás sorrendjében: oldalnevek vesszővel elválasztva (ids nélkül)
 Further parameters of the export as name=value, separated by commas (see list_exports), e.g. harness=-WH1	Az export további paraméterei név=érték formában, vesszővel elválasztva (lásd list_exports), pl. harness=-WH1
 Fuse overview	Biztosítékáttekintés
 Gap between devices side by side	Egymás melletti készülékek közötti távolság
@@ -528,6 +529,7 @@ Give a macro or the name of one the project has	Adjon meg egy makrót vagy a pro
 Give connections, pages or devices, not several of them	Összeköttetéseket, oldalakat vagy eszközöket adjon meg, ne többet közülük
 Give either a page or a building and a level	Adjon meg egy oldalt, vagy egy épületet és egy szintet
 Give either before or steps	Vagy a before, vagy a steps értéket adja meg
+Give either ids or pages: a macro of several pages holds them whole	Adja meg az ids vagy a pages értékét: a több oldalas makró teljes oldalakat tartalmaz
 Give either view or definition	Adja meg vagy a view, vagy a definition paramétert
 Give items to add or to release	Adja meg a felveendő vagy elengedendő elemeket
 Give only one of {}	Csak egyet adjon meg ezek közül: {}

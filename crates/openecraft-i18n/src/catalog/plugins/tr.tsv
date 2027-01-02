@@ -536,6 +536,7 @@ Functional assignment filter (==)	Fonksiyonel atama filtresi (==)
 Functions with an adopted tag keep it instead of adopting that of their new neighbour	Alınmış etiketi olan fonksiyonlar, yeni komşularınınkini almak yerine onu korur
 Furniture: its id as list_lighting shows it	Mobilya: list_lighting'in gösterdiği şekliyle kimliği
 Further device tags of the loop, separated by commas or blanks	Döngünün diğer cihaz etiketleri, virgül veya boşlukla ayrılmış
+Further pages for a macro of several pages, in the order they are inserted after page: page names separated by commas (not with ids)	Birden çok sayfalı bir makro için, page sonrasına eklenme sırasıyla diğer sayfalar: virgülle ayrılmış sayfa adları (ids ile birlikte değil)
 Further parameters of the export as name=value, separated by commas (see list_exports), e.g. harness=-WH1	Dışa aktarımın ek parametreleri ad=değer biçiminde, virgülle ayrılmış (bkz. list_exports), ör. harness=-WH1
 Fuse overview	Sigorta özeti
 Gap between devices side by side	Yan yana cihazlar arası mesafe
@@ -554,6 +555,7 @@ Give a tag or untagged, not both	tag veya untagged verin, ikisini birden değil
 Give connections, pages or devices, not several of them	Bağlantıları, sayfaları veya cihazları verin, birkaçını birden değil
 Give either a page or a building and a level	Ya bir sayfa ya da bir bina ve bir seviye verin
 Give either before or steps	before ya da steps verin
+Give either ids or pages: a macro of several pages holds them whole	ids veya pages verin: birden çok sayfalı bir makro sayfaların tamamını içerir
 Give either view or definition	view veya definition parametrelerinden yalnızca birini verin
 Give items to add or to release	Eklenecek veya çıkarılacak öğeleri verin
 Give only one of {}	{} içinden yalnızca birini verin
