@@ -4445,6 +4445,7 @@ added	hinzugefügt	ajouté	añadido
 all cables	alle Kabel	tous les câbles	todos los cables
 all wires	alle Drähte	tous les fils	todos los hilos
 an address in {} of type {}	eine Adresse in {} vom Typ {}	une adresse dans {} de type {}	una dirección en {} de tipo {}
+an end plate or end bracket lies between them	ein Abschlussdeckel oder ein Endhalter liegt dazwischen	un flasque d’extrémité ou une butée d’arrêt se trouve entre elles	hay una tapa final o un soporte final entre ellos
 an operand of the kind {}	ein Operand der Art {}	un opérande du genre {}	un operando de la clase {}
 and {} more task areas	und {} weitere Bereiche der Sehaufgabe	et {} autres zones de travail	y {} áreas de tarea más
 another program wrote the file at the same time	ein anderes Programm hat die Datei gleichzeitig geschrieben	un autre programme a écrit le fichier en même temps	otro programa escribió el archivo al mismo tiempo
@@ -4835,6 +4836,7 @@ not in the panel layout	nicht im Schaltschrankaufbau	pas dans l'implantation	no 
 not in the same line-up or room	nicht in derselben Anreihung oder demselben Raum	pas dans la même juxtaposition ni la même salle	no está en la misma alineación ni en la misma sala
 not reached	nicht erreicht	non atteint	no alcanzado
 not routed: {}	nicht verlegt: {}	non routé : {}	no tendido: {}
+not side by side: {} between them	nicht nebeneinander: {} dazwischen	pas côte à côte : {} entre elles	no están uno junto a otro: {} entre ellos
 number of a column that cannot be read, the usual one taken	nicht lesbare Spaltennummer, die übliche genommen	numéro de colonne illisible, le numéro habituel est retenu	número de columna no legible, tomado el habitual
 number of a connection that its conductor has another one for	Verbindungsnummer, zu der ihre Ader eine andere hat	numéro d'une connexion dont le conducteur en a un autre	número de una conexión cuyo conductor tiene otro
 number of conductors not stated	Anzahl der Leiter nicht angegeben	nombre de conducteurs non indiqué	número de conductores no indicado
@@ -4843,7 +4845,9 @@ object of a drawing that cannot be shown	Zeichnungsobjekt, das nicht dargestellt
 object whose symbol the file does not have	Objekt, dessen Symbol die Datei nicht hat	objet dont le fichier n'a pas le symbole	objeto cuyo símbolo no tiene el archivo
 object without a fluid or electrical connection point	Objekt ohne Fluid- oder Elektroanschluss	objet sans point de connexion fluidique ou électrique	objeto sin punto de conexión fluídico o eléctrico
 objects nested too deep at {}	Zu tief verschachtelte Objekte bei {}	Des objets trop imbriqués à {}	Objetos demasiado anidados en {}
+of different parts	verschiedene Artikel	d’articles différents	de artículos diferentes
 olive	oliv	olive	oliva
+on different levels	auf verschiedenen Etagen	à des étages différents	en niveles diferentes
 on page {}	auf Seite {}	sur la page {}	en la página {}
 on the door	auf der Tür	sur la porte	en la puerta
 on the left	links	à gauche	a la izquierda
@@ -5039,6 +5043,7 @@ terminal without a number, numbered by the importer	Klemme ohne Nummer, vom Impo
 terminal without a strip	Klemme ohne Leiste	borne sans bornier	borne sin regleta
 terminal without a strip: put into the strip -X?	Klemme ohne Leiste: in die Leiste -X? gesetzt	borne sans bornier : placée dans le bornier -X?	borne sin regleta: puesto en la regleta -X?
 terminal without a strip: that of its label taken	Klemme ohne Leiste: die ihrer Beschriftung genommen	borne sans bornier : celui de son étiquette est retenu	borne sin regleta: tomada la de su etiqueta
+terminal {} does not take this kind of jumper	Klemme {} nimmt diese Art Brücke nicht auf	la borne {} n’accepte pas ce type de pont	el borne {} no admite este tipo de puente
 terminals joined by a jumper and by a wire	Klemmen, die durch eine Brücke und eine Leitung verbunden sind	bornes reliées par un pont et par un fil	bornes unidos por un puente y por un hilo
 terminals not stated, by the size (NFPA 70, 110.14(C))	Anschlussklemmen nicht angegeben, nach der Leitergröße (NFPA 70, 110.14(C))	bornes non indiquées, selon la section (NFPA 70, 110.14(C))	bornes no indicados, según el tamaño (NFPA 70, 110.14(C))
 terminals without the name of a strip, named by the importer	Klemmen ohne Leistennamen, vom Import benannt	bornes sans nom de bornier, nommées par l'importation	bornes sin nombre de regleta, nombrados por la importación
