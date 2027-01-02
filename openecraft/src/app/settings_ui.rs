@@ -261,7 +261,7 @@ impl App {
             ui.horizontal(|ui| {
                 let (stored, level) = settings::resolve(&self.session.prj, PLC_SYMBOLIC_FORMAT);
                 // Applied when the editing ends: one undo step.
-                let id = ui.id().with(PLC_SYMBOLIC_FORMAT);
+                let id = egui::Id::new(PLC_SYMBOLIC_FORMAT);
                 let mut text = ui.data(|d| d.get_temp::<String>(id)).unwrap_or_else(|| stored.clone());
                 let label = ui.label(title(PLC_SYMBOLIC_FORMAT));
                 let blocks: Vec<String> = PLC_FORMAT_BLOCKS.iter().map(|b| format!("{{{b}}}")).collect();
