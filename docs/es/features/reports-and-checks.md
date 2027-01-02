@@ -48,6 +48,12 @@ de materiales da sus metros. Los formularios de informe los filtran por
 cualquier columna, p. ej. un aspecto (`report --kind structure_overview`, `cable_totals`,
 `ducts_rails_totals` en la línea de comandos).
 
+**Diagrama de bornes por punto de conexión**: *Diagrama de bornes por punto de conexión* (`terminal_points`) tiene una fila
+por cada par de un punto externo y uno interno de un borne, es decir, dos para un borne de cuatro puntos. Cada fila nombra
+los dos puntos, lo que está conectado allí y el cable con el conductor. Un punto sin designación lleva su número, uno sin
+conexión no tiene destino. Un puente no es un destino: su número está en la primera fila del borne. Un borne dibujado en
+varias partes tiene los puntos de todas sus partes. Una regleta excluida del diagrama de bornes tampoco aparece aquí.
+
 **Lista de artículos y vistas generales de conectores, fabricantes, símbolos, formularios,
 marcos y opciones**: la *Lista de artículos (por aparato)* (`device_parts_list`) tiene una fila por
 cada artículo en el aparato que lo usa, con los componentes de un conjunto debajo: las

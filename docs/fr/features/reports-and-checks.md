@@ -47,6 +47,12 @@ formulaires de rapport les filtrent selon n'importe quelle colonne, p. ex. un as
 (`report --kind structure_overview`, `cable_totals`, `ducts_rails_totals` sur la ligne
 de commande).
 
+**Plan de bornes par point de raccordement** : *Plan de bornes par point de raccordement* (`terminal_points`) a une ligne
+pour chaque paire d'un point externe et d'un point interne d'une borne, donc deux pour une borne à quatre points. Chaque
+ligne nomme les deux points, ce qui y est raccordé et le câble avec le conducteur. Un point sans désignation porte son
+numéro, un point sans raccordement n'a pas de cible. Un pont n'est pas une cible : son numéro figure sur la première ligne de
+la borne. Une borne dessinée en plusieurs parties a les points de toutes ses parties. Un bornier laissé hors du plan de bornes l'est aussi ici.
+
 **Nomenclature et vues d'ensemble des connecteurs, fabricants, symboles, formulaires, cadres
 et options** : la *Nomenclature (par appareil)* (`device_parts_list`) a une ligne pour chaque
 article auprès de l'appareil qui l'utilise, les composants d'un ensemble en dessous : les

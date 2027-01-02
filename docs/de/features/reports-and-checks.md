@@ -48,6 +48,13 @@ diese Angabe hat keine Stückzahl, und die Stückliste nennt seine Meter. Berich
 sie nach jeder Spalte, z. B. einem Aspekt (`report --kind structure_overview`,
 `cable_totals`, `ducts_rails_totals` auf der Befehlszeile).
 
+**Klemmenplan nach Anschlüssen**: *Klemmenplan nach Anschlüssen* (`terminal_points`) hat eine Zeile für jedes Paar aus
+einem externen und einem internen Anschluss einer Klemme, eine Klemme mit vier Anschlüssen also zwei. Jede Zeile nennt beide
+Anschlüsse, was dort angeschlossen ist, und das Kabel mit der Ader. Ein Anschluss ohne Bezeichnung heißt nach seiner Nummer,
+einer ohne Verbindung hat kein Ziel. Eine Brücke ist kein Ziel: Ihre Nummer steht in der ersten Zeile der Klemme. Eine
+verteilt gezeichnete Klemme hat die Anschlüsse aller ihrer Teile. Eine Leiste, die aus dem Klemmenplan herausgelassen ist,
+fehlt auch hier.
+
 **Artikelstückliste, Stecker-, Firmen-, Symbol-, Formular-, Rahmen- und Optionenübersicht**:
 Die *Artikelstückliste (je Betriebsmittel)* (`device_parts_list`) hat eine Zeile für jeden Artikel
 bei dem Betriebsmittel, das ihn verwendet, darunter die Bestandteile einer Baugruppe: die

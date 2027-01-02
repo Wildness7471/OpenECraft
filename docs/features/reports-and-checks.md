@@ -43,6 +43,13 @@ bill of materials gives its metres. Report forms filter them by any
 column, e.g. one aspect (`report --kind structure_overview`, `cable_totals`,
 `ducts_rails_totals` on the command line).
 
+**Terminal diagram by connection point**: *Terminal diagram by connection point* (`terminal_points`) has a row for each
+pair of an external and an internal connection point of a terminal, so a terminal with four connection points has two. Each
+row names both points, what is connected there and its cable with the core. A point without a designation is named by its
+number, one with nothing connected has no target. A jumper is no target: its number stands in the first row of the
+terminal. A terminal drawn in pieces has the points of all its pieces. A strip left out of the terminal diagram is left out
+here too.
+
 **Parts list, plug, company, symbol, form, frame and option overviews**: *Parts list
 (per device)* (`device_parts_list`) has a row for every part at the device that uses it, the
 components of an assembly below it: the lines the bill of materials sums. *Plug overview*
