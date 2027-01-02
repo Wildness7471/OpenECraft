@@ -1131,7 +1131,6 @@ Only the blocks of this report, e.g. terminal_diagram	Só os blocos deste relat�
 Only the devices of this structure and of what lies below it, e.g. =A1, +L1 or =A1+L1	Somente os dispositivos desta estrutura e do que está abaixo dela, p. ex. =A1, +L1 ou =A1+L1
 Only the devices pasted to be numbered later (-K1?); all others keep their tags	Somente os dispositivos colados para numerar depois (-K1?); todos os outros mantêm seus identificadores
 Only the holes and cutouts of these items, separated by commas: device tags or item ids (default: all)	Somente os furos e recortes destes itens, separados por vírgulas: tags de dispositivo ou IDs de item (padrão: todos)
-Only the identifiers of an aspect have a supplementary field, not the codes of a page aspect	Só os identificadores de um aspecto têm um campo complementar, não os códigos de um aspecto de página
 Only the items of this kind, e.g. part, symbol or title_block	Somente os itens deste tipo, p. ex. part, symbol ou title_block
 Only the items whose number starts with these segments, e.g. 1.10	Somente os itens cujo número começa com estes segmentos, ex.: 1.10
 Only the objects of this work area	Somente os objetos desta área de trabalho
@@ -1617,7 +1616,7 @@ Structure of the target page: different (default), always or never	Estrutura da 
 Subprojects, model options and the project data check	Subprojetos, opções de modelo e a verificação dos dados do projeto
 Suggest parts	Sugerir peças
 Suggests parts for the devices that have none	Sugere peças para os dispositivos que não têm nenhuma
-Supplementary field: a second text beside the description; not for a code of a page aspect	Campo complementar: um segundo texto ao lado da descrição; não para um código de um aspecto de página
+Supplementary field: a second text beside the description	Campo complementar: um segundo texto ao lado da descrição
 Supply (voltage, earthing system, short-circuit currents) and installation conditions of the conductors; changes the given values	Alimentação (tensão, esquema de aterramento, correntes de curto-circuito) e condições de instalação dos condutores; altera os valores informados
 Surfaces whose holes and cutouts are made by hand, unless an item says otherwise, separated by commas: mounting_plate, door, side_panel, rear_wall, roof, bottom, partition, swing_frame, barrier; empty: none	Superfícies cujos furos e recortes são feitos à mão, salvo se um item disser outra coisa, separadas por vírgulas: mounting_plate, door, side_panel, rear_wall, roof, bottom, partition, swing_frame, barrier; vazio: nenhuma
 Switch checks off, change message levels, accept messages as checked	Desativar verificações, alterar níveis de mensagem, aceitar mensagens como verificadas

@@ -1115,7 +1115,6 @@ Only the blocks of this report, e.g. terminal_diagram	このレポートのブ�
 Only the devices of this structure and of what lies below it, e.g. =A1, +L1 or =A1+L1	この構造とその下位のデバイスのみ、例: =A1、+L1、=A1+L1
 Only the devices pasted to be numbered later (-K1?); all others keep their tags	後で番号を付けるために貼り付けたデバイスのみ (-K1?)。他はすべてタグを維持します
 Only the holes and cutouts of these items, separated by commas: device tags or item ids (default: all)	これらのアイテムの穴と開口のみ、カンマ区切り：機器タグまたはアイテム ID（既定：すべて）
-Only the identifiers of an aspect have a supplementary field, not the codes of a page aspect	補足フィールドがあるのはアスペクトの識別子だけで、ページアスペクトのコードにはありません
 Only the items of this kind, e.g. part, symbol or title_block	この種類の項目のみ（例: part、symbol、title_block）
 Only the items whose number starts with these segments, e.g. 1.10	番号がこれらのセグメントで始まる項目のみ。例: 1.10
 Only the objects of this work area	この作業領域のオブジェクトのみ
@@ -1597,7 +1596,7 @@ Structure of the target page: different (default), always or never	参照先ペ�
 Subprojects, model options and the project data check	サブプロジェクト、モデルオプション、プロジェクトデータのチェック
 Suggest parts	部品を推奨
 Suggests parts for the devices that have none	部品のないデバイスに部品を推奨します
-Supplementary field: a second text beside the description; not for a code of a page aspect	補足フィールド: 説明とは別の2つ目のテキスト。ページアスペクトのコードには使えません
+Supplementary field: a second text beside the description	補足フィールド: 説明とは別の2つ目のテキスト
 Supply (voltage, earthing system, short-circuit currents) and installation conditions of the conductors; changes the given values	電源供給 (電圧、系統接地方式、短絡電流) と導体の布設条件。指定された値を変更します
 Surfaces whose holes and cutouts are made by hand, unless an item says otherwise, separated by commas: mounting_plate, door, side_panel, rear_wall, roof, bottom, partition, swing_frame, barrier; empty: none	穴と開口を手作業で加工する面（アイテムに別の設定がある場合を除く）、カンマ区切り：mounting_plate, door, side_panel, rear_wall, roof, bottom, partition, swing_frame, barrier；空：なし
 Switch checks off, change message levels, accept messages as checked	チェックのオフ、メッセージレベルの変更、メッセージの確認済み承認

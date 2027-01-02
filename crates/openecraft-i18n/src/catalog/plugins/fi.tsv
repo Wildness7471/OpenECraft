@@ -2049,7 +2049,6 @@ Only the devices of this structure and of what lies below it, e.g. =A1, +L1 or =
 Only the devices pasted to be numbered later (-K1?); all others keep their tags	Vain myöhemmin numeroitaviksi liitetyt laitteet (-K1?); kaikki muut säilyttävät tunnuksensa
 Only the entries of pin_labels and contact_image can be removed	Vain merkinnät pin_labels ja contact_image voidaan poistaa
 Only the holes and cutouts of these items, separated by commas: device tags or item ids (default: all)	Vain näiden kohteiden reiät ja aukot pilkuilla erotettuina: laitetunnukset tai kohteiden tunnisteet (oletus: kaikki)
-Only the identifiers of an aspect have a supplementary field, not the codes of a page aspect	Vain aspektin tunnuksilla on lisäkenttä, ei sivuaspektin koodeilla
 Only the items of this kind, e.g. part, symbol or title_block	Vain tämän lajin kohteet, esim. part, symbol tai title_block
 Only the items of this standard, e.g. general; default: of every standard, with key General's first	Vain tämän standardin kohteet, esim. general; oletus: kaikista standardeista, ja avaimella Generalin kohde ensin
 Only the items whose number starts with these segments, e.g. 1.10	Vain nimikkeet, joiden numero alkaa näillä segmenteillä, esim. 1.10
@@ -2880,7 +2879,7 @@ Subprojects, model options and the project data check	Aliprojektit, mallin vaiht
 Suggest parts	Ehdota osia
 Suggests a change of the check settings or the acceptance of a message, which a person confirms in the check settings: for what a program may not do itself	Ehdottaa tarkistusasetusten muutosta tai viestin hyväksyntää, jonka ihminen vahvistaa tarkistusasetuksissa: sitä varten, mitä ohjelma ei saa tehdä itse
 Suggests parts for the devices that have none	Ehdottaa osia laitteille, joilla ei ole osaa
-Supplementary field: a second text beside the description; not for a code of a page aspect	Lisäkenttä: toinen teksti kuvauksen vieressä; ei sivuaspektin koodille
+Supplementary field: a second text beside the description	Lisäkenttä: toinen teksti kuvauksen vieressä
 Supply (voltage, earthing system, short-circuit currents) and installation conditions of the conductors; changes the given values	Syöttö (jännite, maadoitusjärjestelmä, oikosulkuvirrat) ja johtimien asennusolosuhteet; muuttaa annetut arvot
 Surfaces whose holes and cutouts are made by hand, unless an item says otherwise, separated by commas: mounting_plate, door, side_panel, rear_wall, roof, bottom, partition, swing_frame, barrier; empty: none	Pinnat, joiden reiät ja aukot tehdään käsin, ellei kohde sano muuta, pilkuilla erotettuina: mounting_plate, door, side_panel, rear_wall, roof, bottom, partition, swing_frame, barrier; tyhjä: ei mitään
 Switch checks off, change message levels, accept messages as checked	Poista tarkistuksia käytöstä, muuta ilmoitusten tasoja, hyväksy ilmoituksia tarkistetuiksi
