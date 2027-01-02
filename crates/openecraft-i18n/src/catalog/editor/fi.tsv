@@ -2154,6 +2154,7 @@ In every section counting starts again after the section number (2.3.1).	Jokaise
 In half of the hours	Puolella tunneista
 In no commit yet	Ei vielä missään commitissa
 In one file with placeholders	Yhdessä tiedostossa paikkamerkein
+In parentheses	Suluissa
 In review	Tarkastettavana
 In step	Tahdissa
 In strip order; PE and other non-numeric terminals keep their designation	Rimajärjestyksessä; PE ja muut ei-numeeriset riviliittimet säilyttävät nimityksensä
@@ -3089,6 +3090,7 @@ Only suggest changes of safety checks and rule sets	Vain ehdota muutoksia turval
 Only tags with a question mark (pasted to number later)	Vain kysymysmerkilliset tunnukset (liitetty myöhemmin numeroitaviksi)
 Only the devices of a structure	Vain yhden rakenteen laitteet
 Only the devices wired directly (with cable and core)	Vain suoraan johdotetut laitteet (kaapelilla ja johtimella)
+Only the differing aspects of another page	Vain toisen sivun poikkeavat aspektit
 Only the largest body	Vain suurin kappale
 Only the selected devices ({})	Vain valitut laitteet ({})
 Only the wires that are new or changed since the last list, of all harnesses and enclosures; once saved they are recorded as exported	Vain johdot, jotka ovat uusia tai muuttuneet edellisen luettelon jälkeen, kaikista johtosarjoista ja koteloista; tallennuksen jälkeen ne merkitään viedyiksi
@@ -3503,6 +3505,7 @@ Power loss not covered by the parts (tech data Power loss: 7.5 W)	Häviöteho, j
 Power: {} W	Teho: {} W
 Pre-planning (CSV, Excel)	Esisuunnittelu (CSV, Excel)
 Prefix	Etuliite
+Prefix by the kind of the target page	Etuliite kohdesivun lajin mukaan
 Preparing the macro library	Valmistellaan makrokirjastoa
 Preserve junction target paths	Säilytä haaroituksen kohdepolut
 Press a key…	Paina näppäintä…
@@ -3979,6 +3982,7 @@ Routing rule set for the wire {}	Reitityssääntö asetettu johtimelle {}
 Routing rule {}: step {} is skipped	Reitityssääntö {}: vaihe {} ohitetaan
 Routing the cables and wires again… the routes shown are from before the last change	Kaapeleita ja johtimia reititetään uudelleen… näytetyt reitit ovat ennen viimeistä muutosta
 Row	Rivi
+Row before the column	Rivi ennen saraketta
 Row distance	Riviväli
 Row drawing	Rivipiirros
 Row labels	Rivien merkinnät
@@ -5636,6 +5640,7 @@ Without it, a report with no rows has no page. A block without groups always has
 Without line weights	Ilman viivanpaksuuksia
 Without picture	Ilman kuvaa
 Without power loss data: {}	Ilman häviötehotietoja: {}
+Without the page on the same page	Ilman sivua samalla sivulla
 Without them the values stay in the project but the properties are not defined. The setting is under Settings > Further project settings.	Ilman niitä arvot säilyvät projektissa, mutta ominaisuuksia ei ole määritetty. Asetus löytyy kohdasta Asetukset > Muut projektin asetukset.
 Work area	Työalue
 Work area {}	Työalue {}

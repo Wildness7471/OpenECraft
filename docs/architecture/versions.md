@@ -136,6 +136,7 @@ has none, and 0.1.8 would drop it on a save, unless its entry says otherwise; ol
 
 **Interruption points**
 
+- The further settings of how a cross reference is written and the prefixes by kind of target page (`CrossRefs::format`, F07.4).
 - The representation types that do not refer to each other (`CrossRefs::unreferred`, F07.1).
 - The text of interruption points on fluid lines (`CrossRefs::fluid_interruption_text`, F17.10).
 - The rows and the limit of the references of an interruption point (`CrossRefs::interruption_columns`, `interruption_limit`, F07.3).
