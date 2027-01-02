@@ -358,7 +358,7 @@ pub fn representations(prj: &Project, nl: &Netlist) -> Vec<Point> {
                 channel_index: None,
                 symbolic: s.own(prj, "plc.symbolic").map(|v| v.into_owned()).unwrap_or_default(),
                 // A supply point leads to whatever is on its supply.
-                determined: if tracking && !group.is_supply() { determine(prj, nl, &symbols, pi, si, signal_pin) } else { String::new() },
+                determined: if tracking && !group.is_supply() { determine(prj, nl, &symbols, pi, si, signal_pin, def.digital_input().or_else(|| def.analog_input())) } else { String::new() },
                 direction: (!group.is_supply()).then_some(input),
                 group,
                 subdevice: point_subdevice(prj, s),
@@ -379,13 +379,13 @@ fn tracking(prj: &Project) -> bool {
 
 /// The symbolic address target tracking determines for the point `(pi, si)` with its signal at the connection point
 /// `pin`: the tag of the device it leads to through terminals and plugs (E-10-037), else that of the last terminal
-/// or plug it reaches; empty for a point without sensor / actuator search (E-10-038).
-fn determine(prj: &Project, nl: &Netlist, symbols: &crate::symlib::Symbols, pi: usize, si: usize, pin: usize) -> String {
+/// or plug it reaches; empty for a point without sensor / actuator search (E-10-038). `input`: its direction, None for
+/// one that has none, which takes any device.
+fn determine(prj: &Project, nl: &Netlist, symbols: &crate::symlib::Symbols, pi: usize, si: usize, pin: usize, input: Option<bool>) -> String {
     let s = &prj.pages[pi].symbols[si];
     if s.own(prj, "plc.no_target_search").is_some_and(|v| v.trim() == "true") {
         return String::new();
     }
-    let input = symbols.get(&s.sym).and_then(|d| d.digital_input().or_else(|| d.analog_input()));
     let alike = input.is_none() || crate::settings::get_bool(prj, crate::settings::PLC_TARGETS_ALIKE);
     let (mut devices, mut passed) = (Vec::new(), Vec::new());
     if let Some(&net) = nl.pin_net.get(&(s.id, pin)) {
