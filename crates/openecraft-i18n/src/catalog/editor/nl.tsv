@@ -232,6 +232,7 @@ Alignment	Uitlijning
 All	Alle
 All aspects	Alle aspecten
 All bodies	Alle lichamen
+All cables are numbered already.	Alle kabels zijn al genummerd.
 All connections of the selected devices	Alle verbindingen van de geselecteerde apparaten
 All connections take the values of their connection definition points	Alle verbindingen nemen de waarden van hun verbindingsdefinitiepunten over
 All devices are numbered already.	Alle apparaten zijn al genummerd.
@@ -459,6 +460,8 @@ Cable markers	Kabelmarkeringen
 Cable passage to {}	Kabeldoorvoer naar {}
 Cables and pipes are routed again in the background; until then the 3D view shows their earlier routes.	Kabels en leidingen worden op de achtergrond opnieuw gerouteerd; tot dan toont de 3D-weergave hun eerdere routes.
 Cables and tubes	Kabels en slangen
+Cables between the same devices one after another	Kabels tussen dezelfde apparaten na elkaar
+Cables made by hand before the generated ones	Met de hand gemaakte kabels vóór de gegenereerde
 Cables…	Kabels…
 Calculate in the Lighting tab starts the calculation again	Berekenen op het tabblad Verlichting start de berekening opnieuw
 Calculating the daylight of a year	Daglicht van een jaar berekenen
@@ -1626,10 +1629,12 @@ Keep a wire out of it	Een draad erbuiten houden
 Keep as manual cable	Als handmatige kabel behouden
 Keep as manual cables	Als handmatige kabels behouden
 Keep connections	Verbindingen behouden
+Keep existing cable tags	Bestaande kabelaanduidingen behouden
 Keep its content	Inhoud behouden
 Keep on this page	Op deze pagina bewaren
 Keep sub-pages (3.a, 3.1) with the page before	Subpagina's (3.a, 3.1) bij de vorige pagina houden
 Keep the degree of protection	Beschermingsgraad behouden
+Keep the identifying letters of each cable	De kenletters van elke kabel behouden
 Keep the key in the credential store of the system; otherwise it lasts until the editor closes	Sleutel bewaren in de referentieopslag van het systeem; anders geldt hij tot de editor sluit
 Keep the luminaires on the ceiling	De armaturen op het plafond houden
 Keep the numbers given	Toegekende nummers behouden
@@ -2185,6 +2190,8 @@ Nothing to show.	Niets om weer te geven.
 Nothing to show: the other sections are hidden.	Niets om te tonen: de andere secties zijn verborgen.
 Nothing was taken over	Er is niets overgenomen
 Number by rule…	Nummeren volgens regel…
+Number cables	Kabels nummeren
+Number cables…	Kabels nummeren…
 Number contacts automatically (13/14, 21/22 …)	Contacten automatisch nummeren (13/14, 21/22 …)
 Number cores	Aders nummeren
 Number devices	Apparaten nummeren
@@ -2200,6 +2207,7 @@ Number wires	Draden nummeren
 Number within the section if the target is in the same section	Nummer binnen de sectie als het doel in dezelfde sectie ligt
 Numbering	Nummering
 Numbers removed from {} wires	Nummers van {} draden verwijderd
+Numbers the cables per structure and identifying letters in the order of the drawing.	Nummert de kabels per structuur en kenletters in de volgorde van de tekening.
 Numeric	Numeriek
 Observer	Waarnemer
 Of an identifier only the text of its own level is searched	Van een aanduiding wordt alleen de tekst van het eigen niveau doorzocht

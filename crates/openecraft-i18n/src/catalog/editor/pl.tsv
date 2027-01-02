@@ -232,6 +232,7 @@ Alignment	Wyrównanie
 All	Wszystkie
 All aspects	Wszystkie aspekty
 All bodies	Wszystkie bryły
+All cables are numbered already.	Wszystkie kable są już ponumerowane.
 All connections of the selected devices	Wszystkie połączenia zaznaczonych urządzeń
 All connections take the values of their connection definition points	Wszystkie połączenia przejmują wartości swoich punktów definicji połączenia
 All devices are numbered already.	Wszystkie urządzenia są już ponumerowane.
@@ -459,6 +460,8 @@ Cable markers	Oznaczniki kabli
 Cable passage to {}	Przepust kablowy do {}
 Cables and pipes are routed again in the background; until then the 3D view shows their earlier routes.	Kable i rury są prowadzone ponownie w tle; do tego czasu widok 3D pokazuje ich wcześniejsze trasy.
 Cables and tubes	Kable i węże
+Cables between the same devices one after another	Kable między tymi samymi urządzeniami jeden po drugim
+Cables made by hand before the generated ones	Kable utworzone ręcznie przed wygenerowanymi
 Cables…	Kable…
 Calculate in the Lighting tab starts the calculation again	Oblicz na karcie Oświetlenie uruchamia obliczenia ponownie
 Calculating the daylight of a year	Obliczanie światła dziennego dla roku
@@ -1627,10 +1630,12 @@ Keep a wire out of it	Nie prowadź przez niego przewodu
 Keep as manual cable	Zachowaj jako kabel ręczny
 Keep as manual cables	Zachowaj jako kable ręczne
 Keep connections	Zachowaj połączenia
+Keep existing cable tags	Zachowaj istniejące oznaczenia kabli
 Keep its content	Zachowaj jej zawartość
 Keep on this page	Zachowaj na tej stronie
 Keep sub-pages (3.a, 3.1) with the page before	Zachowaj podstrony (3.a, 3.1) przy poprzedniej stronie
 Keep the degree of protection	Zachowaj stopień ochrony
+Keep the identifying letters of each cable	Zachowaj litery identyfikacyjne każdego kabla
 Keep the key in the credential store of the system; otherwise it lasts until the editor closes	Przechowuj klucz w magazynie poświadczeń systemu; w przeciwnym razie obowiązuje do zamknięcia edytora
 Keep the luminaires on the ceiling	Zachowaj oprawy na suficie
 Keep the numbers given	Zachowaj nadane numery
@@ -2186,6 +2191,8 @@ Nothing to show.	Brak danych do wyświetlenia.
 Nothing to show: the other sections are hidden.	Nie ma nic do pokazania: pozostałe sekcje są ukryte.
 Nothing was taken over	Nic nie przejęto
 Number by rule…	Numeruj według reguły…
+Number cables	Numeruj kable
+Number cables…	Numeruj kable…
 Number contacts automatically (13/14, 21/22 …)	Numeruj styki automatycznie (13/14, 21/22 …)
 Number cores	Numeruj żyły
 Number devices	Numeruj urządzenia
@@ -2201,6 +2208,7 @@ Number wires	Numeruj przewody
 Number within the section if the target is in the same section	Numer w sekcji, jeśli cel jest w tej samej sekcji
 Numbering	Numeracja
 Numbers removed from {} wires	Usunięto numery z przewodów: {}
+Numbers the cables per structure and identifying letters in the order of the drawing.	Numeruje kable według struktury i liter identyfikacyjnych w kolejności rysunku.
 Numeric	Liczbowy
 Observer	Obserwator
 Of an identifier only the text of its own level is searched	W identyfikatorze przeszukiwany jest tylko tekst jego własnego poziomu
