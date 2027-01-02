@@ -175,6 +175,7 @@ has none, and 0.1.8 would drop it on a save, unless its entry says otherwise; ol
 - A filter of a report form can be negated or switched off (`RowFilter::negated`, `inactive`, F14.4); 0.1.8 would apply such a filter the plain way round and drop them on a save.
 - A page can show the report *Cutout legend* (`ReportKind::CutoutLegend`, F26.7); 0.1.8 cannot read it.
 - A page can show the report *Connection tracking* (`ReportKind::ConnectionTracking`, F14.2); 0.1.8 cannot read it.
+- The position numbers of the bill of materials (`Project::bill_numbers`, F13.13).
 
 **Exports**
 
