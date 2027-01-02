@@ -1184,6 +1184,7 @@ Form of separation	Form der inneren Unterteilung	Forme de séparation	Forma de s
 Form {}	Form {}	Forme {}	Forma {}
 Format (placeholders)	Format (Platzhalter)	Format (espaces réservés)	Formato (marcadores)
 Format of the automatic function text	Format des automatischen Funktionstexts	Format du texte de fonction automatique	Formato del texto de función automático
+Format of the symbolic addresses determined	Format der ermittelten symbolischen Adressen	Format des adresses symboliques déterminées	Formato de las direcciones simbólicas determinadas
 Format of {}: {}	Format von {}: {}	Format de {} : {}	Formato de {}: {}
 Foundation earth electrode	Fundamenterder	Prise de terre de fondation	Electrodo de cimentación
 Frame size	Baugröße	Taille de carcasse	Tamaño constructivo
@@ -4704,6 +4705,7 @@ yellow	gelb	jaune	amarillo
 {} is no cabinet: only cabinets have mounting planes	{} ist kein Schaltschrank: Nur Schaltschränke haben Montageebenen	{} n'est pas une armoire : seules les armoires ont des plans de montage	{} no es un armario: solo los armarios tienen planos de montaje
 {} is no cable: only cables have a sheath	{} ist kein Kabel: Nur Kabel haben einen Mantel	{} n'est pas un câble : seuls les câbles ont une gaine	{} no es un cable: solo los cables tienen cubierta
 {} is no color, like #c00000	{} ist keine Farbe wie #c00000	{} n'est pas une couleur comme #c00000	{} no es un color como #c00000
+{} is no format of symbolic addresses: it needs {} and takes each of {} once, with text only before them	{} ist kein Format symbolischer Adressen: Es braucht {} und nimmt jeden von {} einmal, mit Text nur davor	{} n'est pas un format d'adresses symboliques : il lui faut {} et il prend chacun de {} une fois, avec du texte seulement devant	{} no es un formato de direcciones simbólicas: necesita {} y admite cada uno de {} una vez, con texto solo delante
 {} is no input of the symbol	{} ist keine Eingabe des Symbols	{} n'est pas une entrée du symbole	{} no es una entrada del símbolo
 {} is no key of a shipped symbol: lowercase letters, digits and _	{} ist kein Schlüssel eines mitgelieferten Symbols: Kleinbuchstaben, Ziffern und _	{} n'est pas une clé de symbole livré : lettres minuscules, chiffres et _	{} no es una clave de símbolo incluido: letras minúsculas, dígitos y _
 {} is no library item of the sync that can be taken (names are <kind>:<key>, as the dry run lists them)	{} ist kein Bibliothekselement des Abgleichs, das übernommen werden kann (Namen sind <kind>:<key>, wie der Probelauf sie auflistet)	{} n'est pas un élément de bibliothèque de la synchronisation pouvant être repris (les noms sont <kind>:<key>, tels que l'essai à blanc les liste)	{} no es un elemento de biblioteca de la sincronización que se pueda tomar (los nombres son <kind>:<key>, como los lista la prueba)
