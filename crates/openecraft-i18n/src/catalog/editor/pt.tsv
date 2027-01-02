@@ -151,7 +151,6 @@ Accept as checked	Aceitar como verificada
 Accepted messages ({})	Mensagens aceitas ({})
 Accepted messages that are no longer found disappear; the other messages stay as they are	As mensagens aceitas que não são mais encontradas desaparecem; as outras mensagens ficam como estão
 Across flats	Entre faces
-Active	Ativa
 Active: a filter that is not active stays in the form and keeps every row	Ativo: um filtro que não está ativo fica no formulário e mantém todas as linhas
 Actuators on the door	Atuadores na porta
 Add I/O point texts	Adicionar textos de um ponto de E/S
@@ -652,9 +651,7 @@ Colour, cross-section and wire type where the wire has none (Connections › Con
 Colours	Cores
 Column / row strips	Faixas de colunas / linhas
 Column labels	Rótulos de colunas
-Column numbering	Numeração das colunas
 Column {}  Row {}	Coluna {}  Linha {}
-Columns	Colunas
 Columns / rows	Colunas / linhas
 Columns × rows	Colunas × linhas
 Columns, filter, sort order and rows of the report pages	Colunas, filtro, ordem de classificação e linhas das páginas de relatório
@@ -1706,7 +1703,6 @@ Level {} added to building {}; new rooms go onto it	Piso {} adicionado ao edifí
 Level {} of building {}	Pavimento {} do edifício {}
 Levels	Pavimentos
 Levels of a block	Níveis de um bloco
-Library	Biblioteca
 Library files changed by another program were applied ({}): {}	Arquivos de biblioteca alterados por outro programa foram aplicados ({}): {}
 Light grey	Cinza-claro
 Light grid	Grade clara
@@ -2303,7 +2299,6 @@ Opens the project file of another program, such as Elektroplanung (.epr), as a n
 Open…	Abrir…
 Operate	Acionar
 Operations / year	Manobras / ano
-Option	Opção
 Option {}	Opção {}
 Optional	Opcional
 Options	Opções
@@ -2888,7 +2883,6 @@ Row before the column	Linha antes da coluna
 Row distance	Distância entre fileiras
 Row drawing	Desenho de linha
 Row labels	Rótulos de linhas
-Rows	Fileiras
 Rows copied from a spreadsheet: the identifier in the first column, its description in the second	Linhas copiadas de uma planilha: o identificador na primeira coluna, sua descrição na segunda
 Rows of tables behind each other	Fileiras de mesas uma atrás da outra
 Rows of tilted tables on posts in front of what stands in the plant, facing the front; move it to its place	Fileiras de mesas inclinadas sobre estacas à frente do que existe na instalação, voltadas para a frente; mova-o para o seu lugar
@@ -3772,7 +3766,6 @@ Time zone	Fuso horário
 Time: {} s	Tempo: {} s
 Timing diagram	Diagrama de tempo
 Timing diagram (SVG)	Diagrama de tempo (SVG)
-Title	Título
 Title block by page type	Selo por tipo de página
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	Selo das páginas com esta moldura que não escolhem nenhum, p. ex. um mais estreito para A4 retrato
 Title blocks and report schemes (JSON, DXF, DWG, SVG)	Legendas e esquemas de relatório (JSON, DXF, DWG, SVG)
