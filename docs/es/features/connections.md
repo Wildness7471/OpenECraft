@@ -127,6 +127,13 @@ cables y
 diagrama de cables, cables en la lista de materiales por longitud, comprobaciones de
 cables desconocidos y de conductores usados dos veces o que no están en el cable.
 
+Una línea de definición de cable puede dibujar una *pantalla*. Con un nombre en sus propiedades es la pantalla de ese nombre
+del cable (`show_shield --page 1 --id 42 --name S1`): una nueva cubre los conductores que cruza la línea, y otra línea
+con el mismo nombre, también en otra página, muestra la misma pantalla y añade los conductores que cruza. Otro nombre es otra
+pantalla; escrito en la única línea que muestra una pantalla, la renombra. El nombre está antes del comienzo de la línea. Una
+línea acortada no quita ningún conductor a la pantalla. La comprobación de los conductores de cable avisa de un nombre del
+que el cable no tiene pantalla y de un conductor cruzado que la pantalla no cubre; `show_shield` con el mismo nombre
+añade el conductor.
 Los conductores de un cable se introducen como designaciones separadas por espacios (`BN BK GY GNYE`) o en
 notación abreviada: `4x1.5` da los conductores 1 a 4 de 1,5 mm², `4G1.5` tres conductores y el conductor de
 protección GNYE, `2x2x0.5` dos pares, `3x14 AWG` un tamaño en AWG y `4G` solo los conductores. Los hilos

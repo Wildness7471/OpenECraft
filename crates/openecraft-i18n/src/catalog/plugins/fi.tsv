@@ -1718,7 +1718,6 @@ Name of the scheme	Mallin nimi
 Name of the scheme (empty: the selected one)	Mallin nimi (tyhjä: valittu)
 Name of the script	Skriptin nimi
 Name of the segment	Segmentin nimi
-Name of the shield	Suojan nimi
 Name of the symbol	Symbolin nimi
 Name of the table	Taulukon nimi
 Name of the table, e.g. wire_colours; replace(value, \"wire_colours\") reads it	Taulukon nimi, esim. wire_colours; replace(value, \"wire_colours\") lukee sen
@@ -1784,7 +1783,6 @@ No air-termination rod {} on building {}	Ei ukkosenjohdatintankoa {} rakennukses
 No built-in check is named {}: it applies to a check of a plugin of that name (list_checks)	Sisäänrakennettua tarkistusta nimeltä {} ei ole: asetus koskee samannimistä laajennuksen tarkistusta (list_checks)
 No built-in page type {}	Ei sisäänrakennettua sivutyyppiä {}
 No bus system {}	Ei väyläjärjestelmää {}
-No cable definition {}	Kaapelimääritystä {} ei ole
 No cable duct {}	Ei johtokourua {}
 No cable duct, routing path or door crossing {}	Ei johtokourua, reitityspolkua tai oven ylitystä {}
 No cable part of the list has {} cores	Millään luettelon kaapeliosalla ei ole {} johdinta

@@ -119,6 +119,12 @@ places them automatically again. Cable overview and
 cable diagram reports, cables in the BOM by length, checks for unknown cables, cores
 used twice or not in the cable.
 
+A cable definition line can draw a *Shield*. With a name in its properties it is the shield of that name of the cable
+(`show_shield --page 1 --id 42 --name S1`): a new one covers the cores the line crosses, and another line with the
+same name, on another page too, shows the same shield and adds the cores it crosses. Another name is another shield; typed
+at the only line that shows a shield, it renames it. The name stands before the start of the line. A line made shorter
+takes no core off the shield. The check of cable cores reports a name the cable has no shield of and a crossed core the
+shield does not cover; `show_shield` with the same name adds the core.
 The cores of a cable are typed as designations separated by blanks (`BN BK GY GNYE`) or as a
 notation: `4x1.5` gives the cores 1 to 4 of 1.5 mm², `4G1.5` three cores and the protective conductor
 GNYE, `2x2x0.5` two pairs, `3x14 AWG` a size in AWG, and `4G` the cores alone. The wires stay on the

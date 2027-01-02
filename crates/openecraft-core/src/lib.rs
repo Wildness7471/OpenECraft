@@ -58,6 +58,7 @@ pub use openecraft_design::{
     rules,
     section_cut,
     shield_point,
+    shield_symbol,
     shortcircuit,
     shortest,
     sizing,
