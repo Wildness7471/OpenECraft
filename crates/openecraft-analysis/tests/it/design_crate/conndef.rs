@@ -684,3 +684,23 @@ fn a_plan_taken_over_keeps_the_cable_of_the_wire() {
     let w = &prj.pages[0].wires[0];
     assert_eq!((w.cable.as_str(), w.color.as_str()), ("-W1", "RD"));
 }
+
+/// An unplaced connection that is a core of a cable gives the wire it is placed on that core.
+#[test]
+fn a_plan_placed_on_a_wire_brings_its_cable_core() {
+    let mut prj = Project::default();
+    let top = sym(&mut prj, "no", p(40.0, 20.0));
+    let lamp = sym(&mut prj, "lamp", p(40.0, 100.0));
+    let (a, b) = (pins(&prj, top)[1], pins(&prj, lamp)[0]);
+    let line = wire(&mut prj, a, b);
+    let id = prj.new_id();
+    let mut plan = ConnDef { id, from: Some(conndef::PinKey(top, 0)), to: Some(conndef::PinKey(lamp, 1)), core: "2".into(), ..Default::default() };
+    plan.set_cable("-W1");
+    prj.pages[0].conn_defs.push(plan);
+    let open = Netlist::build(&prj, false);
+    let placed = conndef::place(&mut prj, &open, id, 0, line, p(40.0, 60.0)).unwrap();
+    let cd = the_point(&prj, placed);
+    assert_eq!((cd.cable.as_str(), cd.core.as_str()), ("-W1", "2"));
+    assert_eq!(prj.pages[0].wires.iter().find(|w| w.id == line).unwrap().cable, "-W1");
+    assert!(!prj.pages[0].conn_defs.iter().any(|c| c.id == id), "it is drawn now");
+}
