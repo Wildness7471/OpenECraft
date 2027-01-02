@@ -6285,7 +6285,6 @@ x {}, z {}	x {}, z {}	x {}, z {}	x {}, z {}
 {} entries read into the list of monitored parts	{} Einträge in die Liste der überwachten Artikel eingelesen	{} entrées lues dans la liste des articles surveillés	{} entradas leídas en la lista de artículos supervisados
 {} errors	{} Fehler	{} erreurs	{} errores
 {} errors, 1 warning	{} Fehler, 1 Warnung	{} erreurs, 1 avertissement	{} errores, 1 advertencia
-{} errors, {} warnings	{} Fehler, {} Warnungen	{} erreurs, {} avertissements	{} errores, {} advertencias
 {} errors, {} warnings, {} notes in the project data; engineering check: {} errors, {} warnings	{} Fehler, {} Warnungen, {} Hinweise in den Projektdaten; Engineering-Prüfung: {} Fehler, {} Warnungen	{} erreurs, {} avertissements, {} remarques dans les données du projet ; contrôle d'ingénierie : {} erreurs, {} avertissements	{} errores, {} advertencias, {} notas en los datos del proyecto; comprobación de ingeniería: {} errores, {} advertencias
 {} example catalog parts refreshed	{} Beispielkatalog-Artikel aktualisiert	{} articles du catalogue d'exemple actualisés	{} artículos del catálogo de ejemplo actualizados
 {} exported wires were deleted or changed	{} exportierte Leitungen wurden gelöscht oder geändert	{} fils exportés ont été supprimés ou modifiés	{} hilos exportados se eliminaron o modificaron
