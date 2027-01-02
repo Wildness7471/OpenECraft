@@ -231,6 +231,7 @@ All enclosures	Wszystkie obudowy
 All groups	Wszystkie grupy
 All levels	Wszystkie kondygnacje
 All levels of {}	Wszystkie poziomy budynku {}
+All macro boxes	Wszystkie ramki makr
 All objects	Wszystkie obiekty
 All other points of the name	Wszystkich innych punktów o tej nazwie
 All own title blocks as library file	Wszystkie własne tabliczki rysunkowe jako plik biblioteki
@@ -2048,6 +2049,7 @@ Nothing can be written to the project folder: the changes are only in the memory
 Nothing exchanged yet.	Jeszcze niczego nie wymieniono.
 Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on the page to follow its voltage or current.	Nic się jeszcze nie zmieniło. Przełącz urządzenie albo kliknij z klawiszem Alt przewód lub symbol na stronie, aby śledzić jego napięcie lub prąd.
 Nothing has the code {}	Nic nie ma kodu {}
+Nothing in the project fits: {}	Nic w projekcie nie pasuje do: {}
 Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	Nic w projekcie nie odwołuje się do tych elementów, ale są używane ręcznie lub zastępują element wbudowany.
 Nothing is measured here	Tutaj nic nie jest mierzone
 Nothing is ticked or followed until the history of the project can be read whole again: {}	Nic nie jest zaznaczane ani przejmowane automatycznie, dopóki historii projektu nie da się znów odczytać w całości: {}
@@ -3641,6 +3643,7 @@ Unplaced ({})	Nieumieszczone ({})
 Update all	Aktualizuj wszystkie
 Update part links from Vault items	Aktualizuj powiązania artykułów z elementów Vault
 Update report blocks	Aktualizuj bloki raportów
+Update scheme	Schemat aktualizacji
 Update {} changed macros	Aktualizuj zmienione makra ({})
 Updates	Aktualizacje
 Updates are looked for at every start of this installation ({})	Aktualizacje są sprawdzane przy każdym starcie tej instalacji ({})
