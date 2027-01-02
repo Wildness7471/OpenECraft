@@ -99,6 +99,8 @@ impl App {
             Cmd::AlignCoreLabels => self.core_label_definition().is_some(),
             // The text mode selects texts of symbols and wires, not items.
             Cmd::SelectSameType => has_sel && !self.editor.text_mode,
+            // shortcut: asked in every frame, so a big selection is not looked at; without a frame around it the command keeps it as it is.
+            Cmd::SelectSameTypeInFrame => has_sel && !self.editor.text_mode && self.session.prj.pages.get(page).is_some_and(|pg| self.editor.selection.len() > 1000 || ops::frame_around(&self.session.prj, pg, &self.editor.selection).is_some()),
             Cmd::Align => self.editor.selection.len() >= 2,
             Cmd::Distribute => self.editor.selection.len() >= 3,
             // The views of the page editor, while it is the document worked in.
@@ -1009,6 +1011,7 @@ impl App {
                 self.editor.selection = ops::all_ids(pg).into_iter().filter(|id| graphics::item_layer(pg, *id).is_none_or(|l| !graphics::locked(&self.session.prj, l))).collect();
             }
             Cmd::SelectSameType => self.editor.selection = ops::same_type(&self.session.prj, page, &self.editor.selection),
+            Cmd::SelectSameTypeInFrame => self.editor.selection = ops::same_type_in_frame(&self.session.prj, page, &self.editor.selection),
             Cmd::SelectTool => self.set_tool(Tool::Select),
             // ------------------------------------------------------------ insert
             Cmd::PathFunctionText => {
