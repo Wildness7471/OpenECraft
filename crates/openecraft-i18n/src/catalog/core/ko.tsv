@@ -231,8 +231,11 @@ Busbar system	부스바 시스템
 Buzzer	부저
 Buzzer BZ (JIS)	부저 BZ(JIS)
 By cross-section (thickest first)	단면적별(굵은 것부터)
+By designation	명칭순
 By device	장치별
 By external cables	외부 케이블순
+By jumpers	점퍼순
+By number	번호순
 By position (top left first)	위치별(왼쪽 위부터)
 By wire number	전선 번호별
 CH (Switzerland)	CH(스위스)

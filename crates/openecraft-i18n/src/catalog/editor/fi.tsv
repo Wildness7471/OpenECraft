@@ -2564,6 +2564,8 @@ Mark as not wirable; describe the problem in the note	Merkitse ei johdotettavaks
 Mark as open	Merkitse avoimeksi
 Mark as wired	Merkitse johdotetuksi
 Mark the row; with Shift all rows from the one marked last	Merkitse rivi; Vaihto-näppäimen kanssa kaikki rivit viimeksi merkitystä alkaen
+Marked rows to the end	Merkityt rivit loppuun
+Marked rows to the start	Merkityt rivit alkuun
 Marked rows: {}	Merkityt rivit: {}
 Marker material	Merkintämateriaali
 Marking…	Merkinnät…
@@ -4499,7 +4501,6 @@ Some of your changes were not taken by the project server. Your version stays in
 Some wires have no length: place their devices in the panel layout or set the field length.	Joillakin johdoilla ei ole pituutta: sijoita niiden laitteet kaappiasennukseen tai aseta kentän pituus.
 Someone at a place who looks one way: the glare of the luminaires is rated there, and no longer at assumed seats	Joku paikalla, joka katsoo yhteen suuntaan: valaisimien häikäisy arvioidaan siellä, ei enää oletetuilla istumapaikoilla
 Sort	Lajittelu
-Sort by designation	Lajittele nimityksen mukaan
 Sort by number	Järjestä numeron mukaan
 Sort by the new designations	Lajittele uusien nimitysten mukaan
 Sort order	Lajittelujärjestys

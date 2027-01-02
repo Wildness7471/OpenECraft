@@ -469,8 +469,11 @@ Busbars separated from the functional units; terminals separated from the busbar
 Buzzer	Summer	Ronfleur	Zumbador
 Buzzer BZ (JIS)	Summer BZ (JIS)	Ronfleur BZ (JIS)	Zumbador BZ (JIS)
 By cross-section (thickest first)	Nach Querschnitt (dickste zuerst)	Par section (la plus forte d'abord)	Por sección (la mayor primero)
+By designation	Nach Bezeichnung	Par désignation	Por designación
 By device	Nach Betriebsmittel	Par appareil	Por equipo
 By external cables	Nach externen Kabeln	Par câbles externes	Por cables externos
+By jumpers	Nach Brücken	Par ponts	Por puentes
+By number	Nach Nummer	Par numéro	Por número
 By position (top left first)	Nach Position (oben links zuerst)	Par position (en haut à gauche d'abord)	Por posición (arriba a la izquierda primero)
 By wire number	Nach Drahtnummer	Par numéro de fil	Por número de cable
 B{}: {}° down, R {} mm, at {} mm	B{}: {}° nach unten, R {} mm, bei {} mm	B{} : {}° vers le bas, R {} mm, à {} mm	B{}: {}° hacia abajo, R {} mm, a {} mm

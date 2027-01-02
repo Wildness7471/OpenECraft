@@ -1791,6 +1791,8 @@ Mark as not wirable; describe the problem in the note	Markeren als niet bedraadb
 Mark as open	Markeren als open
 Mark as wired	Markeren als bedraad
 Mark the row; with Shift all rows from the one marked last	De rij markeren; met Shift alle rijen vanaf de laatst gemarkeerde
+Marked rows to the end	Gemarkeerde rijen naar het einde
+Marked rows to the start	Gemarkeerde rijen naar het begin
 Marked rows: {}	Gemarkeerde rijen: {}
 Marker material	Markeringsmateriaal
 Marking…	Markering…
@@ -3177,7 +3179,6 @@ Some of your changes were not taken by the project server. Your version stays in
 Some wires have no length: place their devices in the panel layout or set the field length.	Sommige draden hebben geen lengte: plaats hun apparaten in de kastlay-out of stel de veldlengte in.
 Someone at a place who looks one way: the glare of the luminaires is rated there, and no longer at assumed seats	Iemand op een plaats die één kant op kijkt: de verblinding door de armaturen wordt daar beoordeeld, en niet meer op aangenomen zitplaatsen
 Sort	Sortering
-Sort by designation	Sorteren op benaming
 Sort by number	Op nummer sorteren
 Sort by the new designations	Sorteren op de nieuwe benamingen
 Sort order	Sorteervolgorde

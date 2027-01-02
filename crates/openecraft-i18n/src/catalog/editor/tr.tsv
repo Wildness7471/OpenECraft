@@ -1855,6 +1855,8 @@ Mark as not wirable; describe the problem in the note	Kablolanamaz olarak işare
 Mark as open	Açık olarak işaretle
 Mark as wired	Kablolandı olarak işaretle
 Mark the row; with Shift all rows from the one marked last	Satırı işaretle; Shift ile son işaretlenenden itibaren tüm satırları
+Marked rows to the end	İşaretli satırlar sona
+Marked rows to the start	İşaretli satırlar başa
 Marked rows: {}	İşaretli satırlar: {}
 Marker material	İşaret malzemesi
 Marking…	İşaretleme…
@@ -3272,7 +3274,6 @@ Some of your changes were not taken by the project server. Your version stays in
 Some wires have no length: place their devices in the panel layout or set the field length.	Bazı tellerin uzunluğu yok: cihazlarını pano yerleşimine yerleştirin veya alan uzunluğunu ayarlayın.
 Someone at a place who looks one way: the glare of the luminaires is rated there, and no longer at assumed seats	Bir yerde duran ve tek yöne bakan biri: armatürlerin kamaşması artık varsayılan oturma yerlerinde değil, orada değerlendirilir
 Sort	Sıralama
-Sort by designation	Tanıma göre sırala
 Sort by number	Numaraya göre sırala
 Sort by the new designations	Yeni tanımlara göre sırala
 Sort order	Sıralama

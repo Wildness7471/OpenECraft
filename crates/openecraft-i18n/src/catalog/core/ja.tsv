@@ -230,8 +230,11 @@ Busbar system	ブスバーシステム
 Buzzer	ブザー
 Buzzer BZ (JIS)	ブザー BZ (JIS)
 By cross-section (thickest first)	断面積順 (太いものから)
+By designation	名称順
 By device	デバイス順
 By external cables	外部ケーブル順
+By jumpers	ジャンパー順
+By number	番号順
 By position (top left first)	位置順 (左上から)
 By wire number	電線番号順
 CH (Switzerland)	CH (スイス)

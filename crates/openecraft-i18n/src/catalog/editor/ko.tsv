@@ -1742,6 +1742,8 @@ Mark as not wirable; describe the problem in the note	배선 불가로 표시. �
 Mark as open	미완료로 표시
 Mark as wired	배선 완료로 표시
 Mark the row; with Shift all rows from the one marked last	행을 표시합니다. Shift를 누르면 마지막으로 표시한 행부터 모든 행을 표시합니다
+Marked rows to the end	표시한 행을 끝으로
+Marked rows to the start	표시한 행을 처음으로
 Marked rows: {}	표시한 행: {}
 Marker material	마커 재질
 Marking…	마킹…
@@ -3082,7 +3084,6 @@ Some of your changes were not taken by the project server. Your version stays in
 Some wires have no length: place their devices in the panel layout or set the field length.	일부 전선에 길이가 없습니다. 패널 레이아웃에 해당 장치를 배치하거나 필드 길이를 설정하세요.
 Someone at a place who looks one way: the glare of the luminaires is rated there, and no longer at assumed seats	한 곳에서 한 방향을 바라보는 사람: 조명기구의 눈부심은 이제 가정한 좌석이 아니라 여기서 평가됩니다
 Sort	정렬
-Sort by designation	명칭순 정렬
 Sort by number	번호순으로 정렬
 Sort by the new designations	새 명칭순으로 정렬
 Sort order	정렬 순서

@@ -455,8 +455,11 @@ Busbars separated from the functional units; terminals separated from the busbar
 Buzzer	Summeri
 Buzzer BZ (JIS)	Summeri BZ (JIS)
 By cross-section (thickest first)	Poikkipinta-alan mukaan (paksuin ensin)
+By designation	Nimityksen mukaan
 By device	Laitteen mukaan
 By external cables	Ulkoisten kaapelien mukaan
+By jumpers	Siltojen mukaan
+By number	Numeron mukaan
 By position (top left first)	Paikan mukaan (vasen ylä ensin)
 By wire number	Johtonumeron mukaan
 B{}: {}° down, R {} mm, at {} mm	B{}: {}° alas, R {} mm, kohdassa {} mm
