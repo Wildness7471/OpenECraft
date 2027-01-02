@@ -47,6 +47,11 @@ de protección no toma ningún color por defecto. Un proyecto anterior sigue mos
 los potenciales* en el panel Potenciales, que indica antes cuántas conexiones reciben otros valores; el comando `set_wire_defaults` admite
 `through_potentials`, y `dry_run` solo cuenta.
 
+Un potencial y un punto de definición de conexión pueden nombrar una **capa** (*Capa* en el panel Potenciales y en las propiedades del
+punto, `line_layer` de `set_potential` y de los comandos de los puntos de definición): las conexiones se dibujan con el tipo y el grosor de
+línea de la capa, y con su color donde no muestran un color de hilo, en pantalla, al imprimir y en las exportaciones. El punto va antes que el
+potencial. Ocultar la capa, o no imprimirla, no oculta las conexiones.
+
 **Seguimiento** (*Conexiones › Potenciales*) resalta la conexión del hilo seleccionado en todas las páginas y sigue activo al pasar
 páginas; el mismo comando lo desactiva. *Seguir la red* sigue los hilos por los puntos de interrupción hasta los
 siguientes puntos de conexión de dispositivos y bornes, *Seguir la señal* continúa a través de bornes, conectores y

@@ -4823,6 +4823,9 @@ pub struct ConnDef {
     /// Length of the connection set by hand in metres (0: not set).
     #[serde(skip_serializing_if = "is_zero")]
     pub length: f32,
+    /// Layer whose colour, line type and line weight the connection is drawn with.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub layer: String,
     /// Cable and core of the wire it sits on.
     #[serde(skip_serializing_if = "String::is_empty", serialize_with = "device_ref::pair::first", deserialize_with = "device_ref::pair::read_first")]
     pub cable: String,
