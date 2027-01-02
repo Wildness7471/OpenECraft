@@ -1507,7 +1507,6 @@ Number of auxiliary functions	Число вспомогательных функ
 Number of changeover contacts	Число переключающих контактов
 Number of columns of the plot frame	Число столбцов рамки
 Number of cores	Число жил
-Number of devices	Число устройств
 Number of functions	Число функций
 Number of motor poles	Число полюсов двигателя
 Number of pages	Число листов
@@ -2524,6 +2523,7 @@ The netlist has no connectors (references J, P, X, CN, TB): name the components 
 The next free id is already in use	Следующий свободный идентификатор уже занят
 The node {} does not lie between two segments	Узел {} не лежит между двумя сегментами
 The node {} has connectors: its segments end there	У узла {} есть соединители: его сегменты там заканчиваются
+The number of devices must be between 1 and {}	Число устройств должно быть от 1 до {}
 The number of the simulation step is too large: {}	Слишком большое число в шаге симуляции: {}
 The numbering scheme chosen for the revision index is in no standard of the project any more and does not apply: choose another one, or restore its file	Схемы нумерации, выбранной для индекса ревизии, больше нет ни в одном стандарте проекта, и она не действует: выберите другую или восстановите её файл
 The numbering scheme of the kind {} comes from standard {}, further down the list than {}	Схема нумерации вида {} взята из стандарта {}, ниже по списку, чем {}
@@ -3104,6 +3104,7 @@ yellow	жёлтый
 {} has no door or window {}	У {} нет двери или окна {}
 {} has no input or output {}	У {} нет входа или выхода {}
 {} has no input {}	У {} нет входа {}
+{} has no number at its end to count on	{} не имеет в конце номера для продолжения счёта
 {} has no part {}	У {} нет изделия {}
 {} has nothing to manufacture	{}: нечего изготавливать
 {} has three phases: it needs a three-phase protective device	{} имеет три фазы: ему нужно трёхполюсное защитное устройство

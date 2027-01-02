@@ -1511,7 +1511,6 @@ Number of auxiliary functions	Yardımcı işlev sayısı
 Number of changeover contacts	Değiştirici kontak sayısı
 Number of columns of the plot frame	Çizim çerçevesinin sütun sayısı
 Number of cores	Damar sayısı
-Number of devices	Cihaz sayısı
 Number of functions	Fonksiyon sayısı
 Number of motor poles	Motor kutup sayısı
 Number of pages	Sayfa sayısı
@@ -2534,6 +2533,7 @@ The netlist has no connectors (references J, P, X, CN, TB): name the components 
 The next free id is already in use	Sonraki boş kimlik zaten kullanımda
 The node {} does not lie between two segments	Düğüm {} iki bölüm arasında değil
 The node {} has connectors: its segments end there	Düğüm {} konnektörlere sahip: bölümleri orada biter
+The number of devices must be between 1 and {}	Cihaz sayısı 1 ile {} arasında olmalıdır
 The number of the simulation step is too large: {}	Simülasyon adımının sayısı çok büyük: {}
 The numbering scheme chosen for the revision index is in no standard of the project any more and does not apply: choose another one, or restore its file	Revizyon dizini için seçilen numaralandırma şeması artık projenin hiçbir standardında yok ve geçerli değil: başka birini seçin veya dosyasını geri yükleyin
 The numbering scheme of the kind {} comes from standard {}, further down the list than {}	{0} türünün numaralandırma şeması, listede {2} standardından daha aşağıdaki {1} standardından geliyor
@@ -3117,6 +3117,7 @@ yellow	sarı
 {} has no door or window {}	{0} içinde {1} kapısı veya penceresi yok
 {} has no input or output {}	{}: {} girişi veya çıkışı yok
 {} has no input {}	{}: {} girişi yok
+{} has no number at its end to count on	{} sonunda devam ettirilecek bir numara yok
 {} has no part {}	{} cihazında {} parçası yok
 {} has nothing to manufacture	{} için üretilecek bir şey yok
 {} has three phases: it needs a three-phase protective device	{} üç fazlıdır: üç fazlı bir koruma cihazı gerektirir
