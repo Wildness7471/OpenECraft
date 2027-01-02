@@ -133,7 +133,8 @@ Draht steht, und die Variablen eines SPS-Exports ändern sich nicht. Das Fenster
 der Installation. Ihre Berichte nennen die geöffneten Klemmen in einer eigenen Zeile, und die Projektprüfung führt jede auf.
 
 **Typ einer Klemme** (Eigenschaft *Klemmentyp*: Durchgang, Trennklemme, Sicherung, Schaltklemme, Diode, PE, N …): Das Leistenfenster hat ihn in
-der Spalte *Typ*, `get_strip` als `type`. Ist keiner eingegeben, kommt er vom Symbol (PE-, N-, Trenn- und Sicherungsklemmen), sonst aus den technischen Daten
+der Spalte *Typ*, der Klemmenplan in *Klemmentyp*, wenn das Berichtsformular sie nennt, Auswertungsdefinitionen über Klemmen als `type` und
+`get_strip` als `type`. Ist keiner eingegeben, kommt er vom Symbol (PE-, N-, Trenn- und Sicherungsklemmen), sonst aus den technischen Daten
 `Terminal type` des Artikels, sonst ist es eine Durchgangsklemme. Die Prüfung der Leiste nennt auch eine Klemme, deren Anschlüsse innen verbunden
 sind, aber verschiedene Potentialarten haben (Attribut `potential_type` der Anschlüsse).
 

@@ -131,7 +131,8 @@ variables de una exportación de PLC no cambian. La ventana de potenciales, la s
 la instalación. Sus informes nombran los bornes abiertos en una fila propia, y la comprobación del proyecto lista cada uno.
 
 **Tipo de un borne** (propiedad *Tipo de borne*: paso, seccionamiento, fusible, conmutación, diodo, PE, N …): la ventana de regletas lo tiene en la
-columna *Tipo* y `get_strip` como `type`. Si no se ha introducido ninguno, viene del símbolo (bornes PE, N, de seccionamiento y con fusible), si no de los datos técnicos
+columna *Tipo*, el plano de bornes en *Tipo de borne* cuando el formulario de informe la nombra, las definiciones de informe sobre bornes como `type` y
+`get_strip` como `type`. Si no se ha introducido ninguno, viene del símbolo (bornes PE, N, de seccionamiento y con fusible), si no de los datos técnicos
 `Terminal type` del artículo, y si no es un borne de paso. La comprobación de la regleta nombra también un borne cuyos puntos están unidos por dentro
 pero tienen tipos de potencial distintos (atributo `potential_type` de los puntos).
 
