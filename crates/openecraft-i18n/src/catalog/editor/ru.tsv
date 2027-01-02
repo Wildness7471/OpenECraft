@@ -543,6 +543,7 @@ Choose a part…	Выбрать изделие…
 Choose a revision, a checkpoint or a project file to compare the project with.	Выберите ревизию, контрольную точку или файл проекта для сравнения с проектом.
 Choose a room first: floor-standing parts go on its floor.	Сначала выберите помещение: напольные изделия ставятся на его пол.
 Choose a symbol in the Insert center: it gets the tag {}	Выберите символ в Центре вставки: он получит обозначение {}
+Choose an open project or a project file to copy pages from.	Выберите открытый проект или файл проекта, из которого копировать листы.
 Choose another project	Выбрать другой проект
 Choose file…	Выбрать файл…
 Choose image…	Выбрать изображение…
@@ -742,6 +743,8 @@ Copy as a new machine	Копировать как новый станок
 Copy as new	Копировать как новую
 Copy built-in…	Копировать встроенную…
 Copy of	Копия проекта
+Copy pages between projects	Копировать листы между проектами
+Copy pages between projects…	Копировать листы между проектами…
 Copy project	Копировать проект
 Copy project…	Копировать проект…
 Copy selected…	Копировать выбранные…
@@ -1756,6 +1759,7 @@ List only these pages	Показать в списке только эти ли�
 List projects	Список проектов
 Listening on {}	Прослушивание {}
 Lists and turns only the pages of a working section; the page open is always listed	Показывает и листает только листы рабочего раздела; открытый лист всегда в списке
+Lists only the pages of a working section	Показывает только листы рабочего раздела
 Live	Под напряжением
 Load WASM plugin…	Загрузить плагин WASM…
 Load losses	Потери короткого замыкания
@@ -3211,6 +3215,7 @@ Shows the observer in the lighting view	Показывает наблюдате�
 Shows the page and the 3D view side by side in this workspace	Показывает страницу и 3D-вид рядом в этой рабочей области
 Shows the page as a second page in a window of its own, to move to another monitor	Показывает лист как второй лист в отдельном окне, которое можно перенести на другой монитор
 Shows the page in a window of its own with the ribbon, to move to another monitor; edits stay in step with the main window	Показывает лист в отдельном окне с лентой, которое можно перенести на другой монитор; изменения остаются согласованными с главным окном
+Shows the pages of another open project or of a project file beside those of this one; the pages chosen are copied with the structure, names and device tags you give them	Показывает листы другого открытого проекта или файла проекта рядом с листами этого; выбранные листы копируются со структурой, именами и обозначениями устройств, которые вы им зададите
 Shows the pane clicked last (properties, a navigator, a tool, …) in a window of its own, to move to another monitor; dragging its tab out of the window does the same	Показывает последнюю выбранную щелчком панель (свойства, навигатор, инструмент, …) в отдельном окне, которое можно перенести на другой монитор; перетаскивание её вкладки за пределы окна делает то же самое
 Shows the properties saved on the project server; you change them here if you may and nobody has locked the project data	Показывает свойства, сохранённые на сервере проектов; вы изменяете их здесь, если имеете право и никто не заблокировал данные проекта
 Shows the room in the lighting view	Показывает помещение на виде освещения
@@ -3499,6 +3504,7 @@ The connection runs from {} to {} now	Соединение теперь идёт
 The connection was removed at the break point	Соединение в точке разделения удалено
 The connections are drawn with the line type and line weight of the layer, and with its colour where they show no wire colour; hiding the layer does not hide them	Соединения рисуются типом и толщиной линии слоя, а его цветом — там, где не показан цвет провода; скрытие слоя их не скрывает
 The coordinates start from the page origin again	Координаты снова отсчитываются от начала страницы
+The copies are inserted after page {}	Копии вставляются после листа {}
 The copy is created from the state saved on the project server. Changes other users have not saved yet are not part of it. Sessions, locks and access rights are not copied; the original stays as it is.	Копия создаётся из состояния, сохранённого на сервере проектов. Изменения, которые другие пользователи ещё не сохранили, в неё не входят. Сеансы, блокировки и права доступа не копируются; оригинал остаётся как есть.
 The copy of the last session may hold changes the repaired folder lacks: it stays open, and the repaired project opens in a window of its own.	Копия последнего сеанса может содержать изменения, которых нет в исправленной папке: она остаётся открытой, а исправленный проект откроется в отдельном окне.
 The crossed wires get free cores of the cable in order	Пересекаемые провода по порядку получают свободные жилы кабеля

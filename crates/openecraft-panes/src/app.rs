@@ -59,6 +59,7 @@ pub mod help_pane;
 pub mod layout_panes;
 pub mod insert_center_ui;
 pub mod adapt_ui;
+pub mod copy_between_ui;
 pub mod navigator;
 pub mod plc_pane;
 pub mod member_numbers_ui;
