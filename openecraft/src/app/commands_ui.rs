@@ -509,7 +509,7 @@ impl App {
     /// Draws a function once more as the canvas asks (Place in another representation), through the command
     /// `place_function`, so that its refusals and its plugin apply as on the command line.
     pub(super) fn place_function(&mut self, ctx: &egui::Context, req: crate::editor::PlaceFunction) {
-        let Some(page) = self.session.prj.pages.get(req.page).map(openecraft_core::structure::page_full_name) else { return };
+        let Some(page) = self.session.prj.pages.get(req.page).map(|pg| self.session.prj.page_full_name(pg)) else { return };
         if let Some(user) = self.function_held_by(&req) {
             return self.notify_error(ctx, tr_fmt!("Locked by {} on the project server – read only", user));
         }
@@ -530,7 +530,7 @@ impl App {
 
     /// Places an unplaced function with its data as the canvas asks, through the command `place_unplaced_function`.
     pub(super) fn place_stored(&mut self, ctx: &egui::Context, req: crate::editor::PlaceFunction) {
-        let Some(page) = self.session.prj.pages.get(req.page).map(openecraft_core::structure::page_full_name) else { return };
+        let Some(page) = self.session.prj.pages.get(req.page).map(|pg| self.session.prj.page_full_name(pg)) else { return };
         let args = json!({ "id": req.function, "page": page, "x": req.at.x, "y": req.at.y, "rotation": u32::from(req.rot) * 90, "mirror": req.mirror, "exact": true });
         if let Some(id) = self.named_step(ctx, "place_unplaced_function", args).and_then(|v| v["id"].as_u64()) {
             // The next one of a sequence is at the pointer already.
