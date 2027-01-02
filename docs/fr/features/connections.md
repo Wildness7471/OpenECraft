@@ -128,6 +128,12 @@ câbles et schéma de câbles, câbles dans la nomenclature selon leur longueur,
 vérifications des câbles inconnus, des conducteurs utilisés deux fois ou absents du
 câble.
 
+Les conducteurs d'un câble se saisissent comme désignations séparées par des espaces (`BN BK GY GNYE`)
+ou en notation abrégée : `4x1.5` donne les conducteurs 1 à 4 de 1,5 mm², `4G1.5` trois conducteurs et le
+conducteur de protection GNYE, `2x2x0.5` deux paires, `3x14 AWG` une taille en AWG, et `4G` les conducteurs
+seuls. Les fils restent sur les conducteurs à leur place. Entrée ou la sortie du champ prend les
+conducteurs ; une notation qui ne donne pas de câble (`3x120+70`, `0x1.5`) est refusée avec la raison. `add_cable` et `set_cable` prennent la même chose dans `cores`.
+
 *Longueur supplémentaire des câbles de terrain* dans les propriétés d'un appareil s'ajoute à chaque câble de terrain qui se termine à
 cet appareil, une fois par extrémité, p. ex. pour le trajet dans une machine du dernier nœud au moteur. Elle vient en plus de la réserve et de la
 longueur dans l'armoire que les règles du *Câblage de terrain* donnent à chaque câble ; la longueur de coupe est arrondie ensuite.
