@@ -405,6 +405,7 @@ Draws a wire through two or more points	Vezetéket rajzol két vagy több ponton
 Draws the wires in their colour on the schematic pages and in PDF / SVG export, or in black	A vezetékeket a kapcsolásirajz-oldalakon és a PDF- / SVG-exportban a saját színükben vagy feketén rajzolja
 Draws wires between free connection points of symbols that face each other, and to the free arms of T-junctions and corners	Vezetékeket rajzol egymással szemközti szimbólumok szabad csatlakozási pontjai között, valamint a T-elemek és sarkok szabad karjaihoz
 Drilling list of a sheet (CSV)	Egy lemez furatlistája (CSV)
+Drilling pattern for those of the devices whose part has it; empty for the part's own	Furatkép azoknak a készülékeknek, amelyek cikkének van ilyen; üresen a cikk sajátja
 EMC classes of the cables (drive output, analogue, power, signal, shield) and the EMC problems	A kábelek EMC-osztályai (hajtáskimenet, analóg, erősáram, jel, árnyékolás) és az EMC-problémák
 Each end of a dimension needs a place (x and y) or an item	A méretezés mindkét végéhez hely (x és y) vagy elem szükséges
 Earth electrode: its name	Földelő: a neve
@@ -2015,7 +2016,7 @@ designation (default), page (page by page, left to right), cable (by the cables 
 designation (forgets the order made by hand), page (page by page, left to right), cable (by the external cables and their cores), jumper (the terminals of a jumper side by side) or numeric (by the first number)	designation (elveti a kézzel kialakított sorrendet), page (oldalanként, balról jobbra), cable (a külső kábelek és ereik szerint), jumper (egy áthidalás sorkapcsai egymás mellett) vagy numeric (az első szám szerint)
 device (default), position, cross_section or number	device (alapértelmezés), position, cross_section vagy number
 devices, connections, terminals, cables, plugs, plc, pages, parts, inspection or inspection_data	devices, connections, terminals, cables, plugs, plc, pages, parts, inspection vagy inspection_data
-drawn (default): the length given; free: that of the free space it is in; neighbour: that of the nearest rail, duct or busbar that runs the same way, with both ends of one beside it	drawn (alapértelmezett): a megadott hossz; free: annak a szabad helynek a hossza, ahol van; neighbour: a legközelebbi azonos irányú sín, csatorna vagy gyűjtősínrendszer hossza, mellette fekvőnél mindkét végével
+drawn (default): the length given; free: that of the free space it is in; face: that of its face or mounting plate, from edge to edge; neighbour: that of the nearest rail, duct or busbar that runs the same way, with both ends of one beside it	drawn (alapértelmezett): a megadott hossz; free: annak a szabad helynek a hossza, ahol van; face: a felület vagy a szerelőlap hossza éltől élig; neighbour: a legközelebbi azonos irányú sín, csatorna vagy gyűjtősínrendszer hossza, mellette fekvőnél mindkét végével
 error, warning, info, off, or default to take the change back	error, warning, info, off, vagy default a módosítás visszavonásához
 false takes the acceptance back (default true)	false visszavonja az elfogadást (alapértelmezés: true)
 foundation, ring or rod	foundation, ring vagy rod
