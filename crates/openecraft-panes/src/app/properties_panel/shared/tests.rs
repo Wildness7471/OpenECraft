@@ -192,7 +192,7 @@ fn a_narrow_pane_cuts_no_text_off() {
     };
     frame(&ctx, Vec::new(), &mut narrow);
     let (drawn, texts) = frame(&ctx, Vec::new(), &mut narrow);
-    assert!(texts.iter().any(|(t, _)| t == "Place"), "{texts:?}");
+    assert!(texts.iter().any(|(t, _)| t == "Mounting site"), "{texts:?}");
     let top = texts.iter().find(|(t, _)| t == "Properties of 2 devices").expect("the card of the devices").1.top();
     for (text, rect) in texts.iter().filter(|(_, rect)| rect.top() >= top) {
         assert!(rect.right() <= drawn.left() + width + 1.0, "{text} ends at {} of {width}", rect.right());
