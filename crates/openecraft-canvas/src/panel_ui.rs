@@ -42,6 +42,7 @@ mod grips_ui;
 mod follow_ui;
 mod hand_ui;
 mod harness3d;
+mod harness_edit3d;
 pub use harness3d::SegmentRef;
 mod text_mode;
 mod menu_write;
@@ -882,6 +883,8 @@ pub struct PanelUi {
     pub selected_segment: Option<SegmentRef>,
     /// A control point of the selected cable or tube being moved.
     control_drag: Option<routing_ui::ControlDrag>,
+    /// Editing the segment selected: its handles, the one dragged, where it was right-clicked.
+    segment_edit: harness_edit3d::SegmentEdit,
     /// Laying routes by hand: the control point selected, the route to follow.
     hand: hand_ui::Hand,
     /// The cable or tube right-clicked, for the entries of its control points in the
@@ -1157,6 +1160,7 @@ impl Default for PanelUi {
             selected_route: None,
             selected_segment: None,
             control_drag: None,
+            segment_edit: Default::default(),
             hand: Default::default(),
             route_menu: None,
             ferrule_clicked: None,
@@ -1376,7 +1380,7 @@ impl PanelUi {
 
     /// True while a gesture is in progress (no undo step yet).
     pub fn busy(&self) -> bool {
-        self.start.is_some() || self.drag.is_some() || self.drag_3d.is_some() || !self.path_points.is_empty() || !self.wall_points.is_empty() || self.plan_drag.is_some() || self.site_move.is_some() || self.grip_drag.is_some() || self.plane_drag.is_some()
+        self.start.is_some() || self.drag.is_some() || self.drag_3d.is_some() || !self.path_points.is_empty() || !self.wall_points.is_empty() || self.plan_drag.is_some() || self.site_move.is_some() || self.grip_drag.is_some() || self.plane_drag.is_some() || self.segment_edit.drag.is_some()
     }
 
     /// A gesture changes the layout as it goes; a drag in the 3D view writes it when it ends.
@@ -1671,6 +1675,7 @@ impl PanelUi {
         self.selected_wire = None;
         self.selected_route = None;
         self.selected_segment = None;
+        self.segment_edit = Default::default();
         self.control_drag = None;
         self.hand.marker = None;
         self.selected_array = None;
