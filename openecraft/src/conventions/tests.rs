@@ -832,10 +832,10 @@ fn base_modules_respect_their_rules() {
 const FORMATS_RULES: &[(&str, &[&str])] = &[
     ("eplan_symbols", &["charset"]),
     ("export3d", &["analysis", "document", "export3d", "harness_export", "lighting", "model", "panel", "parts", "render", "sample", "solidcraft"]),
-    ("exporters", &["analysis", "charset", "crate::export3d", "crate::page_files", "crate::page_image", "dxf", "exporters", "ext", "frame", "model", "page_select", "params", "ref_drawing", "render", "svg"]),
+    ("exporters", &["analysis", "charset", "collected_files", "crate::export3d", "crate::page_files", "crate::page_image", "dxf", "exporters", "ext", "frame", "model", "page_select", "params", "ref_drawing", "render", "svg"]),
     ("ifc_properties", &["analysis", "params", "tables"]),
     ("importers", &["crate::eplan_symbols", "crate::ifc_properties", "exporters"]),
-    ("page_files", &["forms", "frame", "model", "page_tree", "projects", "properties", "structure", "zip"]),
+    ("page_files", &["collected_files", "forms", "frame", "model", "page_tree", "projects", "properties", "structure", "zip"]),
     ("page_image", &["analysis", "crate::page_files", "model", "plotstyle", "svg"]),
     ("simulation", &["analysis", "model", "simulation"]),
 ];
