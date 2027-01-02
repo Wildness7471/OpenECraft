@@ -162,6 +162,7 @@ Controller	컨트롤러
 Cooling	냉각
 Copper	구리
 Copper bars	동바
+Copy	복사
 Core	심선
 Cores	심선
 Corner	모서리
@@ -695,6 +696,7 @@ Parts	부품
 Parts (CSV, JSON, BMEcat, EPLAN XML, EDZ, AASX, ZIP)	부품(CSV, JSON, BMEcat, EPLAN XML, EDZ, AASX, ZIP)
 Passed	합격
 Password	암호
+Paste	붙여넣기
 Phase sequence	상순
 Phases	상
 Phone	전화

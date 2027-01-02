@@ -168,6 +168,7 @@ Controller	Vezérlő
 Cooling	Hűtés
 Copper	Réz
 Copper bars	Rézsínek
+Copy	Másolás
 Core	Ér
 Cores	Erek
 Corner	Sarok
@@ -706,6 +707,7 @@ Parts	Alkatrészek
 Parts (CSV, JSON, BMEcat, EPLAN XML, EDZ, AASX, ZIP)	Alkatrészek (CSV, JSON, BMEcat, EPLAN XML, EDZ, AASX, ZIP)
 Passed	Megfelelt
 Password	Jelszó
+Paste	Beillesztés
 Phase sequence	Fázissorrend
 Phases	Fázisok
 Phone	Telefon

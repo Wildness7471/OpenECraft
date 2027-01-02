@@ -167,6 +167,7 @@ Controller	Kontrolör
 Cooling	Soğutma
 Copper	Bakır
 Copper bars	Bakır baralar
+Copy	Kopyala
 Core	Damar
 Cores	Damarlar
 Corner	Köşe
@@ -704,6 +705,7 @@ Parts	Parçalar
 Parts (CSV, JSON, BMEcat, EPLAN XML, EDZ, AASX, ZIP)	Parçalar (CSV, JSON, BMEcat, EPLAN XML, EDZ, AASX, ZIP)
 Passed	Geçti
 Password	Parola
+Paste	Yapıştır
 Phase sequence	Faz sırası
 Phases	Fazlar
 Phone	Telefon

@@ -167,6 +167,7 @@ Controller	Контролер
 Cooling	Охолодження
 Copper	Мідь
 Copper bars	Мідні шини
+Copy	Копіювати
 Core	Жила
 Cores	Жили
 Corner	Кут
@@ -703,6 +704,7 @@ Parts	Вироби
 Parts (CSV, JSON, BMEcat, EPLAN XML, EDZ, AASX, ZIP)	Вироби (CSV, JSON, BMEcat, EPLAN XML, EDZ, AASX, ZIP)
 Passed	Пройдено
 Password	Пароль
+Paste	Вставити з буфера
 Phase sequence	Чергування фаз
 Phases	Фази
 Phone	Телефон
