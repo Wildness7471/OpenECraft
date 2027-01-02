@@ -232,6 +232,8 @@ anders als bei einem T-Stück, das nur sagt, wie ein Netz verdrahtet ist. *Durch
 (`function.continuous_points`, z. B. `1:2`, oder `1:2 3:4` bei vier Anschlüssen) nennt die Anschlüsse, zwischen denen ein Leiter ungeschnitten durchläuft,
 wie bei einer Abzweigklemme auf einer Leitung: Das ist eine Verbindung mit einer Nummer und einer Länge, die Listen nennen den Spleiß als einen, durch den
 sie läuft (`feedthroughs`), und der Abzweig endet weiterhin am Spleiß.
+Die Prüfung *Durchgehende Verbindungen von Spleißen* (`continuous_connections`) meldet ein Paar, an dem kein Leiter durchläuft, etwa eines mit
+einem Anschluss, den der Spleiß nicht hat.
 
 Eine von Hand gezeichnete Linie ohne Artikel nummeriert die Adern ihres neuen Kabels. Mit einem *Standardkabel* unter
 *Verbindungen › Leitungskreuzungen…* (`standard_cable --part GEN.CBL-5G2.5`) erhalten die gekreuzten Verbindungen die
