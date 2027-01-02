@@ -229,6 +229,8 @@ pub struct App {
     master_data: Option<(std::path::PathBuf, std::sync::Arc<std::sync::Mutex<openecraft_edz::master_data::MasterData>>)>,
     /// Active work area (name); empty = the whole project.
     work_area: String,
+    /// The working section the page list of the project shown is limited to, evaluated.
+    page_filter: page_filter_ui::PageFilter,
     /// The Structure pane of each project window.
     structure_ui: HashMap<u32, structure_ui::StructureUi>,
     properties_ui: properties_ui::PropertiesUi,
@@ -796,6 +798,7 @@ impl App {
             parts_import: None,
             master_data: master_data.filter(|_| openecraft_ui::io::has_file_system()).map(|d| (std::path::PathBuf::from(&d), std::sync::Arc::new(std::sync::Mutex::new(openecraft_edz::master_data::MasterData::new(d))))),
             work_area: String::new(),
+            page_filter: page_filter_ui::PageFilter::new(shell.page_filter.clone()),
             structure_ui: Default::default(),
             properties_ui: Default::default(),
             projects_ui,
@@ -1443,6 +1446,7 @@ impl App {
 
     /// The rows of the panes that show views of the project, before they are drawn.
     fn update_panes(&mut self, ctx: &egui::Context) {
+        self.page_filter.follow(&self.session, ctx);
         self.devices_pane.update(ctx, &mut self.session, &self.plugins, &self.shell.pane_views, &self.work_area);
         self.connections_pane.update(&mut self.session, &self.plugins, &self.shell.pane_views);
         self.cables_pane.update(&mut self.session, &self.plugins, &self.shell.pane_views);
@@ -1741,6 +1745,7 @@ impl App {
         self.config_ui.configurations = Default::default();
         self.assistant.programs.forget_project(self.current);
         self.working_sections_ui.forget_project(self.current);
+        self.page_filter.forget();
         self.structure_ui.remove(&self.current);
         self.bill_ui.forget_project(self.current);
         self.review_ui.forget_project();
@@ -1783,6 +1788,7 @@ impl App {
         self.config_ui.configurations = Default::default();
         self.assistant.programs.forget_project(self.current);
         self.working_sections_ui.forget_project(self.current);
+        self.page_filter.forget();
         self.adapt_pages.take_if(|(project, _)| *project == self.current);
         self.structure_ui.remove(&self.current);
         self.bill_ui.forget_project(self.current);
