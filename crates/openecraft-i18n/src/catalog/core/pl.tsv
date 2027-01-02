@@ -2392,6 +2392,7 @@ Terminal strip overview	Przegląd listew zaciskowych
 Terminal strip {}	Listwa zaciskowa {}
 Terminal strips and PLC addresses	Listwy zaciskowe i adresy PLC
 Terminal {}	Zacisk {}
+Terminal {} is drawn with {} connection points, its template has {}	Zacisk {} narysowano z {} punktami połączeń, jego szablon funkcji ma ich {}
 Terminal {} of strip {} has the part {} of its area: change the part of the area at its main terminal	Zacisk {} listwy {} ma artykuł {} swojego obszaru: zmień artykuł obszaru przy jego zacisku głównym
 Terminal, square (CH)	Zacisk, kwadratowy (CH)
 Termination (from)	Zakończenie (od)
@@ -2545,6 +2546,8 @@ The page {} belongs in {}	Strona {} należy do {}
 The pages drawn by hand with their devices; no report pages, drilling patterns or model views	Strony rysowane ręcznie wraz z ich urządzeniami; bez stron raportów, wzorów wierceń i widoków modelu
 The pages were changed after the submission; submit the revision again	Strony zostały zmienione po przesłaniu; prześlij rewizję ponownie
 The pairs the current passes through name connection point {}, which the definition does not have	Pary, przez które przepływa prąd, wskazują punkt połączenia {}, którego definicja nie ma
+The part is a PE terminal, the terminal is not	Artykuł to zacisk PE, a zacisk nie
+The part is {} terminals, the area has {}	Artykuł to {} zacisków, a obszar ma ich {}
 The part numbers {} differ only in case	Numery artykułów {} różnią się tylko wielkością liter
 The part {} belongs in {}	Artykuł {} należy do {}
 The parts give the designation {} more than once, or one that is not numbered has it; mark the rows to be numbered	Artykuły podają oznaczenie {} więcej niż raz albo ma je już zacisk, który nie jest numerowany; zaznacz wiersze do ponumerowania
@@ -2628,6 +2631,7 @@ The symbol {} would have other connection points than the one it replaces: missi
 The template has no section	Szablon nie ma żadnej sekcji
 The template is longer than {} characters	Szablon jest dłuższy niż {} znaków
 The template of {} has no section [{}]	Szablon maszyny {} nie ma sekcji [{}]
+The terminal is a PE terminal, the part is not	Zacisk to zacisk PE, a artykuł nie
 The text to find must not be empty	Szukany tekst nie może być pusty
 The time of day is 0 to 24 hours	Godzina doby to 0 do 24 godzin
 The time zone is -12 to 14 hours from UTC	Strefa czasowa to -12 do 14 godzin względem UTC

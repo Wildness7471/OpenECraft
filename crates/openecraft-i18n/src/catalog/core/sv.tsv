@@ -2378,6 +2378,7 @@ Terminal strip overview	Plintradsöversikt
 Terminal strip {}	Plintrad {}
 Terminal strips and PLC addresses	Plintrader och PLC-adresser
 Terminal {}	Plint {}
+Terminal {} is drawn with {} connection points, its template has {}	Plint {} är ritad med {} anslutningspunkter, dess funktionsmall har {}
 Terminal {} of strip {} has the part {} of its area: change the part of the area at its main terminal	Plint {} på plintraden {} har artikeln {} från sitt område: ändra områdets artikel vid dess huvudplint
 Terminal, square (CH)	Plint, kvadratisk (CH)
 Termination (from)	Avslutning (från)
@@ -2529,6 +2530,8 @@ The page {} belongs in {}	Sidan {} hör hemma i {}
 The pages drawn by hand with their devices; no report pages, drilling patterns or model views	De handritade sidorna med sina apparater; inga rapportsidor, borrmönster eller modellvyer
 The pages were changed after the submission; submit the revision again	Sidorna ändrades efter att de skickades; skicka revisionen igen
 The pairs the current passes through name connection point {}, which the definition does not have	Paren som strömmen passerar nämner anslutningspunkten {}, som definitionen inte har
+The part is a PE terminal, the terminal is not	Artikeln är en PE-plint, det är inte plinten
+The part is {} terminals, the area has {}	Artikeln är {} plintar, området har {}
 The part numbers {} differ only in case	Artikelnumren {} skiljer sig bara i versaler och gemener
 The part {} belongs in {}	Artikeln {} hör hemma i {}
 The parts give the designation {} more than once, or one that is not numbered has it; mark the rows to be numbered	Artiklarna ger beteckningen {} mer än en gång, eller så har en som inte numreras den redan; markera raderna som ska numreras
@@ -2612,6 +2615,7 @@ The symbol {} would have other connection points than the one it replaces: missi
 The template has no section	Mallen har inget avsnitt
 The template is longer than {} characters	Mallen är längre än {} tecken
 The template of {} has no section [{}]	Mallen för {} har inget avsnitt [{}]
+The terminal is a PE terminal, the part is not	Plinten är en PE-plint, det är inte artikeln
 The text to find must not be empty	Söktexten får inte vara tom
 The time of day is 0 to 24 hours	Klockslaget är 0 till 24 timmar
 The time zone is -12 to 14 hours from UTC	Tidszonen är -12 till 14 timmar från UTC

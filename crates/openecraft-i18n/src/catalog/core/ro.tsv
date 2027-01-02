@@ -2373,6 +2373,7 @@ Terminal strip overview	Prezentare șiruri de borne
 Terminal strip {}	Șir de borne {}
 Terminal strips and PLC addresses	Șiruri de borne și adrese PLC
 Terminal {}	Bornă {}
+Terminal {} is drawn with {} connection points, its template has {}	Borna {} este desenată cu {} puncte de conexiune, șablonul său de funcție are {}
 Terminal {} of strip {} has the part {} of its area: change the part of the area at its main terminal	Borna {} a șirului {} are articolul {} al zonei sale: schimbați articolul zonei la borna ei principală
 Terminal, square (CH)	Bornă, pătrată (CH)
 Termination (from)	Terminație (de la)
@@ -2524,6 +2525,8 @@ The page {} belongs in {}	Pagina {} trebuie să fie în {}
 The pages drawn by hand with their devices; no report pages, drilling patterns or model views	Paginile desenate manual cu dispozitivele lor; fără pagini de raport, modele de găurire sau vederi de model
 The pages were changed after the submission; submit the revision again	Paginile au fost modificate după trimitere; trimiteți din nou revizia
 The pairs the current passes through name connection point {}, which the definition does not have	Perechile prin care trece curentul numesc punctul de conexiune {}, pe care definiția nu îl are
+The part is a PE terminal, the terminal is not	Articolul este o bornă PE, borna nu
+The part is {} terminals, the area has {}	Articolul reprezintă {} borne, zona are {}
 The part numbers {} differ only in case	Numerele de articol {} diferă doar prin majuscule/minuscule
 The part {} belongs in {}	Articolul {} trebuie să fie în {}
 The parts give the designation {} more than once, or one that is not numbered has it; mark the rows to be numbered	Articolele dau denumirea {} de mai multe ori sau o are o bornă care nu se numerotează; marcați rândurile de numerotat
@@ -2607,6 +2610,7 @@ The symbol {} would have other connection points than the one it replaces: missi
 The template has no section	Șablonul nu are nicio secțiune
 The template is longer than {} characters	Șablonul are peste {} caractere
 The template of {} has no section [{}]	Șablonul pentru {} nu are secțiunea [{}]
+The terminal is a PE terminal, the part is not	Borna este o bornă PE, articolul nu
 The text to find must not be empty	Textul de căutat nu trebuie să fie gol
 The time of day is 0 to 24 hours	Ora zilei este între 0 și 24 de ore
 The time zone is -12 to 14 hours from UTC	Fusul orar este de la -12 la 14 ore față de UTC
