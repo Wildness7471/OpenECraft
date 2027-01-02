@@ -114,6 +114,8 @@ has none, and 0.1.8 would drop it on a save, unless its entry says otherwise; ol
 - The structure aspects and the document kind that only describe a page (`Structures::describing`, [#1957](https://github.com/nilres/OpenECraft/issues/1957), F03.1); 0.1.8 shows them in the full names of the pages again.
 - The line types of symbol graphics by name (`Dash`, [#1594](https://github.com/nilres/OpenECraft/issues/1594)); 0.1.8 cannot read them.
 - The layer the connections of a potential or of a connection definition point are drawn as (`PotentialDef::layer`, `ConnDef::layer`, F06.6).
+- The views of a 3D model view page placed by hand and what they take from the page (`ModelView::placed`, `defaults`, [#3171](https://github.com/nilres/OpENECraft/issues/3171)).
+- The inside of the door as a view: of a model view page (`ViewDir::DoorInside`), which 0.1.8 cannot read, and of a mounting layout page (`FaceView::door_inside`), and the background of the device tags (`tag_background`).
 - What new dimensions take (built-in properties 553 to 555, `project.dimension_ends`, `project.dimension_decimals`, `project.dimension_spacing`, F02.11).
 - A dimension of a page can be of a radius, a diameter or an angle (`DimKind`), which 0.1.8 cannot read, with the second leg of an angle (`Dimension::leg`), and have a prefix, a suffix and line ends.
 - A page can have break points (`JunctionKind::Break`, F06.1), a kind of connection symbol; 0.1.8 cannot read it.
