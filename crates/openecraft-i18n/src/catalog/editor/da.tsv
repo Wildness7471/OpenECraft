@@ -265,6 +265,7 @@ An AI agent asks to change the project: see the AI assistant.	En AI-agent beder 
 An AI agent connected over MCP wants to change the project: {}	En AI-agent forbundet via MCP vil ændre projektet: {}
 An archive (.oecz) is a ZIP file with the project, a manifest and the embedded documents and images as files of their own.	Et arkiv (.oecz) er en ZIP-fil med projektet, et manifest og de indlejrede dokumenter og billeder som separate filer.
 An estimate for sizing fans and coolers (linear heat balance), not the temperature-rise verification of IEC 61439-1, 10.10	Et overslag til dimensionering af ventilatorer og køleaggregater (lineær varmebalance), ikke eftervisningen af temperaturstigningen efter IEC 61439-1, 10.10
+An input looks for a sensor, switch or contact, an output for an actuator, lamp or coil. Treated alike, either takes the first device it finds.	En indgang søger en sensor, afbryder eller kontakt, en udgang en aktuator, lampe eller spole. Behandlet ens tager begge den første enhed, de finder.
 An input or output stays as it is set until it is let go, also with a click on its symbol on the page; a variable of the program is written once.	En indgang eller udgang bliver, som den er sat, indtil den frigives, også med et klik på dens symbol på siden; en variabel i programmet skrives én gang.
 An interruption point can have its own in its property Cross reference text	Et afbrydelsespunkt kan have sin egen i egenskaben Krydsreferencetekst
 An item is taken from the first standard that has it, down to General. Drag a standard to reorder the list.	Et element tages fra den første standard, der har det, ned til General. Træk en standard for at ændre listens rækkefølge.
@@ -3122,8 +3123,10 @@ Start of a move: Keep connections the other way round	Start af en flytning: Beva
 Start of the arc	Buens start
 Start point	Startpunkt
 Starts the simulation of the project at rest, again ends it; while it runs the pages cannot be edited	Starter simuleringen af projektet i hvile, en gang til afslutter den; mens den kører, kan siderne ikke redigeres
+Stations	Stationer
 Stations and racks	Stationer og racks
 Stations for CPUs and bus couplers, bus systems, slots, start addresses, point addresses, IP addresses and a line topology	Stationer for CPU'er og buskoblere, bussystemer, slots, startadresser, punktadresser, IP-adresser og en linjetopologi
+Stations that exist keep their address scheme.	Eksisterende stationer beholder deres adresseskema.
 Stations, modules, addresses, subnets and tag comments from a PLC tool	Stationer, moduler, adresser, undernet og variabelkommentarer fra et PLC-værktøj
 Stations, racks, modules, bus systems, AutomationML exchange with PLC tools	Stationer, racks, moduler, bussystemer, AutomationML-udveksling med PLC-værktøjer
 Still reported	Rapporteres stadig
@@ -3194,6 +3197,7 @@ Symbol editor	Symboleditor
 Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)	Symbolbibliotek (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)
 Symbol table import failed: {}	Importen af symboltabellen mislykkedes: {}
 Symbol to replace	Symbol, der erstattes
+Symbolic addresses	Symbolske adresser
 Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports).	Symboler og ledninger på denne side tegnes, men evalueres ikke (ingen enheder, forbindelser eller rapporter).
 Symbols in the JSON export	Symboler i JSON-eksporten
 Symbols placed next get this device tag (contacts are numbered on)	Symboler, der placeres som de næste, får denne enhedsmærkning (kontakter nummereres videre)

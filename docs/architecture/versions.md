@@ -155,6 +155,7 @@ has none, and 0.1.8 would drop it on a save, unless its entry says otherwise; ol
 
 - The active point of a safety channel pair (built-in property 545, `plc.active_channel`, F10.2 PR 2).
 - A point without sensor / actuator search and the settings of target tracking of symbolic addresses (built-in properties 546 to 548, `plc.no_target_search`, `project.plc_symbolic_automatic`, `project.plc_symbolic_fallback`, F10.6 PR 1).
+- What target tracking takes as a target and the address scheme of new PLC stations (built-in properties 563 and 564, `project.plc_targets_alike`, `project.plc_scheme`, F10.9 PR 2).
 
 **Macros, options and generated pages**
 

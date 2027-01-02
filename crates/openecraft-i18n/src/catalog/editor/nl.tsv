@@ -265,6 +265,7 @@ An AI agent asks to change the project: see the AI assistant.	Een AI-agent vraag
 An AI agent connected over MCP wants to change the project: {}	Een via MCP verbonden AI-agent wil het project wijzigen: {}
 An archive (.oecz) is a ZIP file with the project, a manifest and the embedded documents and images as files of their own.	Een archief (.oecz) is een ZIP-bestand met het project, een manifest en de ingesloten documenten en afbeeldingen als afzonderlijke bestanden.
 An estimate for sizing fans and coolers (linear heat balance), not the temperature-rise verification of IEC 61439-1, 10.10	Een schatting voor het dimensioneren van ventilatoren en koelaggregaten (lineaire warmtebalans), niet de verificatie van de temperatuurstijging volgens IEC 61439-1, 10.10
+An input looks for a sensor, switch or contact, an output for an actuator, lamp or coil. Treated alike, either takes the first device it finds.	Een ingang zoekt een sensor, schakelaar of contact, een uitgang een actuator, lamp of spoel. Gelijk behandeld nemen beide het eerste gevonden apparaat.
 An input or output stays as it is set until it is let go, also with a click on its symbol on the page; a variable of the program is written once.	Een ingang of uitgang blijft zoals hij is ingesteld totdat hij wordt vrijgegeven, ook met een klik op zijn symbool op de pagina; een variabele van het programma wordt één keer geschreven.
 An interruption point can have its own in its property Cross reference text	Een onderbrekingspunt kan een eigen tekst hebben in zijn eigenschap Kruisverwijzingstekst
 An item is taken from the first standard that has it, down to General. Drag a standard to reorder the list.	Een item komt uit de eerste norm die het heeft, tot aan General. Sleep een norm om de lijst te herschikken.
@@ -3122,8 +3123,10 @@ Start of a move: Keep connections the other way round	Begin van een verplaatsing
 Start of the arc	Begin van de boog
 Start point	Beginpunt
 Starts the simulation of the project at rest, again ends it; while it runs the pages cannot be edited	Start de simulatie van het project in rust, nogmaals beëindigt deze; zolang de simulatie loopt, kunnen de pagina's niet worden bewerkt
+Stations	Stations
 Stations and racks	Stations en racks
 Stations for CPUs and bus couplers, bus systems, slots, start addresses, point addresses, IP addresses and a line topology	Stations voor CPU's en buskoppelaars, bussystemen, slots, startadressen, adressen van de punten, IP-adressen en een lijntopologie
+Stations that exist keep their address scheme.	Bestaande stations behouden hun adresschema.
 Stations, modules, addresses, subnets and tag comments from a PLC tool	Stations, modules, adressen, subnetten en variabelecommentaren uit een PLC-tool
 Stations, racks, modules, bus systems, AutomationML exchange with PLC tools	Stations, racks, modules, bussystemen, AutomationML-uitwisseling met PLC-tools
 Still reported	Wordt nog gemeld
@@ -3194,6 +3197,7 @@ Symbol editor	Symbooleditor
 Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)	Symboolbibliotheek (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)
 Symbol table import failed: {}	Symbooltabel importeren mislukt: {}
 Symbol to replace	Te vervangen symbool
+Symbolic addresses	Symbolische adressen
 Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports).	Symbolen en draden op deze pagina worden getekend maar niet geëvalueerd (geen apparaten, verbindingen of rapporten).
 Symbols in the JSON export	Symbolen in de JSON-export
 Symbols placed next get this device tag (contacts are numbered on)	Symbolen die hierna worden geplaatst, krijgen deze apparaataanduiding (contacten worden doorgenummerd)

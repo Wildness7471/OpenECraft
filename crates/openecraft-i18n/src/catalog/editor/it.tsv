@@ -265,6 +265,7 @@ An AI agent asks to change the project: see the AI assistant.	Un agente IA chied
 An AI agent connected over MCP wants to change the project: {}	Un agente IA connesso tramite MCP vuole modificare il progetto: {}
 An archive (.oecz) is a ZIP file with the project, a manifest and the embedded documents and images as files of their own.	Un archivio (.oecz) è un file ZIP con il progetto, un manifest e i documenti e le immagini incorporati come file separati.
 An estimate for sizing fans and coolers (linear heat balance), not the temperature-rise verification of IEC 61439-1, 10.10	Una stima per dimensionare ventilatori e condizionatori (bilancio termico lineare), non la verifica della sovratemperatura secondo IEC 61439-1, 10.10
+An input looks for a sensor, switch or contact, an output for an actuator, lamp or coil. Treated alike, either takes the first device it finds.	Un ingresso cerca un sensore, un interruttore o un contatto, un'uscita un attuatore, una lampada o una bobina. Trattati allo stesso modo, entrambi prendono il primo dispositivo trovato.
 An input or output stays as it is set until it is let go, also with a click on its symbol on the page; a variable of the program is written once.	Un ingresso o un'uscita resta come è stato impostato finché non viene rilasciato, anche con un clic sul suo simbolo nella pagina; una variabile del programma viene scritta una volta.
 An interruption point can have its own in its property Cross reference text	Un punto di interruzione può avere il proprio nella proprietà Testo del riferimento incrociato
 An item is taken from the first standard that has it, down to General. Drag a standard to reorder the list.	Un elemento viene dalla prima norma che lo contiene, fino a General. Trascinare una norma per riordinare l'elenco.
@@ -3122,8 +3123,10 @@ Start of a move: Keep connections the other way round	Inizio di uno spostamento:
 Start of the arc	Inizio dell'arco
 Start point	Punto iniziale
 Starts the simulation of the project at rest, again ends it; while it runs the pages cannot be edited	Avvia la simulazione del progetto a riposo, una seconda volta la termina; mentre è in corso le pagine non possono essere modificate
+Stations	Stazioni
 Stations and racks	Stazioni e rack
 Stations for CPUs and bus couplers, bus systems, slots, start addresses, point addresses, IP addresses and a line topology	Stazioni per CPU e accoppiatori bus, sistemi bus, slot, indirizzi iniziali, indirizzi dei punti, indirizzi IP e una topologia in linea
+Stations that exist keep their address scheme.	Le stazioni esistenti mantengono il loro schema degli indirizzi.
 Stations, modules, addresses, subnets and tag comments from a PLC tool	Stazioni, moduli, indirizzi, sottoreti e commenti delle variabili da uno strumento PLC
 Stations, racks, modules, bus systems, AutomationML exchange with PLC tools	Stazioni, rack, moduli, sistemi bus, scambio AutomationML con strumenti PLC
 Still reported	Ancora segnalato
@@ -3194,6 +3197,7 @@ Symbol editor	Editor simboli
 Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)	Libreria di simboli (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)
 Symbol table import failed: {}	Importazione della tabella dei simboli non riuscita: {}
 Symbol to replace	Simbolo da sostituire
+Symbolic addresses	Indirizzi simbolici
 Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports).	Simboli e conduttori di questa pagina vengono disegnati ma non valutati (nessun dispositivo, collegamento o report).
 Symbols in the JSON export	Simboli nell'esportazione JSON
 Symbols placed next get this device tag (contacts are numbered on)	I simboli posizionati successivamente ricevono questa sigla dispositivo (i contatti vengono numerati di seguito)

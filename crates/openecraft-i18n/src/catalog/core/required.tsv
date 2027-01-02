@@ -246,6 +246,7 @@ Add the required accessories to {}	Erforderliches Zubehör zu {} hinzufügen	Ajo
 Additional page description	Zusätzliche Seitenbeschreibung	Description de page supplémentaire	Descripción adicional de la página
 Additional protection by RCDs of at most 30 mA where required	Zusätzlicher Schutz durch RCDs mit höchstens 30 mA, wo gefordert	Protection complémentaire par DDR de 30 mA au plus là où elle est exigée	Protección adicional mediante diferenciales de 30 mA como máximo donde se exige
 Address ranges of {} and {} overlap	Adressbereiche von {} und {} überschneiden sich	Les plages d'adresses de {} et {} se chevauchent	Los rangos de direcciones de {} y {} se solapan
+Address scheme of new PLC stations	Adressschema neuer SPS-Stationen	Schéma d'adressage des nouvelles stations API	Esquema de direcciones de las estaciones PLC nuevas
 Address {} is used by {} and {}	Adresse {} wird von {} und {} verwendet	L'adresse {} est utilisée par {} et {}	La dirección {} la usan {} y {}
 Adhesive	Kleben	Collé	Adhesivo
 Adjustable output voltage	Einstellbare Ausgangsspannung	Tension de sortie réglable	Tensión de salida ajustable
@@ -3232,6 +3233,7 @@ Tap	Gewindebohrer	Taraud	Macho de roscar
 Tape	Band	Ruban	Cinta
 Tapped hole	Gewindebohrung	Trou taraudé	Agujero roscado
 Target language code (default: a column for each target language)	Code der Zielsprache (Vorgabe: eine Spalte je Zielsprache)	Code de la langue cible (par défaut : une colonne par langue cible)	Código del idioma de destino (predeterminado: una columna por idioma de destino)
+Target tracking treats sensors and actuators alike	Zielverfolgung behandelt Sensoren und Aktoren gleich	Le suivi de cible traite capteurs et actionneurs de la même façon	El seguimiento de destino trata igual sensores y actuadores
 Task area {}	Sehaufgabe {}	Zone de travail {}	Área de tarea {}
 Task areas	Sehaufgaben	Zones de travail	Áreas de tarea
 Task areas that do not reach their values: {}	Bereiche der Sehaufgabe, die ihre Werte nicht erreichen: {}	Zones de travail qui n'atteignent pas leurs valeurs : {}	Áreas de tarea que no alcanzan sus valores: {}

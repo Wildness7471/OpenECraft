@@ -110,6 +110,7 @@ Actuator type	Aktuatortype
 Additional page description	Yderligere sidebeskrivelse
 Additional protection by RCDs of at most 30 mA where required	Supplerende beskyttelse med HPFI på højst 30 mA, hvor det kræves
 Address ranges of {} and {} overlap	Adresseområderne for {} og {} overlapper
+Address scheme of new PLC stations	Adresseskema for nye PLC-stationer
 Address {} is used by {} and {}	Adressen {} bruges af {} og {}
 Adhesive	Lim
 Adjustable output voltage	Justerbar udgangsspænding
@@ -2305,6 +2306,7 @@ Tank	Tank
 Tanks	Tanke
 Tap	Gevindtap
 Tapped hole	Gevindhul
+Target tracking treats sensors and actuators alike	Målsøgningen behandler sensorer og aktuatorer ens
 Task area {}	Synsopgaveområde {}
 Task areas	Synsopgaveområder
 Task areas that do not reach their values: {}	Synsopgaveområder, der ikke når deres værdier: {}

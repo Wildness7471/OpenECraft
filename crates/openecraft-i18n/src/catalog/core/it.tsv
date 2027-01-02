@@ -110,6 +110,7 @@ Actuator type	Tipo di attuatore
 Additional page description	Descrizione pagina aggiuntiva
 Additional protection by RCDs of at most 30 mA where required	Protezione addizionale con differenziali di al massimo 30 mA dove richiesta
 Address ranges of {} and {} overlap	Gli intervalli di indirizzi di {} e {} si sovrappongono
+Address scheme of new PLC stations	Schema degli indirizzi delle nuove stazioni PLC
 Address {} is used by {} and {}	L'indirizzo {} è usato da {} e {}
 Adhesive	Adesivo
 Adjustable output voltage	Tensione di uscita regolabile
@@ -2306,6 +2307,7 @@ Tank	Serbatoio
 Tanks	Serbatoi
 Tap	Maschio
 Tapped hole	Foro filettato
+Target tracking treats sensors and actuators alike	La ricerca del destinatario tratta allo stesso modo sensori e attuatori
 Task area {}	Area del compito visivo {}
 Task areas	Aree del compito visivo
 Task areas that do not reach their values: {}	Aree del compito visivo che non raggiungono i propri valori: {}

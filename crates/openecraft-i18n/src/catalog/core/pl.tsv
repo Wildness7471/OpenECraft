@@ -110,6 +110,7 @@ Actuator type	Typ elementu uruchamiającego
 Additional page description	Dodatkowy opis strony
 Additional protection by RCDs of at most 30 mA where required	Ochrona uzupełniająca wyłącznikami RCD o prądzie najwyżej 30 mA tam, gdzie jest wymagana
 Address ranges of {} and {} overlap	Zakresy adresów {} i {} nakładają się
+Address scheme of new PLC stations	Schemat adresów nowych stacji PLC
 Address {} is used by {} and {}	Adres {} jest używany przez {} i {}
 Adhesive	Klejenie
 Adjustable output voltage	Regulowane napięcie wyjściowe
@@ -2319,6 +2320,7 @@ Tank	Zbiornik
 Tanks	Zbiorniki
 Tap	Gwintownik
 Tapped hole	Otwór gwintowany
+Target tracking treats sensors and actuators alike	Śledzenie celu traktuje czujniki i elementy wykonawcze jednakowo
 Task area {}	Obszar zadania wzrokowego {}
 Task areas	Obszary zadania wzrokowego
 Task areas that do not reach their values: {}	Obszary zadania wzrokowego, które nie osiągają swoich wartości: {}

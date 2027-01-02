@@ -110,6 +110,7 @@ Actuator type	Manöverdonstyp
 Additional page description	Ytterligare sidbeskrivning
 Additional protection by RCDs of at most 30 mA where required	Kompletterande skydd med jordfelsbrytare om högst 30 mA där det krävs
 Address ranges of {} and {} overlap	Adressområdena för {} och {} överlappar
+Address scheme of new PLC stations	Adresschema för nya PLC-stationer
 Address {} is used by {} and {}	Adress {} används av {} och {}
 Adhesive	Lim
 Adjustable output voltage	Justerbar utspänning
@@ -2305,6 +2306,7 @@ Tank	Tank
 Tanks	Tankar
 Tap	Gängtapp
 Tapped hole	Gängat hål
+Target tracking treats sensors and actuators alike	Målsökningen behandlar givare och ställdon lika
 Task area {}	Synuppgiftsområde {}
 Task areas	Synuppgiftsområden
 Task areas that do not reach their values: {}	Synuppgiftsområden som inte når sina värden: {}
