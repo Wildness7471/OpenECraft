@@ -569,4 +569,6 @@
 569	function.conductor_passes
 570	device.report_scheme
 571	cable.report_scheme
-572	project.plc_symbolic_format
+572	project.junctions_as_dots
+573	cable.core_pairs
+574	project.plc_symbolic_format
