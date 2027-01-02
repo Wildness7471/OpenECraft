@@ -141,6 +141,8 @@ et les profils d'exportation sont des éléments de bibliothèque (`import_schem
 bibliothèque maître de l'entreprise (`set_library_master`, `sync_library`), et en ligne de commande
 `import_into` et `export` trouvent aussi celui de la bibliothèque maître qui manque au projet (celui du projet du même nom, le sien ou celui d'une de ses normes, l'emporte). Une norme du projet peut aussi les contenir. Un dossier d'une disposition plus ancienne les garde dans son index jusqu'au
 prochain enregistrement.
+Un `style` ou un `since` vide du profil compte (le style intégré, la dernière révision validée), une `page` vide signifie
+toutes les pages, même dans l'éditeur, qui donne sinon la page ouverte ; les autres options sans valeur sont omises.
 
 Les exports de dessins PDF, SVG, HTML, DXF et DWG prennent leur propre marquage de révision :
 `style` (un style de révision du projet par son nom ; vide : le style intégré) et `since` (la
@@ -1064,7 +1066,9 @@ section du câble). `unused_cores` liste les conducteurs d'un câble qui ne port
 sans elle les articles de câble ayant au moins la section du câble, la plus proche puis le moins
 de conducteurs d'abord) : le premier ayant assez
 de conducteurs pour les conducteurs utilisés et `spares` ; un conducteur dont l'article n'a pas
-la désignation en prend une libre. `generate_lines` crée, pour chaque paire d'appareils dont les
+la désignation en prend une libre. `reassign_cores` place les liaisons d'un câble sur des conducteurs de leur type,
+couleur et section (`all`, `dry_run`) et nomme dans `not_fitting` celles auxquelles aucun ne convient.
+`generate_lines` crée, pour chaque paire d'appareils dont les
 liaisons n'ont pas de câble, un câble avec le prochain repère libre et un conducteur par liaison
 (les `connections` données, sinon celles entre appareils d'emplacements différents qui ne sont dans aucun faisceau), avec
 `dry_run`. La vérification `core_count_mismatch` signale un câble dont le nombre de conducteurs
@@ -1459,6 +1463,13 @@ n'est pas indiqué reste, une valeur vide est retirée. `define_macro_box`, `mak
 boîte est obsolète quand sa macro a une autre `version`, si les deux en ont une. `update_macro` indique dans `data_replaced` ce qui avait
 été saisi dans les boîtes (`macro_box` avec les valeurs d'avant) et qui est maintenant celui de la macro.
 
+`set_macro_update_scheme` garde un schéma des boîtes de macro qu'une mise à jour prend (`macros`, `pages` : listes de noms avec `*` et `?`,
+vides : tout ; `new_version` : seulement les macros qui indiquent une autre version que la boîte), un élément de bibliothèque du type
+`macro_update_scheme` ; `list_macro_update_schemes` les liste avec `boxes`, le nombre de boîtes auxquelles leurs noms correspondent, et
+`unmatched`, les noms que rien n'a dans le projet. `update_macro` avec `scheme` ne met à jour que celles de ses boîtes que le schéma
+prend. Le projet garde une seule macro à paramètres par nom : si le schéma ne prend que certaines de ses boîtes, aucune n'est mise à jour
+et `refused` le dit.
+
 `define_macro` prend aussi `components`, les macros qu'une macro contient, dans un tableau
 `items` avec `key`, `macro`, `count`, `enable`, `values` et `structure` ; `macro` doit alors
 être la bibliothèque avec leurs macros, sauf si le projet les garde. `show_component_tree`
@@ -1764,7 +1775,7 @@ Les hôtes qui annoncent `form_customization` acceptent ces champs supplémentai
 - Les formulaires de rapport prennent `totals` (colonnes additionnées sous la dernière
   ligne), `hide_sums` (omet les sommes que le rapport calcule lui-même, les prix de la
   nomenclature par devise ; sinon un formulaire les reprend dans sa ligne de total à la
-  place des lignes de somme du rapport), `shade_rows` et `align` (`{column: "Left" | "Center" | "Right"}`) ; les pages de
+  place des lignes de somme du rapport), `new_page` (colonnes dont la valeur commence une nouvelle page quand elle change), `shade_rows` et `align` (`{column: "Left" | "Center" | "Right"}`) ; les pages de
   rapport figées les gardent dans `totals`, `shade_rows` et `align` de leur tableau.
 
 Commandes : `set_stamp`, `set_default_title_block` (`page_type`), `set_frame`
@@ -1895,7 +1906,7 @@ La commande `field_edit_segment` (plugin `field` ; `segment` et, en option, `a`,
 du projet (articles, symboles, cartouches, cadres, macros, schémas de rapports et les autres
 types qu'un dossier de projet écrit comme fichiers de `library/`), chacun avec `standard`
 (`general`, ou la norme du projet qui le contient), `kind`, `key`,
-`id` et `hash`. `kind` ne liste que les éléments d'un type : `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`, `component_class`, `workflow_bundle` ; un autre
+`id` et `hash`. `kind` ne liste que les éléments d'un type : `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`, `component_class`, `workflow_bundle`, `macro_update_scheme` ; un autre
 nom est une erreur qui les énumère.
 
 `pin_library_revision` (`kind`, `key` ; `unpin` le retire) épingle un élément de bibliothèque à

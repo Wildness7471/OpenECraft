@@ -132,6 +132,8 @@ profiles are library items (`import_scheme`, `export_profile`; `library/general/
 sync takes them from the company's master library (`set_library_master`, `sync_library`), and on
 the command line `import_into` and `export` also find one of the master library that the project lacks (the project's of the same name, its own or one of its standards, wins). A standard of the project can hold them too. A folder of an older layout keeps them in its index until
 the next save.
+An empty `style` or `since` of the profile counts (the built-in style, the last released revision), an empty `page` means
+all pages also in the editor, which otherwise gives the page open; other options without a value are dropped.
 
 The drawing exports PDF, SVG, HTML, DXF and DWG take a revision marking of their own:
 `style` (a revision style of the project by its name; empty: the built-in one) and `since`
@@ -1013,7 +1015,9 @@ reads where its wires set none (empty: the colour its designation names and the 
 the cable). `unused_cores` lists the cores of a cable that carry no connection. `select_line` picks
 the part of a cable from a preselection list (`parts`, in order; without it the cable parts
 with at least the cross-section of the cable, the nearest one and then the fewest cores first): the first with enough cores for the cores in use and `spares`; a
-core whose designation the part lacks takes a free one. `generate_lines` makes a cable with the
+core whose designation the part lacks takes a free one. `reassign_cores` puts the connections of a cable on cores
+of their kind, colour and cross-section (`all`, `dry_run`) and names in `not_fitting` those no core fits.
+`generate_lines` makes a cable with the
 next free tag and one core per connection for each pair of devices whose connections have no
 cable (the `connections` given, else those between devices of different locations that are in no harness), with
 `dry_run`. The check `core_count_mismatch` reports a cable whose number of cores differs from
@@ -1372,6 +1376,12 @@ JSON of a macro they are in `data` (`version`, `source_project`, `reference`), l
 another `version`, if both have one. `update_macro` lists in `data_replaced` what had been entered at the boxes (`macro_box` with the values
 it had) and is that of the macro now.
 
+`set_macro_update_scheme` keeps a scheme of the macro boxes an update takes (`macros`, `pages`: lists of names with `*` and `?`, empty: all;
+`new_version`: only macros that state another version than the box), a library item of the kind `macro_update_scheme`;
+`list_macro_update_schemes` lists them with `boxes`, how many boxes their names fit, and `unmatched`, the names nothing in the project
+has. `update_macro` with `scheme` updates only those of its boxes the scheme takes. The project keeps one macro with parameters of a
+name: where the scheme takes only some of its boxes, none is updated and `refused` says so.
+
 `define_macro` also takes `components`, the macros a macro contains, in an `items` array
 with `key`, `macro`, `count`, `enable`, `values` and `structure`; `macro` then has to be the
 library with their macros, unless the project keeps them. `show_component_tree` resolves
@@ -1646,7 +1656,8 @@ Hosts advertising `form_customization` accept these further fields of
 - Report forms take `totals` (columns summed below the last row), `hide_sums` (leaves
   out the sums the report makes itself, the prices of the parts list per currency; a
   form otherwise adds them to its total row in place of the report's own sum rows),
-  `shade_rows` and `align` (`{column: "Left" | "Center" | "Right"}`); frozen report pages keep them in
+  `new_page` (columns whose value starts a new page when it changes), `shade_rows` and `align`
+  (`{column: "Left" | "Center" | "Right"}`); frozen report pages keep them in
   `totals`, `shade_rows` and `align` of their table.
 
 Commands: `set_stamp`, `set_default_title_block` (`page_type`), `set_frame`
@@ -1772,7 +1783,7 @@ The command `field_edit_segment` (plugin `field`; `segment`, and optionally `a`,
 (parts, symbols, title blocks, plot frames, macros, report schemes and the other kinds a
 project folder writes as files of `library/`), each with `standard` (`general`, or the
 standard of the project that holds it), `kind`, `key`, `id` and `hash`.
-`kind` lists the items of one kind only: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`, `component_class`, `workflow_bundle`; another name is an error that
+`kind` lists the items of one kind only: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`, `comparison_scheme`, `component_class`, `workflow_bundle`, `macro_update_scheme`; another name is an error that
 lists these.
 
 `pin_library_revision` (`kind`, `key`; `unpin` takes it back) pins a library item at the
