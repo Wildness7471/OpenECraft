@@ -47,6 +47,10 @@ de protection ne prend pas de couleur par défaut. Un projet plus ancien montre 
 potentiels* soit activé dans le volet Potentiels, qui indique d'abord combien de liaisons reçoivent d'autres valeurs ; la commande
 `set_wire_defaults` prend `through_potentials`, et `dry_run` ne fait que compter.
 
+**Seulement le numéro de fil** dans les propriétés d'un point de définition de liaison (`number_only` des commandes des points de définition) en fait un
+point pour le numéro et rien d'autre : ses autres valeurs disparaissent, les commandes en refusent de nouvelles, et les fils gardent les leurs, le conducteur
+de câble aussi. Une couleur saisie pour la liaison dans le volet Liaisons va à un autre de ses points, ou à un nouveau.
+
 **Ordre de câblage** : dans les propriétés d'un fil ou d'un point de définition de liaison sur un réseau de trois points de raccordement ou plus, *Ordre de
 câblage* les liste dans l'ordre où ils sont câblés. Les flèches en déplacent un, *L'un après l'autre* câble chacun au suivant, *Tous depuis le premier*
 câble chaque autre au premier. L'ordre est gardé à un point de définition de liaison sur le réseau et compte dans la liste des
@@ -288,6 +292,12 @@ vérification signale les lignes de câbles inconnus ; la
 vérification *Points de définition sur aucun fil* (`orphan_definition_point`) signale
 les points à côté des fils.
 
+Glisser l'outil *Point de définition de liaison* à travers plusieurs fils place un point sur
+chacun d'eux. Les points sont alors sélectionnés : la couleur, la section et la classe de liaison
+saisies dans les propriétés vont sur tous, et *Aligner* et *Répartir* font glisser les
+points le long de leurs fils. Les commandes `place_definition_points` (une ligne de deux
+`points`) et `update_definition_points` (`ids` et les valeurs) font de même.
+
 Un point de définition fixe aussi le **type de conducteur**, l'**article** (la référence du fil) et la **longueur** en
 mètres de sa liaison. Le type de conducteur va sur les fils comme la couleur ; l'article et la longueur sont lus sur
 le point. La longueur vaut pour une seule liaison : sur des fils que plusieurs liaisons partagent, elle n'est pas
@@ -443,7 +453,7 @@ points reprend leurs valeurs, et la liaison non placée disparaît. *Supprimer l
 la garde comme liaison non placée avec ses valeurs (`unplace_connection`) ; un conducteur de câble et une liaison de plus de deux
 points de raccordement sont refusés.
 *Placer sur un fil* dans le menu d'une liaison, ou sous les valeurs de celles choisies, met ses données sur un autre fil du dessin : cliquez sur le
-fil, et avec plusieurs liaisons choisies sur l'un après l'autre. Un point de définition de liaison y donne à la liaison du fil ce qui est
+fil, ou glissez sur plusieurs pour placer les liaisons choisies dans l'ordre. Un point de définition de liaison y donne à la liaison du fil ce qui est
 fixé sur celle placée. Une liaison non placée est alors dessinée et n'est plus parmi les non placées ; une liaison dessinée garde son numéro et sa
 longueur pour elle (`place_connection`).
 Dans l'autre sens, *Données d'une liaison existante* dans les propriétés d'un fil ou d'un point de définition de liaison liste les liaisons dont les données

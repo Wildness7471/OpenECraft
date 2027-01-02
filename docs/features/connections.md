@@ -45,6 +45,10 @@ conductor takes no default colour. A project from before keeps showing what it d
 switched on in the Potentials pane, which says first how many connections get other values; the command `set_wire_defaults` takes
 `through_potentials`, and `dry_run` only counts.
 
+**Only the wire number** in the properties of a connection definition point (`number_only` of the commands of the definition points) makes it a point for
+the number and nothing else: its other values go, the commands refuse new ones, and the wires keep theirs, the cable core too. A
+colour typed for the connection in the Connections pane goes to another of its points, or to a new one.
+
 **Wiring order**: in the properties of a wire or of a connection definition point on a net of three or more connection points, *Wiring order* lists
 them in the order they are wired. The arrows move one, *One after the other* wires each to the next, *All from the first* wires every other to the first.
 The order is kept at a connection definition point on the net and counts in the connection list, the wire lists and the
@@ -256,6 +260,12 @@ point with its values; the check reports a planned point it could not take over,
 lines of unknown cables; the check *Definition points on no line*
 (`orphan_definition_point`) reports points beside wires.
 
+Drag the tool *Connection definition point* across several wires to place a point on each of
+them. The points are selected then: colour, cross-section and connection class
+typed in the properties go onto all of them, and *Align* and *Distribute* slide the points along their wires.
+The commands `place_definition_points` (a line of two `points`) and
+`update_definition_points` (`ids` and the values) do the same.
+
 A definition point also sets the **wire type**, the **part** (the part number of the wire) and the **length** in
 metres of its connection. The wire type goes onto the wires like the colour; the part and the length are read from
 the point. The length counts for one connection: on wires that several connections share it is not used, and the
@@ -401,7 +411,7 @@ points later takes over their values, and the unplaced one is gone. *Delete plac
 keeps it as an unplaced one with its values (`unplace_connection`); a cable core and a connection of more than two
 connection points are refused.
 *Place on a wire* in the menu of a connection, or below the values of the chosen ones, puts its data onto another wire of the drawing: click on the
-wire, and with several chosen connections on one after the other. A connection definition point there gives the connection of the wire what is
+wire, or drag across several to place the chosen connections in order. A connection definition point there gives the connection of the wire what is
 set on the one placed. An unplaced connection is drawn then and gone from the unplaced ones; a drawn one keeps its number and its length to itself
 (`place_connection`).
 The other way round, *Data of an existing connection* in the properties of a wire or of a connection definition point lists the connections to take the

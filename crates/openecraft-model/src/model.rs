@@ -3252,6 +3252,22 @@ impl Wire {
         self.drawn_points().windows(2).map(|s| crate::geom::dist_to_segment(q, s[0], s[1])).fold(f32::INFINITY, f32::min)
     }
 
+    /// Where the line `a`–`b` crosses the drawn wire first: the parameter on the line and the one on
+    /// the wire, both 0 to 1.
+    pub fn crossed_by(&self, a: P, b: P) -> Option<(f32, f32)> {
+        use crate::geom::segment_crossing;
+        if self.bend.is_none() {
+            return Some((segment_crossing(a, b, self.a, self.b)?, segment_crossing(self.a, self.b, a, b)?));
+        }
+        let points = self.drawn_points();
+        let segments = (points.len() - 1) as f32;
+        points.windows(2).enumerate().filter_map(|(i, s)| {
+            let on_line = segment_crossing(a, b, s[0], s[1])?;
+            let on_piece = segment_crossing(s[0], s[1], a, b)?;
+            Some((on_line, (i as f32 + on_piece) / segments))
+        }).min_by(|left, right| left.0.total_cmp(&right.0))
+    }
+
     /// The share of its drawn length from its end `a` at the place nearest to `q`, 0 to 1.
     pub fn share_at(&self, q: P) -> f32 {
         if self.bend.is_none() {
@@ -4727,6 +4743,9 @@ pub struct ConnDef {
     /// With `order`: the software worked it out ([`wiring_rules`]) and may do so again; one set by hand it leaves alone.
     #[serde(skip_serializing_if = "is_zero")]
     pub worked_out: bool,
+    /// It gives the number of its connection only and holds no other value ([`ConnDef::keep_number_only`]).
+    #[serde(skip_serializing_if = "is_zero")]
+    pub number_only: bool,
     /// The number is set by hand: automatic numbering keeps it.
     #[serde(skip_serializing_if = "is_zero")]
     pub fixed: bool,
@@ -5074,6 +5093,17 @@ impl ConnDef {
     pub fn set_cable(&mut self, tag: impl Into<String>) {
         self.cable = tag.into();
         self.cable_ref = Default::default();
+    }
+
+    /// Makes it a point for the number only: every other value of its connection goes (a wiring order stays: it is of the net).
+    pub fn keep_number_only(&mut self) {
+        let c = std::mem::take(self);
+        *self = ConnDef {
+            id: c.id, pos: c.pos, line: c.line, t: c.t, targets: c.targets, from: c.from, to: c.to,
+            order: c.order, star: c.star, worked_out: c.worked_out,
+            number: c.number, fixed: c.fixed, hidden: c.hidden, number_only: true,
+            ..Default::default()
+        };
     }
 
     /// Binds the point to the wire of `wires` under its place: its own line while it lies
