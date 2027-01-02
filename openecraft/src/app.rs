@@ -1734,6 +1734,7 @@ impl App {
         self.bill_ui.forget_project(self.current);
         self.review_ui.forget_project();
         self.languages_ui.forget_project();
+        self.properties_ui.shared = Default::default();
         self.machining_ui.forget_project();
         self.close_format(self.current);
         self.views_reset();
@@ -1773,6 +1774,7 @@ impl App {
         self.bill_ui.forget_project(self.current);
         self.review_ui.forget_project();
         self.languages_ui.forget_project();
+        self.properties_ui.shared = Default::default();
         self.machining_ui.forget_project();
         self.close_format(self.current);
         self.views_reset();
