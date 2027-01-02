@@ -123,6 +123,7 @@ has none, and 0.1.8 would drop it on a save, unless its entry says otherwise; ol
 - The width of the row strip of a plot frame (`PlotFrame::row_strip`, [#2766](https://github.com/nilres/OpenECraft/issues/2766)).
 - The rungs a free text numbers as a ladder (`TextItem::rungs`, [#2766](https://github.com/nilres/OpenECraft/issues/2766)).
 - The display languages of a project and the languages a free text shows (`Languages::display`, `separator`, `TextItem::languages`, roadmap F22.3).
+- The page type of a page template (`PageTemplate::type_key`, [#3149](https://github.com/nilres/OPENECraft/issues/3149), F02.2) and the page type as a level of the page tree (`page_type` in `Structures::page_tree`), which 0.1.8 keeps and leaves out of the tree.
 - The kinds of texts and the types of pages that are not translated (`Languages::skip_texts`, `skip_pages`, F22.4); 0.1.8 translates them.
 - The supplementary field of a structure identifier and what it was called before its first rename (`StructureSegment::supplement`, `original`, [#2019](https://github.com/nilres/OpenECraft/issues/2019), F03.4).
 - The supplementary field of a code of a page aspect, such as a document kind (`Code::supplement`, [#2019](https://github.com/nilres/OpenECraft/issues/2019), F03.4).
