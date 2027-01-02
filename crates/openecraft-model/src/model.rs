@@ -924,10 +924,12 @@ pub enum ReportKind {
     AssemblyOverview,
     /// The PLC cards with their place, the points used and the addresses they take.
     PlcCardOverview,
+    /// The data of the project itself, for a title page.
+    TitlePage,
 }
 
 impl ReportKind {
-    pub const ALL: [ReportKind; 61] = [
+    pub const ALL: [ReportKind; 62] = [
         ReportKind::TableOfContents,
         ReportKind::StructureOverview,
         ReportKind::DeviceList,
@@ -989,6 +991,7 @@ impl ReportKind {
         ReportKind::ConnectionTracking,
         ReportKind::AssemblyOverview,
         ReportKind::PlcCardOverview,
+        ReportKind::TitlePage,
     ];
 
     /// English catalog key of the title.
@@ -1055,6 +1058,7 @@ impl ReportKind {
             ReportKind::ConnectionTracking => tr_const!("Connection tracking"),
             ReportKind::AssemblyOverview => tr_const!("Assembly overview"),
             ReportKind::PlcCardOverview => tr_const!("PLC card overview"),
+            ReportKind::TitlePage => tr_const!("Title page"),
         }
     }
 
@@ -1127,6 +1131,7 @@ impl ReportKind {
             ReportKind::ConnectionTracking => "connection_tracking",
             ReportKind::AssemblyOverview => "assembly_overview",
             ReportKind::PlcCardOverview => "plc_card_overview",
+            ReportKind::TitlePage => "title_page",
         }
     }
 

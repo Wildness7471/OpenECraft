@@ -2590,6 +2590,7 @@ Timer relay coil, off-delay	タイマーリレーコイル (オフディレー)
 Timer relay coil, on-delay	タイマーリレーコイル (オンディレー)
 Title block {} comes from standard {}, further down the list than {}	表題欄 {} は規格 {} からのもので、リストで {} より下にあります
 Title blocks and report forms	表題欄とレポートフォーム
+Title page	タイトルページ
 To order	発注数
 To the left	左へ
 To the right	右へ
