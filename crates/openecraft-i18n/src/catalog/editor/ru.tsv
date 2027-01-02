@@ -1110,6 +1110,7 @@ Enclosures, devices to place and placed devices	Шкафы, устройства
 End	Конец
 End angle	Конечный угол
 End brackets and end plates from the tech data of the terminal parts (End bracket, End plate)	Концевые держатели и концевые крышки из технических данных изделий клемм (End bracket, End plate)
+End of a move: adopted device tags stay as they are	Конец перемещения: перенятые обозначения устройств остаются как есть
 End of the arc	Конец дуги
 End point	Конечная точка
 Enter a user name: other users see it on your locks.	Введите имя пользователя: другие пользователи видят его на ваших блокировках.
@@ -2052,6 +2053,7 @@ No luminaire for the ceiling with a light distribution or a luminous flux is kno
 No macro box fits the filter.	Нет рамок макросов, подходящих под фильтр.
 No macros yet. Select items in a schematic and save them as a macro.	Макросов пока нет. Выберите элементы на схеме и сохраните их как макрос.
 No modules: plug in PLC cards of the schematic.	Модулей нет: установите платы ПЛК со схемы.
+No neighbour to adopt the tag from; it keeps the one it had	Нет соседа, у которого можно перенять обозначение; остаётся прежнее
 No numbers for	Без номеров для
 No option fits the filter.	Нет опций, подходящих под фильтр.
 No other cabinet in the project	В проекте нет другого шкафа

@@ -1113,6 +1113,7 @@ Enclosures, devices to place and placed devices	Szekrények, elhelyezendő és e
 End	Vég
 End angle	Végszög
 End brackets and end plates from the tech data of the terminal parts (End bracket, End plate)	Végbakok és zárófedelek a sorkapocs-alkatrészek műszaki adataiból (End bracket, End plate)
+End of a move: adopted device tags stay as they are	Áthelyezés vége: az átvett eszközjelölések változatlanok maradnak
 End of the arc	Az ív vége
 End point	Végpont
 Enter a user name: other users see it on your locks.	Adjon meg egy felhasználónevet: a többi felhasználó ezt látja az Ön zárolásain.
@@ -2056,6 +2057,7 @@ No luminaire for the ceiling with a light distribution or a luminous flux is kno
 No macro box fits the filter.	Egyetlen makródoboz sem felel meg a szűrőnek.
 No macros yet. Select items in a schematic and save them as a macro.	Még nincsenek makrók. Jelöljön ki elemeket egy kapcsolási rajzon, és mentse őket makróként.
 No modules: plug in PLC cards of the schematic.	Nincsenek modulok: helyezze be a kapcsolási rajz PLC-kártyáit.
+No neighbour to adopt the tag from; it keeps the one it had	Nincs szomszéd, amelytől a jelölés átvehető; a korábbi megmarad
 No numbers for	Nincs szám ezekhez:
 No option fits the filter.	Egy opció sem felel meg a szűrőnek.
 No other cabinet in the project	Nincs másik szekrény a projektben
