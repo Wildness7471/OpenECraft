@@ -563,6 +563,7 @@ Device tag {} must not contain blanks or the separators ; | , :	La sigla {} non 
 Device tag {} must not contain the reserved character {}	La sigla {} non deve contenere il carattere riservato {}
 Device tag {} must start with -, =, + or #	La sigla {} deve iniziare con -, =, + o #
 Device {} does not exist	Il dispositivo {} non esiste
+Device {} is not on the pages to copy	Il dispositivo {} non è sulle pagine da copiare
 Devices and connection points	Dispositivi e punti di connessione
 Devices by structure	Dispositivi per struttura
 Devices by type	Dispositivi per tipo
@@ -1624,7 +1625,6 @@ Pack upwards	Accosta verso l'alto
 Page / column (3.4.1)	Pagina / colonna (3.4.1)
 Page designation	Designazione della pagina
 Page designation (=A1+CAB1&EFS)	Designazione della pagina (=A1+CAB1&EFS)
-Page name	Nome della pagina
 Page number	Numero pagina
 Page numbers used more than once	Numeri di pagina usati più volte
 Page order	Ordine delle pagine
@@ -2739,6 +2739,7 @@ Unknown letter-code class: {}	Classe del codice letterale sconosciuta: {}
 Unknown mounting point: {}	Punto di montaggio sconosciuto: {}
 Unknown object: {}	Oggetto sconosciuto: {}
 Unknown order of the bookmarks: {}	Ordine dei segnalibri sconosciuto: {}
+Unknown page aspect: {}	Aspetto di pagina sconosciuto: {}
 Unknown placeholder {} in the file name	Segnaposto {} sconosciuto nel nome del file
 Unknown placeholder {} in the text of the bookmarks	Segnaposto {} sconosciuto nel testo dei segnalibri
 Unknown revision	Revisione sconosciuta

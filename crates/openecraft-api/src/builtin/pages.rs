@@ -13,6 +13,8 @@ use openecraft_core::{frame, ops, potentials, sections};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
 
+pub mod adapt;
+
 pub struct Pages;
 
 impl Plugin for Pages {
@@ -291,6 +293,8 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         params: &[
             param("pages", Kind::Str, tr_const!("The pages to copy (names separated by commas)")),
             optional("after", Kind::Str, tr_const!("Inserts the copies after this page (default: after the last of the pages copied)")),
+            adapt::ASSIGNMENT, adapt::FUNCTION, adapt::INSTALLATION, adapt::LOCATION, adapt::OTHER, adapt::PRODUCT, adapt::DOCUMENT,
+            adapt::ADAPT, adapt::TAGS, adapt::AUTOMATIC_NAMES,
         ],
         run: duplicate_pages,
     },
@@ -1350,7 +1354,8 @@ fn duplicate_pages(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     let mut seen = std::collections::BTreeSet::new();
     pages.retain(|i| seen.insert(*i));
     let at = a.str("after").map(str::trim).filter(|s| !s.is_empty()).map(|after| page_index(prj, after).map(|i| i + 1)).transpose()?;
-    let r = ctx.edit(|p| openecraft_core::transfer::duplicate_pages(p, &pages, at))?;
+    let adapt = adapt::adapt_of(prj, &pages, a, Default::default())?;
+    let r = ctx.edit(|p| openecraft_core::transfer::duplicate_pages_adapted(p, &pages, at, &adapt))?;
     let prj = ctx.project();
     let names: Vec<String> = r.pages.iter().filter_map(|id| prj.pages.iter().find(|pg| pg.id == *id)).map(|pg| prj.page_full_name(pg)).collect();
     let renamed: Vec<Value> = r.renamed.iter().map(|(from, to)| json!({ "from": from, "to": to })).collect();
