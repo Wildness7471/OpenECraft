@@ -681,7 +681,7 @@ pub fn free_addresses(prj: &Project) -> impl Iterator<Item = (&str, &crate::mode
 pub fn free_address_parts(address: &str) -> Option<(char, char, String)> {
     let a = address.trim().trim_start_matches('%').to_ascii_uppercase();
     let number = a.trim_start_matches(|c: char| c.is_ascii_alphabetic());
-    let (area, size) = match a[..a.len() - number.len()].as_bytes() {
+    let (area, size) = match &a.as_bytes()[..a.len() - number.len()] {
         [area] => (*area, b'X'),
         [area, size @ (b'X' | b'B' | b'W' | b'D' | b'L')] => (*area, *size),
         _ => return None,
