@@ -212,6 +212,7 @@ has none, and 0.1.8 would drop it on a save, unless its entry says otherwise; ol
 - A harness can be laid out in an enclosure (`Harness::space`, its ID), and its nodes and curves are then coordinates of that enclosure; a node can be mounted on an item of the panel layout (`Node::item`, its ID, with the place the item had then, `Node::mounted`).
 - A segment template can hold the values of new segments (`SegmentTemplate::presets`).
 - What the bill of materials has of a harness (built-in property 562, `project.harness_material`, roadmap 2.42).
+- A view definition can list the harnesses (root `harness_item` of `ViewDef`, roadmap 2.42); 0.1.8 keeps the definition as it was read, as one of a kind it does not know.
 
 **Panel layout**
 

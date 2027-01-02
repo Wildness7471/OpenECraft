@@ -1037,6 +1037,7 @@ Eaves	軒
 Edge length of the routing grid: smaller is finer and slower	配線グリッドの辺の長さ: 小さいほど精細になり、処理は遅くなります
 Edge the door is hinged at, seen from the front: the 3D view opens the door there and the door wires run over it	正面から見た扉のヒンジ側の端: 3D ビューはそこで扉を開き、扉の配線はそこを通ります
 Edge the swing frame is hinged at, seen from the front: its wires cross to the cabinet there	スイングフレームのヒンジがある端、正面から見て: 電線はそこでエンクロージャーへ渡ります
+Edit harness	ハーネスを編集
 Edit in table	表で編集
 Edit in table…	表で編集…
 Edit mode: drag the buildings to their places in the site plan and turn them; a click on a room no longer opens it	編集モード：配置図で建物をその位置へドラッグして回転します。部屋をクリックしても開かなくなります
@@ -1189,6 +1190,7 @@ Fits {}	{} に適合
 Fitted	取付済み
 Fitted into the rectangle keeping its aspect ratio (PNG, JPEG)	縦横比を保って四角形に収めます（PNG、JPEG）
 Fixing {} added	固定具{}を追加しました
+Fixings	固定具
 Float	フロート
 Floor	底板
 Floor plan with {} walls	壁 {} 面の平面図
@@ -1319,6 +1321,7 @@ Handed off as job {}	ジョブ {} として引き渡しました
 Handle	基準点
 Handle: {} · {}: next handle	基準点: {} · {}: 次の基準点
 Hardware configuration and PLC tags for TIA Portal and other PLC tools	TIA Portal やその他の PLC ツール用のハードウェア構成と PLC タグ
+Harness navigator	ハーネスナビゲータ
 Harness {} cannot be told from another one by its tag: rename it	ハーネス {} はタグでほかのハーネスと区別できません。名前を変更してください
 Harness {} has blanks around its tag: remove them	ハーネス {} のタグの前後に空白があります。削除してください
 Head (CPU / coupler)	ヘッド (CPU / カプラー)
@@ -2457,6 +2460,7 @@ Property groups	プロパティグループ
 Property placement	プロパティの配置
 Property removed with {} values	プロパティを削除しました (値 {} 件)
 Protection {} added	保護{}を追加しました
+Protections	保護
 Publish	公開
 Punch of the size, else contour	サイズに合うパンチ、なければ輪郭
 Punching code	パンチングコード
