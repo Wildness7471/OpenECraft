@@ -618,6 +618,7 @@ Door leaf {} (front view)	Dørfløj {} (frontvisning)
 Double socket outlet with PE	Dobbelt stikkontakt med jord
 Downstream	Efterfølgende
 Downward shift of the connection point designations	Forskydning af tilslutningsbetegnelserne nedad
+Downwards	Nedad
 Drag chain	Slæbekæde
 Drawing number	Tegningsnummer
 Drill	Bor
@@ -2638,6 +2639,8 @@ Timer relay coil, on-delay	Spole til tidsrelæ, tiltrækningsforsinket
 Title block {} comes from standard {}, further down the list than {}	Tegningshovedet {} kommer fra standarden {}, længere nede i listen end {}
 Title blocks and report forms	Tegningshoveder og rapportformularer
 To order	Skal bestilles
+To the left	Til venstre
+To the right	Til højre
 Tonne	Ton
 Tool number {} is used twice	Værktøjsnummer {} bruges to gange
 Tool {} has no usable size	Værktøj {} har ingen brugbar størrelse
@@ -2738,6 +2741,7 @@ Unknown zoom {}: keep, page or 10 to 1600 percent	Ukendt zoom {}: keep, page ell
 Unused connection points	Ubenyttede tilslutningspunkter
 Upper limit of the setting range	Indstillingsområdets øvre grænse
 Upstream	Foranliggende
+Upwards	Opad
 User defined	Brugerdefineret
 User symbols	Brugersymboler
 Utilisation (%)	Udnyttelse (%)

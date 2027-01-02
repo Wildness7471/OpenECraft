@@ -615,6 +615,7 @@ Door leaf {} (front view)	Ajtószárny {} (elölnézet)
 Double socket outlet with PE	Kettős dugaszolóaljzat védőérintkezővel
 Downstream	Utána kapcsolt
 Downward shift of the connection point designations	A csatlakozásmegnevezések eltolása lefelé
+Downwards	Lefelé
 Drag chain	Energialánc
 Drawing number	Rajzszám
 Drill	Fúró
@@ -2632,6 +2633,8 @@ Timer relay coil, on-delay	Időrelé tekercse, meghúzáskésleltetett
 Title block {} comes from standard {}, further down the list than {}	A(z) {} szövegmező a(z) {} szabványból származik, a listában lejjebb, mint a(z) {}
 Title blocks and report forms	Szövegmezők és kimutatás-űrlapok
 To order	Rendelendő
+To the left	Balra
+To the right	Jobbra
 Tonne	Tonna
 Tool number {} is used twice	A(z) {} szerszámszám kétszer szerepel
 Tool {} has no usable size	A(z) {} szerszámnak nincs használható mérete
@@ -2733,6 +2736,7 @@ Unknown zoom {}: keep, page or 10 to 1600 percent	Ismeretlen nagyítás {}: keep
 Unused connection points	Nem használt csatlakozási pontok
 Upper limit of the setting range	A beállítási tartomány felső határa
 Upstream	Előtte kapcsolt
+Upwards	Felfelé
 User defined	Felhasználó által definiált
 User symbols	Felhasználói szimbólumok
 Utilisation (%)	Kihasználtság (%)

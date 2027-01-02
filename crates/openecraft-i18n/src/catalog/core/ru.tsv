@@ -615,6 +615,7 @@ Door leaf {} (front view)	Створка двери {} (вид спереди)
 Double socket outlet with PE	Двойная розетка с заземляющим контактом
 Downstream	Нижестоящий
 Downward shift of the connection point designations	Сдвиг обозначений точек подключения вниз
+Downwards	Вниз
 Drag chain	Кабельная цепь
 Drawing number	Номер чертежа
 Drill	Сверло
@@ -2633,6 +2634,8 @@ Timer relay coil, on-delay	Катушка реле времени, с задер
 Title block {} comes from standard {}, further down the list than {}	Основная надпись {} взята из стандарта {}, ниже по списку, чем {}
 Title blocks and report forms	Основные надписи и формы отчётов
 To order	Заказать
+To the left	Влево
+To the right	Вправо
 Tonne	Тонна
 Tool number {} is used twice	Номер инструмента {} используется дважды
 Tool {} has no usable size	У инструмента {} нет пригодного размера
@@ -2734,6 +2737,7 @@ Unknown zoom {}: keep, page or 10 to 1600 percent	Неизвестный мас�
 Unused connection points	Неиспользуемые точки подключения
 Upper limit of the setting range	Верхняя граница диапазона уставок
 Upstream	Вышестоящий
+Upwards	Вверх
 User defined	Пользовательский
 User symbols	Пользовательские символы
 Utilisation (%)	Загрузка (%)
