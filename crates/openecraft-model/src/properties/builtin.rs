@@ -688,6 +688,9 @@ pub(super) const ROWS: &[Row] = &[
     r("function.tag_search_direction", tr_const!("Search direction of tag adoption"), Function, General, Choice, "").of(&["Across", "Boxes only"]),
     // A current transformer the conductor of its primary runs through in one piece (F06.10).
     r("function.conductor_passes", tr_const!("The conductor passes through"), Function, Electrical, Bool, ""),
+    // The report scheme the pages of this device or cable take in a block with pages per group (F14.4).
+    r("device.report_scheme", tr_const!("Report scheme"), Device, General, Text, ""),
+    r("cable.report_scheme", tr_const!("Report scheme"), Cable, General, Text, ""),
     // How target tracking writes the name it determines (F10.6, E-10-122).
     r("project.plc_symbolic_format", tr_const!("Format of the symbolic addresses determined"), Project, General, Text, "").setting(),
 ];

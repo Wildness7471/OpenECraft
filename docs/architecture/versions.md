@@ -183,13 +183,15 @@ has none, and 0.1.8 would drop it on a save, unless its entry says otherwise; ol
 - The function text of a cable and its cores with cross-section (built-in properties 551 and 552, `cable.function_text`, `cable.size`, [#2762](https://github.com/nilres/OpenECraft/issues/2762)).
 - The standard cable whose cores a definition line drawn by hand gives (`WireSettings::standard_cable`, F09.10).
 - How the routes laid by hand lie (`RouteRule::way`).
+- Which cables the cable generation made (`Cable::generated`, F09.7).
+- Which cable definition lines it made (`CableDef::generated`, F09.7).
 - The extra length a device gives the field cables that end at it (built-in property 565, `device.field_cable_extra_length`, F09.13).
 
 **PLC**
 
 - The active point of a safety channel pair (built-in property 545, `plc.active_channel`, F10.2 PR 2).
 - A point without sensor / actuator search and the settings of target tracking of symbolic addresses (built-in properties 546 to 548, `plc.no_target_search`, `project.plc_symbolic_automatic`, `project.plc_symbolic_fallback`, F10.6 PR 1).
-- The format of the symbolic addresses target tracking determines (built-in property 570, `project.plc_symbolic_format`, F10.6 PR 4).
+- The format of the symbolic addresses target tracking determines (built-in property 572, `project.plc_symbolic_format`, F10.6 PR 4).
 - What target tracking takes as a target and the address scheme of new PLC stations (built-in properties 563 and 564, `project.plc_targets_alike`, `project.plc_scheme`, F10.9 PR 2).
 - The user-defined data type a symbolic address is in (built-in properties 566 and 567, `plc.udt_name`, `plc.udt_type`, F10.6 PR 2).
 
@@ -220,6 +222,7 @@ has none, and 0.1.8 would drop it on a save, unless its entry says otherwise; ol
 - A page can show the report *Title page* (`ReportKind::TitlePage`, F14.1); 0.1.8 cannot read it.
 - A page can show the report *Placed macros* (`ReportKind::PlacedMacros`, F14.1); 0.1.8 cannot read it.
 - A page can show the report *Connection tracking* (`ReportKind::ConnectionTracking`, F14.2); 0.1.8 cannot read it.
+- The report scheme a device or a cable names for itself (built-in properties 570 and 571, `device.report_scheme`, `cable.report_scheme`, F14.4); 0.1.8 keeps the value and does not read it.
 - A page can show the reports *Parts list (per device)*, *Plug overview*, *Manufacturers and suppliers*, *Symbol overview*, *Forms documentation*, *Plot frame documentation* and *Project options overview* (`ReportKind::DevicePartsList`, `PlugOverview`, `PartCompanies`, `SymbolOverview`, `FormsOverview`, `FrameOverview`, `OptionsOverview`, F14.1); 0.1.8 cannot read them.
 - The position numbers of the bill of materials (`Project::bill_numbers`, F13.13).
 - A labeling scheme can have the columns for the part of what is marked (`Column::PartNumber`, `TypeNumber`, `OrderNumber`, `Manufacturer`, `Description`, F14.12); 0.1.8 cannot read it.
@@ -236,6 +239,8 @@ has none, and 0.1.8 would drop it on a save, unless its entry says otherwise; ol
 - The parameter `languages` of the PDF exports in an export profile (F21.8); 0.1.8 treats it in the same way.
 - The parameter `device_pages` of the PDF exports in an export profile (F21.8); 0.1.8 treats it in the same way.
 - The parameter `device_filter` of the PDF exports in an export profile (F21.8); 0.1.8 treats it in the same way.
+- The parameter `jump_chain` of the PDF exports in an export profile (F21.8); 0.1.8 treats it in the same way.
+- The parameters `device_areas`, `device_properties` and `part_properties` of the PDF exports in an export profile (F21.8); 0.1.8 treats them in the same way.
 
 **Checks, safety and sizing**
 
