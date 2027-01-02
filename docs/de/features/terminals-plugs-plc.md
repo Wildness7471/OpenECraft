@@ -123,9 +123,10 @@ einer Seite.
 **Befunde einer Leiste**: Das Leistenfenster führt auf, was die Projektprüfung über die Klemmen der Leiste gefunden hat, darunter Brücken und Etagen, die nicht passen; ein Klick führt zur Klemme. Solange die Befunde von einem früheren Stand sind, sagt das Fenster es, und *Diese Leiste prüfen* bringt die dieser Leiste auf den neuesten Stand. In der Befehlszeile und über MCP: `check` mit `device` und dem Kennzeichen der Leiste.
 
 **Offene und geschlossene Klemmen** (Leistenfenster, *Klemmen öffnen* / *Klemmen schließen* für die markierten Zeilen; `set_terminals_open`): Eine Trenn-,
-Schalt- oder Sicherungsklemme kann offen sein. Ihre beiden Seiten sind dann getrennte Netze: beim Hervorheben eines Drahts, in den Potentialen des
-Leistenfensters, in den Potential-, Verbindungs- und Steckerberichten und in Auswertungsdefinitionen über Netze, Verbindungen, Klemmen und SPS-Punkte, und
-Drahtnummern gehen nicht hindurch. Die Zeichnung kennzeichnet sie mit einem Kreuz, der Klemmenplan mit *(offen)* nach dem Funktionstext.
+Schalt- oder Sicherungsklemme kann offen sein. Ihre beiden Seiten sind dann getrennte Netze: beim Hervorheben eines Drahts,
+in den Fenstern der Leisten, Stecker und SPS, den Tabellen, den Steckerbelegungen und den Berichten und
+Auswertungsdefinitionen über dieselben Dinge. **Was etwas benennt, bleibt**: Drahtnummern, Farben und Querschnitte, das Potential, das auf dem Blatt an einem
+Draht steht, und die Variablen eines SPS-Exports ändern sich nicht. Das Fenster der Potentiale, die Simulation, die Prüfung und die Austauschdateien sehen die Klemme geschlossen. Die Zeichnung kennzeichnet sie mit einem Kreuz, der Klemmenplan mit *(offen)* nach dem Funktionstext.
 **Die Berechnungen rechnen mit geschlossener Klemme**, wie im Betrieb: Schutz, Kabeldimensionierung, Lasten, Kurzschluss, Selektivität und die Stromkreise
 der Installation. Ihre Berichte nennen die geöffneten Klemmen in einer eigenen Zeile, und die Projektprüfung führt jede auf.
 

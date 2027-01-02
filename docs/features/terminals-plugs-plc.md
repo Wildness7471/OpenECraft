@@ -112,9 +112,10 @@ each, the terminal diagram names both wires of a side.
 **Findings of a strip**: the terminal strip window lists what the project check found about the terminals of the strip, jumpers and levels that do not fit among them; a click leads to the terminal. While the findings are of an earlier state the window says so, and *Check this strip* brings those of this strip up to date. On the command line and MCP: `check` with `device` and the tag of the strip.
 
 **Open and closed terminals** (strip window, *Open terminals* / *Close terminals* for the marked rows; `set_terminals_open`): a disconnect,
-switching or fuse terminal can be open. Its two sides are then separate nets: when a wire is highlighted, in the potentials of the strip
-window, in the potential, connection and plug reports and in report definitions over nets, connections, terminals and PLC points, and
-wire numbers do not go through it. The drawing marks it with a cross, the terminal diagram with *(open)* after the function text.
+switching or fuse terminal can be open. Its two sides are then separate nets: when a wire is highlighted,
+in the strip, plug and PLC windows, the tables, the plug pin-outs and the reports and report definitions about
+the same things. **What names something stays**: wire numbers, colours and cross-sections, the potential written at a wire on the sheet and the tags
+of a PLC export do not change. The potentials window, the simulation, the inspection and the exchange files see the terminal closed. The drawing marks it with a cross, the terminal diagram with *(open)* after the function text.
 **The calculations reckon with it closed**, as in operation: protection, cable sizing, loads, short circuit, selectivity and the circuits of
 the installation. Their reports name the opened terminals in a row of their own, and the project check lists each of them.
 

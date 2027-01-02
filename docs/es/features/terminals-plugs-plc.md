@@ -121,9 +121,10 @@ lado.
 **Hallazgos de una regleta**: la ventana de regletas lista lo que la comprobación del proyecto encontró sobre los bornes de la regleta, entre ello puentes y niveles que no encajan; un clic lleva al borne. Mientras los hallazgos son de un estado anterior, la ventana lo dice, y *Comprobar esta regleta* actualiza los de esta regleta. En la línea de comandos y MCP: `check` con `device` y la identificación de la regleta.
 
 **Bornes abiertos y cerrados** (ventana de regletas, *Abrir los bornes* / *Cerrar los bornes* para las filas marcadas; `set_terminals_open`): un borne de
-seccionamiento, de conmutación o con fusible puede estar abierto. Sus dos lados son entonces redes separadas: al resaltar un hilo, en los potenciales de la
-ventana de regletas, en los informes de potenciales, conexiones y conectores y en las definiciones de informe sobre redes, conexiones, bornes y puntos de PLC, y los
-números de hilo no lo atraviesan. El dibujo lo marca con una cruz, el plano de bornes con *(abierto)* tras el texto de función.
+seccionamiento, de conmutación o con fusible puede estar abierto. Sus dos lados son entonces redes separadas: al resaltar un hilo,
+en las ventanas de regletas, conectores y PLC, las tablas, los pinouts de los conectores y los informes y definiciones de
+informe sobre lo mismo. **Lo que nombra algo se conserva**: los números de hilo, los colores y las secciones, el potencial escrito junto a un hilo en la hoja y las
+variables de una exportación de PLC no cambian. La ventana de potenciales, la simulación, la inspección y los archivos de intercambio ven el borne cerrado. El dibujo lo marca con una cruz, el plano de bornes con *(abierto)* tras el texto de función.
 **Los cálculos lo toman como cerrado**, como en servicio: protección, dimensionado de cables, cargas, cortocircuito, selectividad y los circuitos de
 la instalación. Sus informes nombran los bornes abiertos en una fila propia, y la comprobación del proyecto lista cada uno.
 
