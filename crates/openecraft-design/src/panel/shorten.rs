@@ -127,7 +127,8 @@ pub fn unordered(prj: &Project, open: &Netlist, conns: &[Connection]) -> Vec<Iss
         on.entry(*net).or_insert((&c.potential, true)).1 &= own;
     }
     let (items, index) = (super::DeviceItems::new(&prj.layout), crate::model::connection::Index::all(prj));
-    open.nets.iter().filter(|n| !n.fluid).filter_map(|net| {
+    let released = order::Released::new(prj);
+    open.nets.iter().filter(|n| !n.fluid && released.of(prj, n).is_none()).filter_map(|net| {
         let at = *net.wires.first()?;
         let (potential, free) = *on.get(open.wire_net.get(&at.1)?)?;
         let (i, rule) = order::rule_of(prj, net, potential).filter(|(_, r)| free && r.shape != Shape::Drawn)?;

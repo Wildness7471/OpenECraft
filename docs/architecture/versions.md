@@ -158,6 +158,7 @@ has none, and 0.1.8 would drop it on a save, unless its entry says otherwise; ol
 - Whether the wire defaults pass on through the potentials (`WireDefaults::through_potentials`, F06.4).
 - The wiring order of a net at a definition point on it (`ConnDef::order`, `star`, F06.13).
 - The rules for the wiring order of the nets (`WireSettings::wiring_rules`, F06.13) and whether an order was worked out by them (`ConnDef::worked_out`, F06.13).
+- The wiring order of every net a release keeps (`Revision::wiring`, F06.13).
 
 **Cables and routes**
 
