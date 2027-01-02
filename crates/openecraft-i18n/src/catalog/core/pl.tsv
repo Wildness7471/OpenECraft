@@ -1372,6 +1372,7 @@ NO contact, on-delay TLR (JIS)	Styk zwierny, opóźnione zadziałanie TLR (JIS)
 NO contact, timed closing (NFPA)	Styk zwierny, zamykanie z opóźnieniem (NFPA)
 Nailboard {}	Deska montażowa {}
 Name of every file with the placeholders of title blocks, / between folders, e.g. {page.function}/{page.name} {page.description}; {prop:…} for any property of the page or the project (default: the full page name)	Nazwa każdego pliku z symbolami zastępczymi tabliczek rysunkowych, / między folderami, np. {page.function}/{page.name} {page.description}; {prop:…} dla dowolnej właściwości strony lub projektu (domyślnie: pełna nazwa strony)
+Name of the user-defined data type	Nazwa typu danych zdefiniowanego przez użytkownika
 Name written as creator and editor	Nazwa zapisywana jako twórca i edytor
 Names building level {}, which the files do not have	Wskazuje kondygnację {}, której nie ma w plikach
 Names enclosure {}, which the files do not have	Wskazuje obudowę {}, której nie ma w plikach
@@ -2762,6 +2763,7 @@ Upstream	Przed
 Upwards	W górę
 User defined	Zdefiniowane przez użytkownika
 User symbols	Symbole użytkownika
+User-defined data type	Typ danych zdefiniowany przez użytkownika
 Utilisation (%)	Wykorzystanie (%)
 Utilization category	Kategoria użytkowania
 Vacuum	Próżnia

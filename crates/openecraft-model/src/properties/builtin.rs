@@ -681,4 +681,7 @@ pub(super) const ROWS: &[Row] = &[
     r("project.plc_scheme", tr_const!("Address scheme of new PLC stations"), Project, General, Choice, "").of(PLC_SCHEMES).setting(),
     // What a device adds to the field cables at their end at it (F09.13, `field::extra_length`).
     r("device.field_cable_extra_length", tr_const!("Extra length of field cables"), Device, General, Real, "m"),
+    // F10.6 (E-10-039): the user-defined data type a symbolic address is in.
+    r("plc.udt_name", tr_const!("Name of the user-defined data type"), PlcPoint, Plc, Text, ""),
+    r("plc.udt_type", tr_const!("User-defined data type"), PlcPoint, Plc, Text, ""),
 ];

@@ -1364,6 +1364,7 @@ NO contact, on-delay TLR (JIS)	Sluttekontakt, tiltrækningsforsinket TLR (JIS)
 NO contact, timed closing (NFPA)	Sluttekontakt, forsinket lukning (NFPA)
 Nailboard {}	Sømbræt {}
 Name of every file with the placeholders of title blocks, / between folders, e.g. {page.function}/{page.name} {page.description}; {prop:…} for any property of the page or the project (default: the full page name)	Navn på hver fil med tegningshovedernes pladsholdere, / mellem mapper, f.eks. {page.function}/{page.name} {page.description}; {prop:…} for enhver egenskab ved siden eller projektet (standard: sidens fulde navn)
+Name of the user-defined data type	Navn på den brugerdefinerede datatype
 Name written as creator and editor	Navn, der skrives som opretter og redaktør
 Names building level {}, which the files do not have	Nævner etagen {}, som filerne ikke har
 Names enclosure {}, which the files do not have	Nævner kapslingen {}, som filerne ikke har
@@ -2744,6 +2745,7 @@ Upstream	Foranliggende
 Upwards	Opad
 User defined	Brugerdefineret
 User symbols	Brugersymboler
+User-defined data type	Brugerdefineret datatype
 Utilisation (%)	Udnyttelse (%)
 Utilization category	Brugskategori
 Vacuum	Vakuum

@@ -563,3 +563,5 @@
 563	project.plc_targets_alike
 564	project.plc_scheme
 565	device.field_cable_extra_length
+566	plc.udt_name
+567	plc.udt_type

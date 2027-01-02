@@ -1364,6 +1364,7 @@ NO contact, on-delay TLR (JIS)	Slutande kontakt, tillslagsfördröjd TLR (JIS)
 NO contact, timed closing (NFPA)	Slutande kontakt, tidsfördröjd slutning (NFPA)
 Nailboard {}	Spikbräde {}
 Name of every file with the placeholders of title blocks, / between folders, e.g. {page.function}/{page.name} {page.description}; {prop:…} for any property of the page or the project (default: the full page name)	Namn på varje fil med ritningshuvudenas platshållare, / mellan mappar, t.ex. {page.function}/{page.name} {page.description}; {prop:…} för valfri egenskap hos sidan eller projektet (standard: sidans fullständiga namn)
+Name of the user-defined data type	Namn på den användardefinierade datatypen
 Name written as creator and editor	Namn som skrivs som skapare och redigerare
 Names building level {}, which the files do not have	Nämner våningen {}, som filerna inte har
 Names enclosure {}, which the files do not have	Nämner kapslingen {}, som filerna inte har
@@ -2745,6 +2746,7 @@ Upstream	Före
 Upwards	Uppåt
 User defined	Användardefinierad
 User symbols	Användarsymboler
+User-defined data type	Användardefinierad datatyp
 Utilisation (%)	Utnyttjande (%)
 Utilization category	Brukskategori
 Vacuum	Vakuum
