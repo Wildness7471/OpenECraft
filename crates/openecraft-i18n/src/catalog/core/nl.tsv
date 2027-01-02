@@ -3,6 +3,7 @@
 (missing main function)	(hoofdfunctie ontbreekt)
 (no part)	(geen artikel)
 (open)	(open)
+(part not in project – synchronize parts)	(artikel niet in project – artikelen synchroniseren)
 - - closes a loop, not to scale	- - sluit een lus, niet op schaal
 // branch not to scale	// aftakking niet op schaal
 1 · First circuit: push buttons and lamps	1 · Eerste stroomkring: drukknoppen en signaallampen
@@ -166,6 +167,8 @@ Approved by	Goedgekeurd door
 Areas filled with a colour of their own are filled in the colour of their line.	Vlakken met een eigen vulkleur worden gevuld in de kleur van hun lijn.
 Arms {} and {}	Armen {} en {}
 Assemblies that contain themselves	Samenstellingen die zichzelf bevatten
+Assembly overview	Overzicht van samenstellen
+Assembly part	Artikel van het samenstel
 Asset number	Assetnummer
 Assumed	Aangenomen
 At most {} pieces can be drawn at once	Er kunnen hoogstens {} delen tegelijk worden getekend
@@ -1031,6 +1034,7 @@ Inner wall {}, side {}	Binnenwand {}, zijde {}
 Input delay	Ingangsvertraging
 Input voltage	Ingangsspanning
 Inputs from	Ingangen van
+Inputs used	Gebruikte ingangen
 Inrush current	Inschakelstroom
 Inside (°C)	Binnen (°C)
 Inside a square: a QR code with this content	In een vierkant: een QR-code met deze inhoud
@@ -1397,6 +1401,7 @@ Names structure identifier row {}, which the files do not have	Noemt rij {} van 
 Names {}, which the files do not have	Noemt {}, dat de bestanden niet hebben
 Needs the right {}	Vereist het recht {}
 Neither an Excel workbook (.xlsx) nor a CSV file in UTF-8	Geen Excel-werkmap (.xlsx) en ook geen CSV-bestand in UTF-8
+Nesting level	Nestingsniveau
 Net {}	Net {}
 Nets	Netten
 Network (m)	Net (m)
@@ -1579,6 +1584,7 @@ Output power	Uitgangsvermogen
 Output signal	Uitgangssignaal
 Output voltage	Uitgangsspanning
 Outputs to	Uitgangen naar
+Outputs used	Gebruikte uitgangen
 Outside	Buiten
 Outside of wall {}	Buitenzijde van muur {}
 Outside the folder that may be used	Buiten de map die gebruikt mag worden
@@ -1625,6 +1631,7 @@ PLC assignment list	PLC-toewijzingslijst
 PLC card 8 digital inputs	PLC-kaart 8 digitale ingangen
 PLC card 8 digital outputs	PLC-kaart 8 digitale uitgangen
 PLC card data of {} without PLC points	PLC-kaartgegevens van {} zonder PLC-aansluitingen
+PLC card overview	Overzicht van PLC-kaarten
 PLC card {} is not assigned to a station	PLC-kaart {} is niet aan een station toegewezen
 PLC card {}: station {} does not exist	PLC-kaart {}: station {} bestaat niet
 PLC channel {}	PLC-kanaal {}
@@ -1899,6 +1906,7 @@ Pushbutton NO	Drukknop maakcontact
 Pyramid roof	Tentdak
 QR code	QR-code
 Qty	Aantal
+Qty per assembly	Aantal per samenstel
 RCD {} mA	RCD {} mA
 Radian	Radiaal
 Radiation	Straling

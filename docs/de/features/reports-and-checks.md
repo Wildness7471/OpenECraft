@@ -55,6 +55,11 @@ Verbindung liegt auf genau einem Weg. Wo ein Weg sich verzweigt, geht der erste 
 eigener Weg; eine Schleife endet, wo sie sich schließt. Ein Filter des Berichtsformulars auf *Verbindungsweg* oder *Potential* zeigt
 einen davon.
 
+**Baugruppen- und SPS-Kartenübersicht**: Die *Baugruppenübersicht* (`assembly_overview`) listet die verwendeten
+Baugruppen mit ihren Bestandteilen in jeder Tiefe: wie viele eine Baugruppe hat und wie viele das Projekt braucht. Die
+*SPS-Kartenübersicht* (`plc_card_overview`) listet die Karten nach Station, Baugruppenträger und Steckplatz mit
+Artikel, gezeichneten Ein- und Ausgängen und den Bytes, die sie im Prozessabbild belegen.
+
 **Kupferschienen**: Die Auswertung *Kupferschienen* (`copper_bars`) listet die gebogenen
 und gebohrten Kupferschienen des Aufbaus (`add_copper_bar`) mit Profil, Anzahl,
 gestreckter Länge, der Zahl der Biegungen, Bohrungen und Langlöcher und ihren Problemen.

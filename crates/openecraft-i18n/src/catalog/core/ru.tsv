@@ -3,6 +3,7 @@
 (missing main function)	(отсутствует главная функция)
 (no part)	(без изделия)
 (open)	(разомкнута)
+(part not in project – synchronize parts)	(изделия нет в проекте – синхронизируйте изделия)
 - - closes a loop, not to scale	- - замыкает петлю, не в масштабе
 // branch not to scale	// ответвление не в масштабе
 1 · First circuit: push buttons and lamps	1 · Первая цепь: кнопки и лампы
@@ -163,6 +164,8 @@ Approvals	Сертификаты соответствия
 Approved by	Утвердил
 Areas filled with a colour of their own are filled in the colour of their line.	Области, залитые собственным цветом, заливаются цветом своей линии.
 Arms {} and {}	Плечи {} и {}
+Assembly overview	Обзор сборок
+Assembly part	Изделие сборки
 Asset number	Инвентарный номер
 Assumed	Принято
 At most {} pieces can be drawn at once	За один раз можно начертить не более {} частей
@@ -1028,6 +1031,7 @@ Inner wall {}, side {}	Внутренняя стена {}, сторона {}
 Input delay	Задержка входа
 Input voltage	Входное напряжение
 Inputs from	Входы от
+Inputs used	Использовано входов
 Inrush current	Пусковой ток
 Inside (°C)	Внутри (°C)
 Inside a square: a QR code with this content	Внутри квадрата: QR-код с этим содержимым
@@ -1393,6 +1397,7 @@ Names structure identifier row {}, which the files do not have	Ссылаетс�
 Names {}, which the files do not have	Ссылается на {}, которого нет в файлах
 Needs the right {}	Требуется право {}
 Neither an Excel workbook (.xlsx) nor a CSV file in UTF-8	Не книга Excel (.xlsx) и не файл CSV в UTF-8
+Nesting level	Уровень вложенности
 Net {}	Цепь {}
 Nets	Цепи
 Network (m)	Сеть (м)
@@ -1573,6 +1578,7 @@ Output power	Выходная мощность
 Output signal	Выходной сигнал
 Output voltage	Выходное напряжение
 Outputs to	Выходы на
+Outputs used	Использовано выходов
 Outside	За пределами
 Outside of wall {}	Наружная сторона стены {}
 Outside the folder that may be used	Вне разрешённой папки
@@ -1619,6 +1625,7 @@ PLC assignment list	Список назначений ПЛК
 PLC card 8 digital inputs	Плата ПЛК, 8 дискретных входов
 PLC card 8 digital outputs	Плата ПЛК, 8 дискретных выходов
 PLC card data of {} without PLC points	Данные платы ПЛК {} без подключений ПЛК
+PLC card overview	Обзор плат ПЛК
 PLC card {} is not assigned to a station	Плата ПЛК {} не назначена станции
 PLC card {}: station {} does not exist	Плата ПЛК {}: станция {} не существует
 PLC channel {}	Канал ПЛК {}
@@ -1892,6 +1899,7 @@ Pushbutton NO	Кнопка, замыкающая
 Pyramid roof	Шатровая крыша
 QR code	QR-код
 Qty	Кол-во
+Qty per assembly	Кол-во на сборку
 RCD {} mA	УЗО {} mA
 Radian	Радиан
 Radiation	Излучение

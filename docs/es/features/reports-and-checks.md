@@ -54,6 +54,11 @@ paso, los dos puntos de conexión, potencial, número de hilo, cable, conductor 
 camino. Donde un camino se divide, la primera rama continúa y cada una de las demás es un camino propio; un bucle termina
 donde se cierra. Un filtro del formulario de informe en *Camino de conexión* o *Potencial* muestra uno de ellos.
 
+**Resumen de conjuntos y de tarjetas PLC**: el *Resumen de conjuntos* (`assembly_overview`) lista los conjuntos usados
+con sus componentes a cualquier profundidad: cuántos tiene un conjunto y cuántos necesita el proyecto. El *Resumen de
+tarjetas PLC* (`plc_card_overview`) lista las tarjetas por estación, bastidor y ranura con su artículo, las entradas y
+salidas dibujadas y los bytes que ocupan en la imagen de proceso.
+
 **Pletinas de cobre**: el informe *Pletinas de cobre* (`copper_bars`) lista las pletinas
 de cobre dobladas y taladradas de la distribución (`add_copper_bar`) con su perfil, su
 número, su longitud desarrollada, el número de pliegues, taladros y agujeros rasgados, y

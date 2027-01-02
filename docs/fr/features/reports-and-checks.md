@@ -53,6 +53,11 @@ chemin, étape, les deux points de raccordement, potentiel, numéro de fil, câb
 sur un seul chemin. Là où un chemin se divise, la première branche continue et chacune des autres est un chemin à part ;
 une boucle s'arrête là où elle se ferme. Un filtre du formulaire de rapport sur *Chemin de connexion* ou *Potentiel* en montre un.
 
+**Vues d'ensemble des ensembles et des cartes API** : la *Vue d'ensemble des ensembles* (`assembly_overview`) liste les
+ensembles utilisés avec leurs composants à toute profondeur : combien en a un ensemble et combien il en faut au projet.
+La *Vue d'ensemble des cartes API* (`plc_card_overview`) liste les cartes par station, châssis et emplacement avec leur
+article, les entrées et sorties dessinées et les octets qu'elles occupent dans l'image du processus.
+
 **Barres de cuivre** : le rapport *Barres de cuivre* (`copper_bars`) liste les barres de
 cuivre pliées et percées de l'implantation (`add_copper_bar`) avec leur profil, leur
 nombre, leur longueur développée, le nombre de pliages, de trous et de trous oblongs, et

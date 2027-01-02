@@ -3,6 +3,7 @@
 (missing main function)	(hiányzik a főfunkció)
 (no part)	(nincs alkatrész)
 (open)	(nyitott)
+(part not in project – synchronize parts)	(a cikk nincs a projektben – szinkronizálja a cikkeket)
 - - closes a loop, not to scale	- - hurkot zár, nem méretarányos
 // branch not to scale	// az elágazás nem méretarányos
 1 · First circuit: push buttons and lamps	1 · Első áramkör: nyomógombok és jelzőlámpák
@@ -163,6 +164,8 @@ Approvals	Engedélyek
 Approved by	Jóváhagyta
 Areas filled with a colour of their own are filled in the colour of their line.	A saját színnel kitöltött területek a vonaluk színével lesznek kitöltve.
 Arms {} and {}	Karok {} és {}
+Assembly overview	Szerelvényáttekintés
+Assembly part	Szerelvény cikke
 Asset number	Eszköznyilvántartási szám
 Assumed	Feltételezett
 At most {} pieces can be drawn at once	Egyszerre legfeljebb {} rész rajzolható meg
@@ -1028,6 +1031,7 @@ Inner wall {}, side {}	{}. belső fal, {} oldal
 Input delay	Bemeneti késleltetés
 Input voltage	Bemeneti feszültség
 Inputs from	Bemenetek innen
+Inputs used	Használt bemenetek
 Inrush current	Bekapcsolási áram
 Inside (°C)	Belül (°C)
 Inside a square: a QR code with this content	Négyzeten belül: QR-kód ezzel a tartalommal
@@ -1393,6 +1397,7 @@ Names structure identifier row {}, which the files do not have	A fájlokban nem 
 Names {}, which the files do not have	A fájlokban nem szereplő {} elemre hivatkozik
 Needs the right {}	Szükséges jog: {}
 Neither an Excel workbook (.xlsx) nor a CSV file in UTF-8	Sem Excel-munkafüzet (.xlsx), sem UTF-8 kódolású CSV-fájl
+Nesting level	Beágyazási szint
 Net {}	{} hálózat
 Nets	Hálózatok
 Network (m)	Hálózat (m)
@@ -1572,6 +1577,7 @@ Output power	Kimeneti teljesítmény
 Output signal	Kimeneti jel
 Output voltage	Kimeneti feszültség
 Outputs to	Kimenetek ide
+Outputs used	Használt kimenetek
 Outside	Kívül
 Outside of wall {}	{}. fal külső oldala
 Outside the folder that may be used	A használható mappán kívül
@@ -1618,6 +1624,7 @@ PLC assignment list	PLC-hozzárendelési lista
 PLC card 8 digital inputs	PLC-kártya, 8 digitális bemenet
 PLC card 8 digital outputs	PLC-kártya, 8 digitális kimenet
 PLC card data of {} without PLC points	{} PLC-kártyaadatai PLC-pontok nélkül
+PLC card overview	PLC-kártyák áttekintése
 PLC card {} is not assigned to a station	A(z) {} PLC-kártya nincs állomáshoz rendelve
 PLC card {}: station {} does not exist	{} PLC-kártya: a(z) {} állomás nem létezik
 PLC channel {}	{}. PLC-csatorna
@@ -1891,6 +1898,7 @@ Pushbutton NO	Nyomógomb, záróérintkező
 Pyramid roof	Sátortető
 QR code	QR-kód
 Qty	Menny.
+Qty per assembly	Menny. szerelvényenként
 RCD {} mA	RCD {} mA
 Radian	Radián
 Radiation	Sugárzás
