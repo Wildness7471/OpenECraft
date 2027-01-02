@@ -25,6 +25,12 @@ segmentos, clips, bridas, pasacables y soportes en posiciones concretas; la comp
 notifica las topologías rotas y los radios de curvatura demasiado pequeños; exportación
 del haz en 3D (glTF, JT, SolidCraft).
 
+La vista 3D del diseño del armario muestra los haces de los mazos con topología guardada:
+sus segmentos con el grosor de su haz, con sus protecciones y fijaciones. Un clic en un
+segmento muestra su longitud, su diámetro, lo que lleva encima y sus hilos; un hilo
+elegido marca los segmentos por los que pasa. *Mostrar › Ocultar los mazos* omite los
+haces.
+
 En un mazo colocado en un armario, un cable va en el mazo como un todo: cuenta con su
 diámetro exterior, sus conductores tienen una sola longitud y las exportaciones indican su
 pantalla.

@@ -16,6 +16,7 @@ pub mod material;
 pub mod queries;
 pub mod routes;
 pub mod rules;
+pub mod shapes;
 pub mod space;
 pub mod topology;
 

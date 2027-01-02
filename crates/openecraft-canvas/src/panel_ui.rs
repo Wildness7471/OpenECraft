@@ -41,6 +41,8 @@ mod instancing;
 mod grips_ui;
 mod follow_ui;
 mod hand_ui;
+mod harness3d;
+pub use harness3d::SegmentRef;
 mod text_mode;
 mod menu_write;
 mod nav3d;
@@ -770,6 +772,8 @@ pub struct PanelUi {
     pub hide_pv_modules: bool,
     /// The 3D view shows the modules of the PV arrays see-through: their wiring is seen.
     pub see_through_pv: bool,
+    /// The bundles of the harnesses are left out of the 3D view.
+    pub hide_harnesses: bool,
     /// The camera stays as it is while an assistant of the workshop goes from wire to wire or
     /// from item to item.
     pub hold_view: bool,
@@ -874,6 +878,8 @@ pub struct PanelUi {
     reserve_mode: routing3d::ReserveMode,
     /// Selected routed wire, cable or tube (its key).
     pub selected_route: Option<String>,
+    /// Selected segment of a harness in the 3D view.
+    pub selected_segment: Option<SegmentRef>,
     /// A control point of the selected cable or tube being moved.
     control_drag: Option<routing_ui::ControlDrag>,
     /// Laying routes by hand: the control point selected, the route to follow.
@@ -1093,6 +1099,7 @@ impl Default for PanelUi {
             menu_on_duct: false,
             hide_pv_modules: false,
             see_through_pv: false,
+            hide_harnesses: false,
             hold_view: false,
             others: Others::default(),
             selected_array: None,
@@ -1148,6 +1155,7 @@ impl Default for PanelUi {
             path_kind: routing3d::PathKind::Any,
             reserve_mode: routing3d::ReserveMode::Keepout,
             selected_route: None,
+            selected_segment: None,
             control_drag: None,
             hand: Default::default(),
             route_menu: None,
@@ -1382,6 +1390,7 @@ impl PanelUi {
         self.selected_plane = None;
         self.selected_wire = None;
         self.selected_route = None;
+        self.selected_segment = None;
         self.selected_array = None;
         self.selected_earthing = None;
         self.selected_roof = None;
@@ -1393,6 +1402,7 @@ impl PanelUi {
         self.selection.clear();
         self.selected_wire = None;
         self.selected_route = None;
+        self.selected_segment = None;
         self.selected_array = None;
         self.selected_roof = None;
         self.selected_earthing = Some(target);
@@ -1409,6 +1419,7 @@ impl PanelUi {
         self.selection.clear();
         self.selected_wire = None;
         self.selected_route = None;
+        self.selected_segment = None;
         self.selected_array = Some(id);
         self.selected_earthing = None;
         self.selected_roof = None;
@@ -1429,6 +1440,7 @@ impl PanelUi {
         self.selection.clear();
         self.selected_wire = None;
         self.selected_route = None;
+        self.selected_segment = None;
         self.selected_array = None;
         self.selected_earthing = None;
         self.selected_roof = Some(target);
@@ -1445,6 +1457,7 @@ impl PanelUi {
         self.selected_dimension = None;
         self.selected_wire = None;
         self.selected_route = None;
+        self.selected_segment = None;
     }
 
     /// Copies the selected items without the devices (Ctrl+C), onto the system
@@ -1530,6 +1543,7 @@ impl PanelUi {
         self.selection = ids.into_iter().collect();
         self.selected_wire = None;
         self.selected_route = None;
+        self.selected_segment = None;
     }
 
     /// Removes the selected items from the layout: devices go back to the devices to
@@ -1644,6 +1658,7 @@ impl PanelUi {
         self.selected_wire = Some(key);
         self.selection.clear();
         self.selected_route = None;
+        self.selected_segment = None;
     }
 
     /// Clears the selection: items, the wire and the cable or tube.
@@ -1655,6 +1670,7 @@ impl PanelUi {
         self.plane_drag = None;
         self.selected_wire = None;
         self.selected_route = None;
+        self.selected_segment = None;
         self.control_drag = None;
         self.hand.marker = None;
         self.selected_array = None;
@@ -2255,6 +2271,12 @@ impl PanelUi {
         if self.selected_route.as_ref().is_some_and(|k| an.routing.item(k).is_some()) {
             ui_kit::card(ui, |ui| self.route_properties(ui, prj, an));
             return;
+        }
+        if self.selected_segment.is_some() {
+            if ui_kit::card(ui, |ui| self.segment_properties(ui, prj, an)) {
+                return;
+            }
+            self.selected_segment = None;
         }
         if self.view == View::Front && self.dimension_properties(ui, prj, ei) {
             return;
@@ -3770,6 +3792,7 @@ impl PanelUi {
             Cmd::LayoutHideCeiling => self.hide_ceiling,
             Cmd::LayoutHidePvModules => self.hide_pv_modules,
             Cmd::LayoutSeeThroughPv => self.see_through_pv,
+            Cmd::LayoutHideHarnesses => self.hide_harnesses,
             Cmd::LayoutOpenDucts => self.open_ducts,
             _ => return None,
         })
@@ -3803,6 +3826,7 @@ impl PanelUi {
             Cmd::LayoutHideCeiling => &mut self.hide_ceiling,
             Cmd::LayoutHidePvModules => &mut self.hide_pv_modules,
             Cmd::LayoutSeeThroughPv => &mut self.see_through_pv,
+            Cmd::LayoutHideHarnesses => &mut self.hide_harnesses,
             Cmd::LayoutOpenDucts => &mut self.open_ducts,
             _ => return false,
         };
@@ -3815,9 +3839,9 @@ impl PanelUi {
     pub fn view_bar_commands(&self) -> &'static [Cmd] {
         use Cmd as C;
         if self.in_room || self.site {
-            &[C::LayoutWires, C::LayoutOpenDucts, C::LayoutHideFrontWalls, C::LayoutHideCeiling, C::LayoutOpenWalls, C::LayoutZones, C::LayoutHidePvModules, C::LayoutSeeThroughPv, C::LayoutBuilding, C::LayoutSite]
+            &[C::LayoutWires, C::LayoutOpenDucts, C::LayoutHideFrontWalls, C::LayoutHideCeiling, C::LayoutOpenWalls, C::LayoutZones, C::LayoutHidePvModules, C::LayoutSeeThroughPv, C::LayoutHideHarnesses, C::LayoutBuilding, C::LayoutSite]
         } else {
-            &[C::LayoutDoorOpen, C::LayoutFramesOpen, C::LayoutWires, C::LayoutDuctFill, C::LayoutNetwork, C::LayoutHeat, C::LayoutOpenDucts, C::LayoutHideFrontWalls, C::LayoutLineup, C::LayoutSite]
+            &[C::LayoutDoorOpen, C::LayoutFramesOpen, C::LayoutWires, C::LayoutDuctFill, C::LayoutNetwork, C::LayoutHeat, C::LayoutOpenDucts, C::LayoutHideFrontWalls, C::LayoutHideHarnesses, C::LayoutLineup, C::LayoutSite]
         }
     }
 
