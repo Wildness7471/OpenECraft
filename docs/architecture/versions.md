@@ -151,6 +151,10 @@ has none, and 0.1.8 would drop it on a save, unless its entry says otherwise; ol
 - The reports a terminal strip is left out of (`StripData::left_out`, F08.1).
 - The side of those pins (`PartRef::side`, F08.17).
 
+**Connections and potentials**
+
+- The wire type, the part and the length a connection definition point gives (`ConnDef::wire_type`, `part`, `length`, F06.6).
+
 **Cables and routes**
 
 - The place of the texts of a cable definition line and the properties it shows (`CableDef::text_offset`, `shown`, [#2762](https://github.com/nilres/OpenECraft/issues/2762)).
