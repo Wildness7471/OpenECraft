@@ -127,6 +127,9 @@ fn give(prj: &mut Project, open: &Netlist, page: usize, id: u64, cores: &mut Vec
     }
 }
 
+/// A point closer to a place than this is the one there (mm).
+const SAME_PLACE: f32 = 0.5;
+
 /// The longest length a connection can be given, in metres.
 pub const MAX_LENGTH: f32 = 100_000.0;
 
@@ -469,7 +472,7 @@ fn set_on(prj: &Project, net: &Net) -> ConnDef {
 }
 
 /// Places the connection `id` (a wire of a drawn one, or the point of a planned one) at `pos` on the wire `line`: a new
-/// point there gives the connection of that wire what is set on the connection. A planned one is drawn then and goes; a
+/// point there, or the one there already, gives the connection of that wire what is set on the connection. A planned one is drawn then and goes; a
 /// drawn one keeps its number and its length to itself. Nothing changes on a released page. Returns the point.
 pub fn place(prj: &mut Project, open: &Netlist, id: u64, page: usize, line: u64, pos: P) -> Result<u64, String> {
     let planned = prj.pages.iter().enumerate().find_map(|(pi, p)| p.conn_defs.iter().find(|c| c.id == id && c.planned().is_some()).map(|c| (pi, c.clone())));
@@ -483,7 +486,8 @@ pub fn place(prj: &mut Project, open: &Netlist, id: u64, page: usize, line: u64,
         Some((_, c)) => c.clone(),
         None => ConnDef { number: String::new(), ..set_on(prj, &crate::wirenum::unit_of_wire(prj, open, id).ok_or_else(|| tr_fmt!("No connection {}", id))?) },
     };
-    let mut cd = adopt_on(prj, open, page, line, pos);
+    let at = prj.pages[page].conn_defs.iter().position(|c| !c.hidden && c.planned().is_none() && c.line == line && c.pos.dist(pos) < SAME_PLACE);
+    let mut cd = at.map_or_else(|| adopt_on(prj, open, page, line, pos), |i| prj.pages[page].conn_defs[i].clone());
     for (field, value) in [
         (&mut cd.number, &given.number),
         (&mut cd.color, &given.color),
@@ -497,21 +501,100 @@ pub fn place(prj: &mut Project, open: &Netlist, id: u64, page: usize, line: u64,
             field.clone_from(value);
         }
     }
-    if let Some((pi, _)) = planned {
+    adopt_core(prj, open, page, &mut cd);
+    if planned.is_some() {
         // Its core goes with it: the plan is gone after this.
         if !given.cable.is_empty() {
             cd.set_cable(given.cable.clone());
             cd.core.clone_from(&given.core);
         }
-        cd.length = given.length;
+        if given.length > 0.0 {
+            cd.length = given.length;
+        }
         cd.fixed = !cd.number.is_empty();
+    }
+    let new = match at {
+        Some(i) => {
+            let id = cd.id;
+            prj.pages[page].conn_defs[i] = cd;
+            id
+        }
+        None => {
+            cd.id = prj.new_id();
+            let id = cd.id;
+            prj.pages[page].conn_defs.push(cd);
+            id
+        }
+    };
+    if let Some((pi, _)) = planned {
         prj.pages[pi].conn_defs.retain(|c| c.id != id);
     }
-    cd.id = prj.new_id();
-    let new = cd.id;
-    prj.pages[page].conn_defs.push(cd);
     apply(prj, open, page, new);
     Ok(new)
+}
+
+/// Where the connection of the wire `line` (on the page `page`) gets the data of another one ([`place`]): its first point
+/// placed by hand, else the middle of the wire. The page, the wire and the share of its length.
+pub fn data_place(prj: &Project, open: &Netlist, page: usize, line: u64) -> (usize, u64, f32) {
+    let run = crate::wirenum::unit_of_wire(prj, open, line).map(|r| r.wires).unwrap_or_default();
+    let point = run.iter().find_map(|&(pi, w)| prj.pages[pi].conn_defs.iter().find(|c| c.line == w && !c.hidden).map(|c| (pi, w, c.t)));
+    point.unwrap_or((page, line, 0.5))
+}
+
+/// How well a connection fits the one that is to take its data, best first.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Fit {
+    /// Between the same two connection points.
+    Both,
+    /// One connection point in common.
+    One,
+    Unplaced,
+    Other,
+}
+
+/// A connection whose data another one can take ([`existing`]).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Existing {
+    /// For [`place`]: a wire of it, or the point of an unplaced one.
+    pub id: u64,
+    pub fit: Fit,
+    pub planned: bool,
+    /// Its two connection points.
+    pub ends: [String; 2],
+    pub number: String,
+    pub color: String,
+    pub cross_section: String,
+}
+
+/// The connections whose data the connection of the wire `line` can take, those that fit it best first and else in their
+/// order; cable cores are left out, their data is that of the cable.
+pub fn existing(prj: &Project, connections: &[Connection], line: u64) -> Vec<Existing> {
+    let keys = crate::model::terminal_blocks::Keys::new(prj);
+    let ends = |c: &Connection| [c.a, c.b].map(|p| crate::netlist::pin_designation_by(prj, &keys, p));
+    // The connections of a net share the list of its wires, which is long on one that runs through the project: each list once.
+    let mut lists: HashMap<*const (usize, u64), bool> = HashMap::new();
+    for c in connections {
+        lists.entry(c.wires.as_ptr()).or_insert_with(|| c.wires.iter().any(|w| w.1 == line));
+    }
+    let is_own = |c: &Connection| lists[&c.wires.as_ptr()];
+    // Looked up by name: on a long net the own ones are many too.
+    let own: HashSet<[String; 2]> = connections.iter().filter(|c| is_own(c)).map(ends).collect();
+    let own_ends: HashSet<&String> = own.iter().flatten().collect();
+    let plans: HashMap<ConnectionKey, u64> = prj.pages.iter().flat_map(|p| &p.conn_defs).filter_map(|c| c.planned().map(|(a, b)| (ConnectionKey::new(a.into(), b.into()), c.id))).collect();
+    let mut out: Vec<Existing> = connections.iter().filter(|c| c.joint.is_empty() && c.cable.is_empty() && !is_own(c)).filter_map(|c| {
+        let id = if c.planned { *plans.get(&c.key)? } else { c.wires.first()?.1 };
+        let at = ends(c);
+        let turned = [at[1].clone(), at[0].clone()];
+        let fit = match at.iter().filter(|e| own_ends.contains(e)).count() {
+            2 if own.contains(&at) || own.contains(&turned) => Fit::Both,
+            1 | 2 => Fit::One,
+            _ if c.planned => Fit::Unplaced,
+            _ => Fit::Other,
+        };
+        Some(Existing { id, fit, planned: c.planned, ends: at, number: c.number.clone(), color: c.color.clone(), cross_section: c.cross_section.clone() })
+    }).collect();
+    out.sort_by_key(|e| e.fit);
+    out
 }
 
 /// Takes the drawing of the connection of the wire `line` away: its wires go, and it is a planned one

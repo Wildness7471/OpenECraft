@@ -4634,3 +4634,60 @@ fn a_connection_is_placed_on_a_wire_with_its_data() {
     assert_eq!(of(&mut s, to)["number"], "W900");
     assert!(!s.project().unwrap().pages.iter().flat_map(|p| &p.conn_defs).any(|c| c.id == plan), "it is drawn now");
 }
+
+/// The connections of a net that runs through the whole project share the long list of its wires: it is gone through once, not
+/// once for each of them.
+#[test]
+fn the_existing_connections_of_a_long_net_are_listed_in_proportion() {
+    use openecraft_core::conndef::existing;
+    const MANY: u64 = 50_000;
+    let mut s = new_session();
+    for (tag, x) in [("-K1", 60), ("-K2", 100)] {
+        run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "coil", "x": x, "y": 40, "tag": tag })).unwrap();
+    }
+    run(&mut s, "connect", json!({ "page": "1", "from": "-K1:A2", "to": "-K2:A2" })).unwrap();
+    let prj = s.project().unwrap();
+    let like = Analysis::build(prj).connections[0].clone();
+    let wires: std::sync::Arc<[(usize, u64)]> = (1..=MANY).map(|id| (0, 1_000_000 + id)).collect();
+    let connections = vec![openecraft_core::netlist::Connection { wires, ..like }; MANY as usize];
+    let start = std::time::Instant::now();
+    assert_eq!(existing(prj, &connections, 1).len(), MANY as usize, "the wire is on none of them");
+    // A wire of the long net itself: as many connections are its own.
+    let other = openecraft_core::netlist::Connection { wires: [(0, 1)].into(), ..connections[0].clone() };
+    let both = [connections, vec![other; MANY as usize]].concat();
+    assert_eq!(existing(prj, &both, 1_000_001).len(), MANY as usize);
+    let time = start.elapsed();
+    assert!(time < openecraft_base::timing::limit(std::time::Duration::from_secs(1)), "{time:?}");
+}
+
+/// F06.8: the connections a wire can take the data of, best fit first; at a definition point they go onto it.
+#[test]
+fn the_data_of_an_existing_connection_goes_onto_the_point_there() {
+    use openecraft_core::conndef::{data_place, existing, Fit};
+    let mut s = new_session();
+    for (tag, x, y) in [("-K1", 60, 40), ("-K2", 60, 100), ("-K3", 100, 40), ("-K4", 100, 100)] {
+        run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "coil", "x": x, "y": y, "tag": tag })).unwrap();
+    }
+    let ends = |s: &mut Session, from: &str, to: &str| run(s, "connect", json!({ "page": "1", "from": from, "to": to })).unwrap()["ids"][0].as_u64().unwrap();
+    let (one, two) = (ends(&mut s, "-K1:A2", "-K2:A1"), ends(&mut s, "-K3:A2", "-K4:A1"));
+    run(&mut s, "add_unplaced_connection", json!({ "from": "-K1:A1", "to": "-K3:A1", "color": "OG" })).unwrap();
+    let plan = run(&mut s, "add_unplaced_connection", json!({ "from": "-K1:A2", "to": "-K4:A2", "color": "VT", "part": "P-9" })).unwrap()["id"].as_u64().unwrap();
+    let offered = |s: &Session| {
+        let prj = s.project().unwrap();
+        let an = Analysis::build(prj);
+        existing(prj, &an.connections, one).into_iter().map(|e| (e.id, e.fit, e.planned)).collect::<Vec<_>>()
+    };
+    let list = offered(&s);
+    assert_eq!((list.len(), list[0], list[1].1, list[2]), (3, (plan, Fit::One, true), Fit::Unplaced, (two, Fit::Other, false)));
+    let point = run(&mut s, "place_definition_point", json!({ "page": "1", "line": one, "t": 0.25, "color": "BU" })).unwrap()["id"].as_u64().unwrap();
+    let (page, line, t) = {
+        let prj = s.project().unwrap();
+        data_place(prj, &openecraft_core::netlist::Netlist::build(prj, false), 0, one)
+    };
+    assert_eq!((page, line), (0, one));
+    let placed = run(&mut s, "place_connection", json!({ "connection": plan, "page": "1", "line": line, "t": t })).unwrap();
+    assert_eq!(placed["id"], point, "the point there takes it");
+    let prj = s.project().unwrap();
+    assert_eq!(prj.pages[0].conn_defs.iter().filter(|c| c.line == one).map(|c| (c.id, c.color.as_str(), c.part.as_str())).collect::<Vec<_>>(), [(point, "VT", "P-9")]);
+    assert_eq!(offered(&s).len(), 2);
+}
